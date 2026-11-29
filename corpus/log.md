@@ -336,3 +336,10 @@ brief-board was not available in this session. Ships with `node cli.ts lantern d
 ## [2026-11-29] brief | 23 The page sits on gray, not beige
 
 Filed from the owner's ask of 2026-11-29: the neutral tokens move to the estate's cool grays; text and accent stay.
+
+Built the same day (8b5ddcd). The page, surface, sunk fill and hairline take the estate's grays. The control
+tokens, outline and poster shadow became grays at their old WCAG luminance, so no pairing lost contrast. The
+page to surface gap is 5.2 (light) and 5.6 (dark) OKLCH points. `docs/design.md` and
+[decisions](wiki/decisions.md) record the override of the warm Lamplight ground. Shots are in
+`verify/2026-11-29-gray-not-beige/`. Ships with `node cli.ts lantern deploy`. See
+[briefs/done/23-the-page-sits-on-gray-not-beige.md](briefs/done/23-the-page-sits-on-gray-not-beige.md).
