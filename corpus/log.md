@@ -332,3 +332,7 @@ bare key is never written or deleted. Store tests cover carry-over, the own key 
 untouched and unknown values reading as light; the e2e specs seed the new key. The board was not updated because
 brief-board was not available in this session. Ships with `node cli.ts lantern deploy`. See
 [briefs/done/22-the-colour-mode-is-kept-under-its-own-key.md](briefs/done/22-the-colour-mode-is-kept-under-its-own-key.md).
+
+## [2026-11-29] brief | 23 The page sits on gray, not beige
+
+Filed from the owner's ask of 2026-11-29: the neutral tokens move to the estate's cool grays; text and accent stay.
