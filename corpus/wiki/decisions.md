@@ -202,3 +202,13 @@ _2026-11-13_. The owner approved the direction on the estate redesign board
   ochre and separating them by shape alone.
 - **Six sizes in two faces** (12 to 40, body 16; Hanken Grotesk and Bricolage Grotesque from
   `@fontsource-variable`) replace twelve sizes at 15 px and the system font. Rejected: Google Fonts links.
+
+## Gray neutrals instead of the warm paper
+_2026-11-29_, brief 23. The owner asked for gray backgrounds instead of beige. The page, surface, sunk fill
+and hairline take the same cool grays as the estate's other gray apps (light `#eceef1` / `#ffffff` /
+`#e2e5e9` / `#d5d9df`, dark `#111316` / `#1d2024` / `#0b0c0e` / `#34383e`). The tokens between those roles
+(control, control-hover, control-raised, outline, the poster's shadow) became grays at the WCAG luminance
+they had before, so no text or edge pairing lost contrast. This overrides the warm ground of the approved
+Lamplight design; text, the amber, the state colours and the type stay. See [docs/design.md](../../docs/design.md).
+_Rejected:_ snapping the control tokens to the nearest role, which would have merged control and
+control-hover and dropped the hover state.

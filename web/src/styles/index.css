@@ -50,14 +50,14 @@
      color-scheme on <html> (the base layer below) picks. No component needs dark:. */
 
   /* The ladder of surfaces: page, then what holds content, then what sinks into it */
-  --color-page: light-dark(#f6f2ec, #14110f); /* the page, the top bar, the tab bar */
-  --color-surface: light-dark(#fffefc, #241f1b); /* a suggestion, the verdict panel, the card */
-  --color-surface-sunk: light-dark(#efeae2, #0f0d0b); /* inputs, the poster's ground, the no-key state */
-  --color-control: light-dark(#ebe5db, #302a25); /* a rating button at rest, the segmented track, a quiet action */
-  --color-control-hover: light-dark(#e4ddd2, #3a332d);
-  --color-control-raised: light-dark(#fffefc, #463e37); /* the current segment, a pressed control */
-  --color-line: light-dark(#e2dbd0, #36302b); /* the one hairline: card edges, dividers */
-  --color-outline: light-dark(#857b70, #8d8379); /* edges that must be seen: the field, the dashed empty box, keycaps */
+  --color-page: light-dark(#eceef1, #111316); /* the page, the top bar, the tab bar */
+  --color-surface: light-dark(#ffffff, #1d2024); /* a suggestion, the verdict panel, the card */
+  --color-surface-sunk: light-dark(#e2e5e9, #0b0c0e); /* inputs, the poster's ground, the no-key state */
+  --color-control: light-dark(#e3e6ea, #2a2b2e); /* a rating button at rest, the segmented track, a quiet action */
+  --color-control-hover: light-dark(#dcdee2, #323437);
+  --color-control-raised: light-dark(#ffffff, #3d3f43); /* the current segment, a pressed control */
+  --color-line: light-dark(#d5d9df, #34383e); /* the one hairline: card edges, dividers */
+  --color-outline: light-dark(#7a7c80, #828588); /* edges that must be seen: the field, the dashed empty box, keycaps */
   --color-ink: light-dark(#1c1917, #f3eee8);
   --color-ink-muted: light-dark(#645d59, #b3ada8); /* facts, captions, counts, the credit line */
 
@@ -82,10 +82,10 @@
   --color-focus: light-dark(#1f53aa, #85ccff); /* the focus ring; a chosen rating step takes its on-colour */
 
   /* The poster: the ground behind a loaded poster, and its edge in dark */
-  --color-poster-bg: light-dark(#efeae2, #0f0d0b);
+  --color-poster-bg: light-dark(#e2e5e9, #0b0c0e);
   --color-poster-shadow: light-dark(
-    #1e140c,
-    #6c6158
+    #141619,
+    #616367
   ); /* only the dark ring reads it; light uses the shadow's own rgb */
 
   /* the no-poster tints, six, each a ground and the text on it (calmed a step in dark) */

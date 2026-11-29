@@ -10,18 +10,22 @@ used mostly on a phone, so every screen was drawn at 390 px first and widened.
 
 ## Ground and surfaces
 
-Three levels, in both themes. Light is paper `#f6f2ec` with white-ish cards (`#fffefc`) that carry a one
-pixel hairline and a soft shadow. Dark is today's warm dark, `#14110f`, where a card is a lighter surface
+Three levels, in both themes. Light is a cool gray page `#eceef1` with white cards (`#ffffff`) that carry a
+one pixel hairline and a soft shadow. Dark is a near-black gray, `#111316`, where a card is a lighter surface
 with a hairline and no shadow: elevation is a lighter surface, never a glow.
+
+On 2026-11-29 the neutrals moved from the approved warm paper to gray because the owner asked for gray
+backgrounds instead of beige (brief 23). They use the same grays as the estate's other gray apps. Text, the
+amber and the state colours did not change.
 
 | Token | Light | Dark | Used for |
 |---|---|---|---|
-| `page` | `#f6f2ec` | `#14110f` | the page, the top bar, the tab bar |
-| `surface` | `#fffefc` | `#241f1b` | a suggestion, the verdict panel, the swipe card |
-| `surface-sunk` | `#efeae2` | `#0f0d0b` | fields, the poster's ground |
-| `control` / `control-hover` / `control-raised` | `#ebe5db` / `#e4ddd2` / `#fffefc` | `#302a25` / `#3a332d` / `#463e37` | a rating bar at rest, quiet actions, the chosen filter tile |
-| `line` | `#e2dbd0` | `#36302b` | the one hairline |
-| `outline` | `#857b70` | `#8d8379` | edges that must be seen: a field, a dashed empty box, keycaps |
+| `page` | `#eceef1` | `#111316` | the page, the top bar, the tab bar |
+| `surface` | `#ffffff` | `#1d2024` | a suggestion, the verdict panel, the swipe card |
+| `surface-sunk` | `#e2e5e9` | `#0b0c0e` | fields, the poster's ground |
+| `control` / `control-hover` / `control-raised` | `#e3e6ea` / `#dcdee2` / `#ffffff` | `#2a2b2e` / `#323437` / `#3d3f43` | a rating bar at rest, quiet actions, the chosen filter tile |
+| `line` | `#d5d9df` | `#34383e` | the one hairline |
+| `outline` | `#7a7c80` | `#828588` | edges that must be seen: a field, a dashed empty box, keycaps |
 | `focus` | `#1f53aa` | `#85ccff` | every focus ring |
 
 ## The lamp and the four steps

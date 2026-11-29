@@ -51,7 +51,7 @@ describe("styles/index.css", () => {
   });
 
   it("names both themes once, in each colour token, and picks one from data-theme", () => {
-    expect(css).toMatch(/--color-page: light-dark\(#f6f2ec, #14110f\)/);
+    expect(css).toMatch(/--color-page: light-dark\(#eceef1, #111316\)/);
     expect(css).toMatch(/:root\[data-theme="dark"\]\s*\{\s*color-scheme: dark/);
     expect(css).toMatch(/:root\[data-theme="system"\]\s*\{\s*color-scheme: light dark/);
   });
