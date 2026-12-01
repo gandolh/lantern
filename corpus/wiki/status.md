@@ -1,6 +1,6 @@
 ---
 summary: Where Lantern stands, per area, as of 2026-11-11. The first version is built (briefs 01-14), on OMDb plus IMDb's files after the owner dropped TMDB the same day; not deployed. Each area as built, the Lamplight redesign (2026-11-13), the house-style harness (2026-11-11), the checks, the todo (bump @fastify/static), and the owner's next steps in order (push, deploy the static client, Ward registration, two secrets, the vps-deploy stack, the title import, the account).
-updated: 2026-11-19
+updated: 2026-12-01
 ---
 
 # Status
@@ -78,6 +78,7 @@ None. Brief 19 (the redesign) is built and on the board as ready for deploy.
 
 - Move `@fastify/static` to 10.1.9 or later once it is two weeks old (about 2026-11-18): it
   clears the moderate `glob` and `minimatch` advisories `npm audit` reports.
+- Unslop the UI text and look: researched 2026-12-01 ([ai-tells](ai-tells.md)); six small Change rows and four owner calls wait for the owner's go in [the todo](../todos/unslop-the-ui.md).
 
 ## Next (owner)
 
