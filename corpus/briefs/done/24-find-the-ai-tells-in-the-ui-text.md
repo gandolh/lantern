@@ -176,3 +176,15 @@ rule. The owner calls stay on the wiki page.
 - Widened 2026-12-01 (owner, choosing "Add the look first"): the briefs cover the look too. The controller made these
   calls: impeccable's detector on the source, its product slop test as the judged half, and the rule that a change to
   the approved look is an Owner call.
+
+## Outcome
+
+Done 2026-12-01 (b33c356). Research only; nothing outside `corpus/` changed. [wiki/ai-tells.md](../../wiki/ai-tells.md)
+holds the result and [the todo](../../todos/unslop-the-ui.md) the Change rows, which wait for the owner's go.
+
+- Words: about 220 strings read, 26 findings: 6 Change (dashes, one failure and one list worded two ways, a vague
+  "best-known", a vote count missing its word), 3 Owner (curly apostrophes, "Look" or "Theme", server wording on screen),
+  17 Keep. No AI vocabulary, em dash, exclamation mark or emoji.
+- Look: the detector read 56 files and found 0 hits, with and without config. 13 judged findings: 0 Change, 12 Keep,
+  1 Owner (thin border with a soft shadow on cards, which the board draws).
+- Checks: `bash corpus/lint.sh` fails only on `wiki/decisions.md`'s page size (210 body lines, before this brief).

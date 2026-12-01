@@ -5,7 +5,7 @@ updated: 2026-12-01
 
 # AI tells in Lantern's text and look
 
-Research for [brief 24](../briefs/todo/24-find-the-ai-tells-in-the-ui-text.md). Nothing outside `corpus/` changed. The six
+Research for [brief 24](../briefs/done/24-find-the-ai-tells-in-the-ui-text.md). Nothing outside `corpus/` changed. The six
 Change findings (ten lines) for the words are in [the todo](../todos/unslop-the-ui.md), which waits for the owner's go. Quoted strings
 below are copied from the source as of 2026-12-01, so they keep the source's curly apostrophes.
 
