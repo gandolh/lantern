@@ -343,3 +343,7 @@ page to surface gap is 5.2 (light) and 5.6 (dark) OKLCH points. `docs/design.md`
 [decisions](wiki/decisions.md) record the override of the warm Lamplight ground. Shots are in
 `verify/2026-11-29-gray-not-beige/`. Ships with `node cli.ts lantern deploy`. See
 [briefs/done/23-the-page-sits-on-gray-not-beige.md](briefs/done/23-the-page-sits-on-gray-not-beige.md).
+
+## [2026-12-01] brief | Brief 24: Find the AI tells in Lantern's UI text
+
+Filed from the owner's ask of 2026-12-01 to unslop the UIs, one research brief per project with an interface. It reads the UI text against the unslop skill's patterns, presents the findings in `wiki/ui-text.md`, and puts the proposed changes in a todo for the owner's go. No code changes. See [briefs/todo/24-find-the-ai-tells-in-the-ui-text.md](briefs/todo/24-find-the-ai-tells-in-the-ui-text.md).
