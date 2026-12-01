@@ -49,9 +49,10 @@ All settled. None of them is open.
   emphasis (an uppercase label the design sets in CSS is not a finding); and one message worded two ways in two places.
 - **Language.** English. Apply the skill's lists as written.
 - **What the approved design and the rulings settle.** The approved design is in `design/estate-redesign/` (its
-  `README.md`, the directions and the shots). The four rating steps' names come from the v1 grill and are Keep. A string
-  that appears word for word in the approved design keeps its words. List it as Keep and flag only a mechanical tell
-  inside it: an em dash, curly quotes, an emoji or title case.
+  `README.md`, the directions and the shots). `corpus/wiki/decisions.md` (2026-11-04) names the four rating steps
+  (awful, meh, good, amazing, taste.io's scale) and the two states beside them. Those words are Keep. A string that
+  appears word for word in the approved design keeps its words. List it as Keep and flag only a mechanical tell inside
+  it: an em dash, curly quotes, an emoji or title case.
 - **Source only.** Read the code. Don't start the app, a browser or a container. Read strings built at runtime (template
   literals, plurals, joined parts) from the code that builds them, and show the assembled text on the page.
 - **Every finding gets one of three verdicts.** Change, with the proposed text. Keep, with the reason: the approved
