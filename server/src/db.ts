@@ -2,18 +2,9 @@ import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import Database from "better-sqlite3";
 
-/**
- * Lantern's one SQLite file. The schema is versioned with `PRAGMA
- * user_version`: each migration runs once, in order, inside a transaction,
- * and bumps the version. Times are epoch milliseconds.
- */
 export type Db = Database.Database;
 
-/** Append only: a migration that has shipped is never edited. */
 export const MIGRATIONS: string[] = [
-  // The owner's own data: a title's state per user, and the skipped cards.
-  // A title is its media type and TMDB's id; no TMDB fact is stored here, so
-  // nothing in these tables falls under TMDB's six-month cache rule.
   `
   CREATE TABLE title_states (
     user_id TEXT NOT NULL,
@@ -33,9 +24,6 @@ export const MIGRATIONS: string[] = [
     PRIMARY KEY (user_id, media_type, tmdb_id)
   ) WITHOUT ROWID;
   `,
-  // The cache of what TMDB and OMDb answered, already trimmed by the readers.
-  // TMDB's rows are deleted once 180 days old (its terms allow six months);
-  // OMDb's found answers are kept, since a title's scores are asked once.
   `
   CREATE TABLE tmdb_cache (
     key TEXT PRIMARY KEY,
@@ -50,10 +38,6 @@ export const MIGRATIONS: string[] = [
     fetched_at INTEGER NOT NULL
   );
   `,
-  // The owner dropped TMDB for OMDb plus IMDb's files: titles are IMDb ids now.
-  // No real data existed under TMDB's ids, so the states tables are rebuilt
-  // rather than converted. OMDb's whole record is kept per title, found for
-  // good; `poster` says whether it has one, for lists that show it only then.
   `
   DROP TABLE title_states;
   DROP TABLE card_skips;
@@ -82,8 +66,6 @@ export const MIGRATIONS: string[] = [
     fetched_at INTEGER NOT NULL
   );
   `,
-  // The title pool, built from IMDb's non-commercial files by the import
-  // command and replaced whole by each run; and a line per run.
   `
   CREATE TABLE titles (
     imdb_id TEXT PRIMARY KEY CHECK (imdb_id GLOB 'tt[0-9]*'),
@@ -126,7 +108,6 @@ function migrate(db: Db, migrations: readonly string[]): void {
   }
 }
 
-/** Open (or create) the file at `path`, or `:memory:` for tests, and bring its schema up to date. */
 export function openDatabase(path: string, migrations: readonly string[] = MIGRATIONS): Db {
   if (path !== ":memory:") mkdirSync(dirname(path), { recursive: true });
   const db = new Database(path);

@@ -1,12 +1,6 @@
 import { test as plain } from "@playwright/test";
 import { SCREENS, expect, test } from "./fixtures";
 
-/**
- * Screenshots of every screen at 1280 and 390, light and dark, for comparing the build with the comps. They are
- * written to SHOTS_DIR, outside the repo; with it unset the spec is skipped.
- *
- *     SHOTS_DIR=/some/folder LANTERN_DEMO_PASSWORD=... npx playwright test shots --workers=2
- */
 const dir = process.env.SHOTS_DIR;
 const WIDTHS = [
   { width: 1280, height: 800 },
@@ -25,7 +19,6 @@ for (const theme of ["light", "dark"] as const) {
           await expect(
             page.getByRole("heading", { name: screen.ready }).or(page.getByLabel(screen.ready)).first(),
           ).toBeVisible();
-          // The type, the stubs and the tiles settle.
           await page.evaluate(() => document.fonts.ready);
           await page.waitForTimeout(400);
           await page.screenshot({ path: `${dir}/${screen.name}-${theme}-${size.width}.png`, fullPage: true });

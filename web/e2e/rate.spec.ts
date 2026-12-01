@@ -1,11 +1,8 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 
-/** The rating cards: the keys, the buttons and the swipes still do what they did. */
-
 test.use({ viewport: { width: 1280, height: 800 } });
 
-/** The state and skip writes the page makes, as `METHOD /path body`. */
 function recordWrites(page: Page): string[] {
   const writes: string[] = [];
   page.on("request", (request) => {

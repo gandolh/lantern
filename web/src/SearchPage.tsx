@@ -10,12 +10,6 @@ import { TitleRow } from "./TitleRow";
 import { useQuery } from "./useQuery";
 import { KindFilter } from "./KindFilter";
 
-/**
- * Search the title pool by name. The query sits in the address (replaced as
- * you type, so Back leaves the page rather than stepping through letters),
- * and every result can be rated where it stands. No outside call: the pool
- * is Lantern's own.
- */
 export function SearchPage({ query }: { query: string }) {
   const [text, setText] = useState(query);
   const [kind, setKind] = useState<TitleKind | undefined>(undefined);
@@ -25,7 +19,6 @@ export function SearchPage({ query }: { query: string }) {
     document.title = query ? `${query} · Search · Lantern` : "Search · Lantern";
   }, [query]);
 
-  // Type, pause, and the address (and so the results) follow.
   useEffect(() => {
     if (text.trim() === query) return;
     const timer = setTimeout(() => navigate(hrefOf({ page: "search", query: text.trim() }), { replace: true }), 250);

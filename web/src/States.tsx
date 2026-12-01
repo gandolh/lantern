@@ -2,12 +2,10 @@ import type { ReactNode } from "react";
 import { AlertIcon } from "./Icons";
 import { cn } from "./lib/cn";
 
-/** A still block standing in for what is loading: never a shimmer, so a reduced-motion reader sees the same page. */
 export function Skel({ className }: { className?: string }) {
   return <span className={cn("block rounded-control bg-control", className)} aria-hidden="true" />;
 }
 
-/** The loading state: today's line, with a still sketch of the rows that are coming. */
 export function Loading({ children = "Loading…", rows = 1 }: { children?: string; rows?: number }) {
   return (
     <div className="grid gap-3" aria-busy="true">
@@ -26,7 +24,6 @@ export function Loading({ children = "Loading…", rows = 1 }: { children?: stri
   );
 }
 
-/** A line that says what went wrong, with its icon, so it doesn't rest on colour alone. */
 export function ErrorLine({ children }: { children: ReactNode }) {
   return (
     <p className="m-0 flex items-start gap-2 text-small font-semibold text-danger" role="alert">

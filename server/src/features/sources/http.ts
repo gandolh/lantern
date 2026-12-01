@@ -1,12 +1,5 @@
-/**
- * Getting JSON from a source, with a timeout, one retry after a 429, and
- * errors that name the source and the path but never the query string,
- * where the key sits (`apikey=`).
- */
-
 export type FetchLike = typeof globalThis.fetch;
 
-/** The source can't be asked: its key isn't set. Routes answer 503 `no_key`. */
 export class NoKeyError extends Error {
   override readonly name = "NoKeyError";
   readonly source: "OMDb";
@@ -18,7 +11,6 @@ export class NoKeyError extends Error {
 
 export type SourceFailure = "timeout" | "network" | "rate_limited" | "refused" | "not_found" | "http" | "bad_answer";
 
-/** A call to a source failed. The message names the source and the path, never a key. */
 export class SourceError extends Error {
   override readonly name = "SourceError";
   readonly failure: SourceFailure;
@@ -31,18 +23,15 @@ export class SourceError extends Error {
 }
 
 export const SOURCE_TIMEOUT_MS = 10_000;
-/** The longest a 429's `Retry-After` is waited for before the one retry. */
 const MAX_RETRY_AFTER_MS = 5_000;
 
 export interface GetJsonOptions {
   fetch: FetchLike;
   timeoutMs?: number;
   headers?: Record<string, string>;
-  /** Waits before the retry after a 429; tests pass one that doesn't. */
   sleep?: (ms: number) => Promise<void>;
 }
 
-/** "OMDb /": what a message may say about a request; never its query string. */
 export function describe(source: string, url: URL): string {
   return `${source} ${url.pathname}`;
 }
@@ -67,12 +56,6 @@ async function once(source: string, url: URL, options: GetJsonOptions): Promise<
   }
 }
 
-/**
- * GET `url` and parse its JSON. A 429 is retried once after `Retry-After`
- * (at most 5 s); a second 429 fails `rate_limited`. `okStatuses` lets a
- * source whose errors carry a JSON body (OMDb answers 401 with one) hand
- * that body back instead of failing.
- */
 export async function getJson(
   source: string,
   url: URL,

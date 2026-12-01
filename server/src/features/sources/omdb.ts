@@ -3,22 +3,12 @@ import { getJson, NoKeyError, SourceError, type FetchLike } from "./http.js";
 import { createQueue, OMDB_SPACING_MS, type Queue } from "./queue.js";
 import { array, record, text } from "./read.js";
 
-/**
- * OMDb (https://www.omdbapi.com/), asked by IMDb id for a title's whole
- * record: poster, plot, people, runtime and the three scores. The key is
- * `OMDB_API_KEY`, sent as `apikey`; it never reaches a log line or an error
- * message. A free key allows 1,000 requests a day, so OMDb is asked only for a
- * title shown in full, once.
- */
-
 export const OMDB_API = "https://www.omdbapi.com/";
 
-/** The hosts a poster URL may point at; anything else is dropped. */
 export const POSTER_HOSTS: ReadonlySet<string> = new Set(["m.media-amazon.com"]);
 
 export interface OmdbClient {
   readonly enabled: boolean;
-  /** OMDb's answer for an IMDb id, as it came. */
   byImdbId(imdbId: string): Promise<unknown>;
 }
 
@@ -42,7 +32,6 @@ export function createOmdbClient(options: OmdbOptions): OmdbClient {
       url.searchParams.set("i", imdbId);
       url.searchParams.set("plot", "full");
       url.searchParams.set("apikey", apiKey);
-      // OMDb answers a bad key or a spent day with 401 and a JSON body saying which.
       return queue.run(
         async () =>
           (await getJson("OMDb", url, { fetch, timeoutMs: options.timeoutMs, sleep: options.sleep }, [401])).body,
@@ -51,24 +40,20 @@ export function createOmdbClient(options: OmdbOptions): OmdbClient {
   };
 }
 
-/** The record as the server keeps it: the page's shape plus the poster's URL, which only the server uses. */
 export type StoredRecord = OmdbRecord & { posterUrl: string | null };
 
 export type OmdbReading = { outcome: "found"; record: StoredRecord } | { outcome: "not_found" };
 
-/** OMDb writes `N/A` for what it doesn't know. */
 function known(value: unknown, max = 300): string | null {
   const read = text(value, max);
   return read === null || read === "N/A" ? null : read;
 }
 
-/** "8.8/10" → 8.8; "87%" → 87; "74/100" → 74. Null for "N/A" or anything else. */
 function number(value: unknown, pattern: RegExp): number | null {
   const match = typeof value === "string" ? pattern.exec(value.trim()) : null;
   return match ? Number(match[1]) : null;
 }
 
-/** "Jonathan Nolan (screenplay), Christopher Nolan (story)" → the names, once each, without the notes. */
 export function names(value: unknown, max = 20): string[] {
   const list = known(value, 2000);
   if (list === null) return [];
@@ -81,7 +66,6 @@ export function names(value: unknown, max = 20): string[] {
   return [...seen];
 }
 
-/** "2010", "2011–2019", "2019–" (an en dash, sometimes a hyphen). */
 function years(value: unknown): { year: number | null; endYear: number | null; ongoing: boolean } {
   const match = typeof value === "string" ? /^(\d{4})(?:\s*[–-]\s*(\d{4})?)?$/.exec(value.trim()) : null;
   if (!match) return { year: null, endYear: null, ongoing: false };
@@ -89,7 +73,6 @@ function years(value: unknown): { year: number | null; endYear: number | null; o
   return { year: Number(match[1]), endYear: match[2] ? Number(match[2]) : null, ongoing: dash && !match[2] };
 }
 
-/** An https poster on an allowed host, or null. */
 function posterUrl(value: unknown): string | null {
   const raw = known(value, 500);
   if (raw === null || !URL.canParse(raw)) return null;
@@ -116,11 +99,6 @@ function scoresOf(answer: Record<string, unknown>): Scores {
   };
 }
 
-/**
- * OMDb's answer read into a record. `Response: "False"` with "not found" or
- * "Incorrect IMDb ID" is a not-found; any other refusal (a bad key, the daily
- * limit) throws, so it is never cached and the next view asks again.
- */
 export function readOmdb(value: unknown, imdbId: string): OmdbReading {
   const answer = record(value);
   if (answer?.Response !== "True") {
@@ -158,7 +136,6 @@ export function readOmdb(value: unknown, imdbId: string): OmdbReading {
   };
 }
 
-/** The record without the poster's URL, as the page gets it. */
 export function forPage(stored: StoredRecord): OmdbRecord {
   const { posterUrl: _posterUrl, ...page } = stored;
   return page;

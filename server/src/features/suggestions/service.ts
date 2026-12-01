@@ -3,13 +3,6 @@ import type { Db } from "../../db.js";
 import type { StatesStore } from "../states/index.js";
 import { featuresOf, rank, type Candidate, type Ranked, type RatedTitle } from "./score.js";
 
-/**
- * Feeds the scoring from the database: the user's rated titles (with their
- * pool features) and every pool title without a state. The pool's features
- * are read once per import and kept in memory, since the pool only changes
- * when the owner imports again.
- */
-
 interface PoolFeatures extends Candidate {
   kind: TitleKind;
   title: string;
@@ -62,7 +55,6 @@ export function createSuggester(db: Db, states: StatesStore): Suggester {
       const rated: RatedTitle[] = [];
       for (const [imdbId, state] of stated) {
         const title = pool.byId.get(imdbId);
-        // A rated title the pool no longer holds has no features to give.
         if (title && isRating(state))
           rated.push({ imdbId, title: title.title, rating: state, features: title.features });
       }

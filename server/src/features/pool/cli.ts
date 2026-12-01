@@ -4,20 +4,6 @@ import { openDatabase } from "../../db.js";
 import { httpDatasets, localDatasets } from "./files.js";
 import { DEFAULT_MIN_VOTES, importPool } from "./import.js";
 
-/**
- * The title import, run by hand (about monthly); nothing runs it on a timer.
- *
- *     npm run titles:import -w @lantern/server [-- --min-votes 1000] [-- --from <folder>]
- *     node server/dist/features/pool/cli.js [--min-votes 1000]        (built, from the repo root, as in the container)
- *
- * It streams IMDb's `title.ratings`, `title.basics` and `title.crew` from
- * datasets.imdbws.com (about 310 MB gzipped on 2026-11-04), or reads them from
- * a local folder with `--from`, and replaces the title pool in the same
- * database the server uses (`LANTERN_DB`, else `data/lantern.sqlite` under the
- * repo root). The server may keep running meanwhile. IMDb's data is for
- * personal, non-commercial use only.
- */
-
 loadEnvFile();
 
 function option(name: string): string | undefined {

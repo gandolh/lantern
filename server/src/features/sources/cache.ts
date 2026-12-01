@@ -1,26 +1,17 @@
 import type { Db } from "../../db.js";
 import type { StoredRecord } from "./omdb.js";
 
-/**
- * OMDb's records, kept so a title shown again costs no call: a found record
- * for good (a title's details are asked once), a not-found answer for 30
- * days (OMDb may add the title), a refusal or a failure never.
- */
-
 export const DAY_MS = 24 * 60 * 60 * 1000;
 export const NOT_FOUND_FOR_MS = 30 * DAY_MS;
 
 export type CachedReading = { outcome: "found"; record: StoredRecord } | { outcome: "not_found" };
 
 export interface RecordCache {
-  /** The kept answer, or undefined when there is none (or a not-found one has expired). */
   get(imdbId: string): CachedReading | undefined;
   put(imdbId: string, reading: CachedReading): void;
-  /** Of these titles, the ones whose kept record has a poster. */
   withPosters(imdbIds: readonly string[]): Set<string>;
 }
 
-/** Keeps each query small. */
 const BATCH = 300;
 
 export function createRecordCache(db: Db, now: () => number = Date.now): RecordCache {

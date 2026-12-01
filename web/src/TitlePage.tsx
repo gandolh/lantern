@@ -13,13 +13,6 @@ import { StatePicker } from "./StatePicker";
 import { getRecord, getTitle } from "./titlesApi";
 import { useQuery, type Query } from "./useQuery";
 
-/**
- * A title's page: the pool's facts at once, then OMDb's record (poster,
- * plot, people, the three scores), which the server keeps after asking OMDb
- * once. Without a record (no key, OMDb's daily limit, a title OMDb doesn't
- * know) the pool's facts stand alone. A title the pool lacks (a later
- * import dropped it) shows from its record only.
- */
 export function TitlePage({ id }: { id: string }) {
   const item = useQuery(id, (signal) => getTitle(id, signal));
   const record = useQuery(id, (signal) => getRecord(id, signal));
@@ -173,7 +166,6 @@ function TitleView({
   );
 }
 
-/** OMDb's part of the page below the verdict: the scores and details, or why they are missing. */
 function RecordSection({
   record,
   query,
@@ -255,7 +247,6 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-/** IMDb, Rotten Tomatoes and Metacritic, as OMDb gives them, with OMDb credited. */
 function ScoreSection({ scores }: { scores: Scores }) {
   const shown: [string, string, string | null][] = [
     [

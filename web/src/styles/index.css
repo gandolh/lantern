@@ -1,18 +1,12 @@
-/* Lantern's one stylesheet (base-ui rule 5). The layer order comes first: the first @layer statement fixes the order
-   for the whole page. The fonts are the only third-party CSS; they sit in the vendor layer, after base. */
 @layer theme, base, vendor, components, utilities;
 
 @import "tailwindcss";
 
-/* The fonts: self-hosted variable files from @fontsource (base-ui rule 5). Bricolage Grotesque comes with its
-   optical size axis, so its large sizes are drawn tighter. */
 @import "@fontsource-variable/hanken-grotesk/wght.css" layer(vendor);
 @import "@fontsource-variable/bricolage-grotesque/opsz.css" layer(vendor);
 
-/* Tailwind scans every file under the web root for class names; the vendored Ward hooks aren't the app's. */
 @source not "../../vendor";
 
-/* dark: follows the theme switch (base-ui rule 14), never the system alone. */
 @custom-variant dark {
   &:where([data-theme="dark"], [data-theme="dark"] *) {
     @slot;
@@ -24,17 +18,7 @@
   }
 }
 
-/* The names follow the small-tools family (Wicket, the-board, Lantern; decisions Q17 and Q61). A name says a role,
-   never a value.
-   The family's: --color-page, surface, surface-sunk, ink, ink-muted, line, accent, danger, ok; --shadow-card;
-   --height-top; --font-sans; --font-mono; the radii --radius-control, card and pill.
-   Lantern's own: --color-accent-text, accent-hover, control, control-hover, control-raised, outline, focus, awful,
-   meh, good, amazing, the four on-* steps, ok, poster-bg, poster-shadow, poster-1 to 6 (each a -bg and an -ink) and
-   bar; --height-tab; --container-page, narrow, prose and gate; --radius-xs; --shadow-float and
-   --shadow-poster; --blur-bar; --z-index-bar and notice; --breakpoint-wide; --ease-swipe; --font-display; the
-   type scale (six sizes, and the display size for a title's name). */
 @theme {
-  /* Tailwind's own scales are cleared, so a stray bg-red-500 or text-sm produces nothing. */
   --color-*: initial;
   --text-*: initial;
   --leading-*: initial;
@@ -46,66 +30,52 @@
   --ease-*: initial;
   --font-*: initial;
 
-  /* Both themes in one value: light-dark() takes the first for a light page and the second for a dark one, and
-     color-scheme on <html> (the base layer below) picks. No component needs dark:. */
-
-  /* The ladder of surfaces: page, then what holds content, then what sinks into it */
-  --color-page: light-dark(#eceef1, #111316); /* the page, the top bar, the tab bar */
-  --color-surface: light-dark(#ffffff, #1d2024); /* a suggestion, the verdict panel, the card */
-  --color-surface-sunk: light-dark(#e2e5e9, #0b0c0e); /* inputs, the poster's ground, the no-key state */
-  --color-control: light-dark(#e3e6ea, #2a2b2e); /* a rating button at rest, the segmented track, a quiet action */
+  --color-page: light-dark(#eceef1, #111316);
+  --color-surface: light-dark(#ffffff, #1d2024);
+  --color-surface-sunk: light-dark(#e2e5e9, #0b0c0e);
+  --color-control: light-dark(#e3e6ea, #2a2b2e);
   --color-control-hover: light-dark(#dcdee2, #323437);
-  --color-control-raised: light-dark(#ffffff, #3d3f43); /* the current segment, a pressed control */
-  --color-line: light-dark(#d5d9df, #34383e); /* the one hairline: card edges, dividers */
-  --color-outline: light-dark(#7a7c80, #828588); /* edges that must be seen: the field, the dashed empty box, keycaps */
+  --color-control-raised: light-dark(#ffffff, #3d3f43);
+  --color-line: light-dark(#d5d9df, #34383e);
+  --color-outline: light-dark(#7a7c80, #828588);
   --color-ink: light-dark(#1c1917, #f3eee8);
-  --color-ink-muted: light-dark(#645d59, #b3ada8); /* facts, captions, counts, the credit line */
+  --color-ink-muted: light-dark(#645d59, #b3ada8);
 
-  /* The lamp: links, the primary action, the amazing fill */
   --color-accent: light-dark(#9c5300, #fbc044);
   --color-accent-hover: light-dark(#844000, #ffd36f);
-  --color-accent-text: light-dark(#fefbf8, #211201); /* text and icons on the accent */
+  --color-accent-text: light-dark(#fefbf8, #211201);
 
-  /* The four ratings: the chosen fill, and the text on it */
   --color-awful: light-dark(#b32228, #e0615c);
   --color-on-awful: light-dark(#fdf9f8, #22100f);
-  --color-meh: light-dark(#50667c, #819bb7); /* moved from ochre to a stone blue-grey */
+  --color-meh: light-dark(#50667c, #819bb7);
   --color-on-meh: light-dark(#f8fafd, #08101a);
   --color-good: light-dark(#0b703f, #4db377);
   --color-on-good: light-dark(#f8fbf9, #0a1a10);
-  --color-amazing: light-dark(#9c5300, #e8a628); /* the lamp lit */
+  --color-amazing: light-dark(#9c5300, #e8a628);
   --color-on-amazing: light-dark(#fefbf8, #211201);
 
-  /* Status */
-  --color-danger: light-dark(#b32228, #fb817a); /* an error line and its icon */
-  --color-ok: light-dark(#0b703f, #63d18f); /* the swipe toward want to watch */
-  --color-focus: light-dark(#1f53aa, #85ccff); /* the focus ring; a chosen rating step takes its on-colour */
+  --color-danger: light-dark(#b32228, #fb817a);
+  --color-ok: light-dark(#0b703f, #63d18f);
+  --color-focus: light-dark(#1f53aa, #85ccff);
 
-  /* The poster: the ground behind a loaded poster, and its edge in dark */
   --color-poster-bg: light-dark(#e2e5e9, #0b0c0e);
-  --color-poster-shadow: light-dark(
-    #141619,
-    #616367
-  ); /* only the dark ring reads it; light uses the shadow's own rgb */
+  --color-poster-shadow: light-dark(#141619, #616367);
 
-  /* the no-poster tints, six, each a ground and the text on it (calmed a step in dark) */
-  --color-poster-1-bg: light-dark(#703229, #582720); /* ember */
+  --color-poster-1-bg: light-dark(#703229, #582720);
   --color-poster-1-ink: light-dark(#fbf1ea, #f6e9e2);
-  --color-poster-2-bg: light-dark(#134e6a, #0f3a50); /* harbour */
+  --color-poster-2-bg: light-dark(#134e6a, #0f3a50);
   --color-poster-2-ink: light-dark(#eef5f9, #e8f0f5);
-  --color-poster-3-bg: light-dark(#265331, #1c3e24); /* moss */
+  --color-poster-3-bg: light-dark(#265331, #1c3e24);
   --color-poster-3-ink: light-dark(#eff5ec, #e8f0e5);
-  --color-poster-4-bg: light-dark(#683964, #4c2a49); /* plum */
+  --color-poster-4-bg: light-dark(#683964, #4c2a49);
   --color-poster-4-ink: light-dark(#f8eef4, #f3e7ee);
-  --color-poster-5-bg: light-dark(#63471c, #493314); /* brass */
+  --color-poster-5-bg: light-dark(#63471c, #493314);
   --color-poster-5-ink: light-dark(#fbf3e1, #f5ecd8);
-  --color-poster-6-bg: light-dark(#353d4d, #272e3b); /* slate */
+  --color-poster-6-bg: light-dark(#353d4d, #272e3b);
   --color-poster-6-ink: light-dark(#eceff6, #e5e9f1);
 
-  /* Derived: the same recipes as today, over the new values */
   --color-bar: color-mix(in srgb, var(--color-page) 88%, transparent);
 
-  /* Elevation: three levels. Light is shadows; dark is lighter surfaces and a hairline, no shadows */
   --shadow-card:
     0 1px 2px light-dark(rgb(24 28 46 / 0.06), transparent), 0 4px 14px light-dark(rgb(24 28 46 / 0.05), transparent),
     0 0 0 1px light-dark(transparent, var(--color-line));
@@ -115,49 +85,45 @@
     0 6px 14px light-dark(rgb(24 28 46 / 0.22), transparent), 0 1px 2px light-dark(rgb(24 28 46 / 0.2), transparent),
     0 0 0 1px light-dark(transparent, var(--color-poster-shadow));
 
-  /* Type: Bricolage Grotesque for what a title says, Hanken Grotesk for the rest. Six sizes: 12 14 16 20 28 40.
-     Weights and tracking ride on the size with Tailwind's --text-*--font-weight and --text-*--letter-spacing. */
   --font-sans: "Hanken Grotesk Variable", "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display:
-    "Bricolage Grotesque Variable", "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif; /* titles, card names, score figures */
-  --text-note: 0.75rem; /* 12/16, 600: tab labels, keycaps, captions; sentence case, untracked */
+    "Bricolage Grotesque Variable", "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text-note: 0.75rem;
   --text-note--line-height: 1rem;
   --text-note--font-weight: 600;
-  --text-small: 0.875rem; /* 14/20: facts, controls (400; 600 on a control); figures tabular */
+  --text-small: 0.875rem;
   --text-small--line-height: 1.25rem;
-  --text-meta: 0.875rem; /* same step as small; the scale has one 14 */
+  --text-meta: 0.875rem;
   --text-meta--line-height: 1.25rem;
-  --text-input: 1rem; /* 16/24: every field on a phone */
+  --text-input: 1rem;
   --text-input--line-height: 1.5rem;
-  --text-body: 1rem; /* 16/24: plot, descriptions (was 15) */
+  --text-body: 1rem;
   --text-body--line-height: 1.5rem;
-  --text-heading: 1.25rem; /* 20/26, 700 display: a title in a list, section heads */
+  --text-heading: 1.25rem;
   --text-heading--line-height: 1.625rem;
   --text-heading--font-weight: 700;
-  --text-card-title: 1.25rem; /* 20/26, 700 display: a card's name */
+  --text-card-title: 1.25rem;
   --text-card-title--line-height: 1.625rem;
   --text-card-title--font-weight: 700;
-  --text-score: 1.75rem; /* 28/34, 700 display: score figures */
+  --text-score: 1.75rem;
   --text-score--line-height: 2.125rem;
   --text-score--font-weight: 700;
-  --text-page-title: 1.75rem; /* 28/34, 700 display: page titles; a title page's name on a phone */
+  --text-page-title: 1.75rem;
   --text-page-title--line-height: 2.125rem;
   --text-page-title--font-weight: 700;
   --text-page-title--letter-spacing: -0.01em;
-  --text-display: 2.5rem; /* a title page's name from the wide layout, 40/44, 700 display */
+  --text-display: 2.5rem;
   --text-display--line-height: 2.75rem;
   --text-display--font-weight: 700;
   --text-display--letter-spacing: -0.01em;
   --leading-heading: 1.2;
   --leading-card: 1.25;
 
-  /* Radii: control 10, card 16, poster 6, full 999 */
   --radius-card: 16px;
   --radius-control: 10px;
   --radius-pill: 999px;
-  --radius-xs: 6px; /* the poster */
+  --radius-xs: 6px;
 
-  /* Set in code blocks on the account page. */
   --text-code: 0.9em;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
@@ -170,17 +136,13 @@
   --blur-bar: 10px;
   --ease-swipe: ease-out;
 
-  /* The phone and the wide layout meet here: wide: is min-width 760px, exactly. */
   --breakpoint-wide: 760px;
 
-  /* The bars sit above the page; the undo notice sits above the rows it follows. */
   --z-index-bar: 10;
   --z-index-notice: 5;
 }
 
 @layer base {
-  /* Light on a first visit; the theme switch sets data-theme on <html> (base-ui rule 14), and System lets the
-     operating system pick, live. color-scheme is what light-dark() in the tokens reads. */
   :root {
     color-scheme: light;
   }
@@ -191,8 +153,6 @@
     color-scheme: light dark;
   }
 
-  /* The app's 16 px and its 24 px line height live on body, so html keeps the reader's own size and rem utilities
-     measure from it (Q44). */
   body {
     background-color: var(--color-page);
     color: var(--color-ink);
@@ -203,8 +163,6 @@
     overflow-x: hidden;
   }
 
-  /* Preflight zeroes a paragraph's margin and strips a link's colour and underline; the page leaned on the
-     browser's defaults for both. */
   p {
     margin-block: 1em;
   }

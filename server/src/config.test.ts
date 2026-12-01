@@ -87,7 +87,6 @@ describe("the Ward settings", () => {
   const ward = {
     WARD_OIDC_ISSUER: "https://ward.example.com",
     WARD_OIDC_CLIENT_ID: "lantern",
-    // Not a usable key; config only checks it is set, the client imports it at start.
     WARD_OIDC_CLIENT_KEY: "not-checked-here",
     WARD_OIDC_POST_LOGOUT_REDIRECT_URI: "https://example.com/lantern/",
   };

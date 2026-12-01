@@ -3,7 +3,6 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// The store reads the saved choice when its module loads, so each test loads it fresh, as a page load would.
 async function load() {
   vi.resetModules();
   return import("./ThemeSwitch");

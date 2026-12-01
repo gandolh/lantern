@@ -12,11 +12,6 @@ import { accountMessage } from "./messages";
 import { ThemeSwitch } from "./ThemeSwitch";
 import { useQuery } from "./useQuery";
 
-/**
- * The account page: who is signed in and how, "Link Ward" (with the account's
- * password) when the server has Ward and this account has none, and sign-out. A Ward link comes back
- * here as `?ward=linked` or `?ward_error=…`, which `useWardResult` reads.
- */
 export function AccountPage() {
   const session = useSession();
   const link = useWardLink();
@@ -86,7 +81,6 @@ export function AccountPage() {
 const DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" });
 const NUMBER = new Intl.NumberFormat("en-GB");
 
-/** How many titles the pool holds and when they were imported, with IMDb's credit. */
 function PoolSection() {
   const pool = useQuery<PoolInfo>("pool", (signal) =>
     request("GET", "/v1/pool", (v) => poolInfoSchema.parse(v), { signal }),

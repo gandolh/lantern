@@ -1,7 +1,5 @@
 import { expect, test } from "./fixtures";
 
-/** Light, Dark and System: light on a first visit even when the system is dark, and a choice that stays. */
-
 test.use({ viewport: { width: 1280, height: 800 }, theme: "unset" });
 
 const page_colour = (page: import("@playwright/test").Page) =>

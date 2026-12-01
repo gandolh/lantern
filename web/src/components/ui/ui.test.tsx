@@ -2,7 +2,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { KindFilter } from "../../KindFilter";
 
-/** The roles and states the wrappers render; their keyboard behaviour is checked in a browser. */
 describe("KindFilter", () => {
   it.each([undefined, "movie", "series"] as const)("has exactly one option checked for %s", (kind) => {
     const html = renderToStaticMarkup(<KindFilter kind={kind} onChange={() => undefined} />);

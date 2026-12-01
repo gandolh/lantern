@@ -9,7 +9,6 @@ const KINDS = [
   { value: "series", label: "Series" },
 ] as const;
 
-/** Which kind of title a page shows: all, films or series. Nothing is saved, so the arrow keys choose. */
 export function KindFilter({
   kind,
   onChange,

@@ -15,20 +15,10 @@ import { forPage, sourceFailure, type Records } from "../sources/index.js";
 import type { StatesStore } from "../states/index.js";
 import { currentUserId } from "../../plugins/auth/index.js";
 
-/**
- * Titles from the pool, with this user's state and whether a poster is kept,
- * and a title's OMDb record. Only the record route ever asks OMDb, and only
- * for a title it doesn't keep yet.
- *
- *   GET /v1/search?q=&kind=     at most 30 pool titles matching every word
- *   GET /v1/titles/:id          one pool title; 404 when the pool lacks it
- *   GET /v1/titles/:id/record   OMDb's record, kept or asked once; null when OMDb doesn't know it
- */
 export const titleRoutes: FastifyPluginAsyncZod<{ pool: Pool; states: StatesStore; records: Records }> = async (
   app,
   { pool, states, records },
 ) => {
-  /** Pool rows as items for one user: their states and kept posters in one query each. */
   const items = (userId: string, rows: readonly PoolRow[]): TitleItem[] => {
     const ids = rows.map((row) => row.imdbId);
     const stated = states.statesOf(userId, ids);

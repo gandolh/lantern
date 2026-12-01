@@ -27,7 +27,6 @@ describe("the import", () => {
     const ids = (db.prepare("SELECT imdb_id AS id FROM titles ORDER BY imdb_id").all() as { id: string }[]).map(
       (row) => row.id,
     );
-    // Not: a short, a 600-vote film, an adult film, an episode, an unrated film.
     expect(ids).toEqual(["tt0000003", "tt0000005", "tt0111161", "tt0944947", "tt1375666"]);
     expect(report).toMatchObject({ minVotes: 1000, movies: 3, series: 2 });
     expect(pool.info()).toEqual({ titles: 5, movies: 3, series: 2, importedAt: 42, minVotes: 1000 });
@@ -46,7 +45,6 @@ describe("the import", () => {
       directors: "nm0851930,nm0638354",
       writers: "nm1125275,nm1888967",
     });
-    // A TV movie is a film; \N is none; quotes and commas in a title survive; a bad crew id is dropped.
     expect(pool.get("tt0000003")).toMatchObject({
       kind: "movie",
       title: 'Amélie & "Friends", Part 2',

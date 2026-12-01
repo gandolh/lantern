@@ -25,7 +25,6 @@ afterEach(async () => {
   await app.close();
 });
 
-/** Seed the owner and sign in; the session cookie, ready for a `cookie` header. */
 async function signIn(): Promise<string> {
   await seedUser(t.accounts, { username: "owner", password: PASSWORD });
   const res = await app.inject({
@@ -105,7 +104,6 @@ describe("the guard", () => {
     });
     expect(rename.statusCode).toBe(404);
     const payload = { username: "x", password: PASSWORD };
-    // Signed out, the guard refuses it before the router can say it doesn't exist.
     expect((await app.inject({ method: "POST", url: "/lantern-api/auth/register", payload })).statusCode).toBe(401);
     expect(
       (await app.inject({ method: "POST", url: "/lantern-api/auth/register", headers: { cookie }, payload }))

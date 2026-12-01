@@ -18,7 +18,6 @@ import { currentUserId } from "../../plugins/auth/index.js";
 
 const PAGE = 50;
 
-/** A title the pool no longer holds, told from OMDb's kept record, or by its id alone. */
 function fromRecord(imdbId: string, record: StoredRecord | null | undefined): PoolTitle {
   return {
     imdbId,
@@ -34,14 +33,6 @@ function fromRecord(imdbId: string, record: StoredRecord | null | undefined): Po
   };
 }
 
-/**
- *   GET /v1/lists/:list?kind=&rating=&cursor=
- *
- * `:list` is `watchlist`, `ratings` (one step with `rating`, or all four) or
- * `not-interested`: newest first, 50 at a time, joined with the pool's facts
- * and, for a title the latest import dropped, OMDb's kept record. Never asks
- * OMDb.
- */
 export const listRoutes: FastifyPluginAsyncZod<{ states: StatesStore; pool: Pool; records: Records }> = async (
   app,
   deps,
@@ -49,7 +40,6 @@ export const listRoutes: FastifyPluginAsyncZod<{ states: StatesStore; pool: Pool
   app.get(
     "/v1/lists/:list",
     {
-      // `:list` stays a plain string: an unknown list is a 404 `not_found`, where a schema would make it a 400.
       schema: {
         params: z.object({ list: z.string() }),
         querystring: listQuerySchema,

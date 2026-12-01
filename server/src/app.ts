@@ -26,28 +26,9 @@ import { titleRoutes } from "./features/titles/index.js";
 import { createStatesStore, stateRoutes, type StatesStore } from "./features/states/index.js";
 import { createSuggester, suggestionRoutes } from "./features/suggestions/index.js";
 
-/**
- * The Lantern API. Every route is under `/v1` and needs a signed-in session,
- * except `GET /v1/health`, open for the deploy's check. Sign-in lives under
- * `/auth`, from the vendored ward-auth plugin: local accounts and "Sign in
- * with Ward", no sign-up. Writes under `/v1` also refuse a browser that says
- * it came from another site. The built page is served at `/lantern/` (in
- * production Caddy serves it instead), and `/` redirects there.
- *
- * The browser reaches the API under `/lantern-api`; Caddy strips that prefix
- * in production, and this server strips it too (`stripApiPrefix`), so the
- * same build works behind Caddy and on its own.
- *
- * Nothing here logs a body: Fastify's request log has the method and URL,
- * never the headers or the payload.
- */
-
-/** The API prefix as the browser sees it, unless `LANTERN_API_PREFIX` moves it. */
 export const API_PREFIX = "/lantern-api";
-/** Where the built page is served, unless `LANTERN_BASE` moves it. */
 export const PAGE_PATH = "/lantern/";
 
-/** A URL without a leading API prefix, when `/`, `?` or the end follows it; any other URL as it is. */
 export function stripApiPrefix(url: string, prefix: string = API_PREFIX): string {
   if (!url.startsWith(prefix)) return url;
   const rest = url.slice(prefix.length);
@@ -58,43 +39,26 @@ export function stripApiPrefix(url: string, prefix: string = API_PREFIX): string
 }
 
 export interface AppOptions {
-  /** A file path, or `:memory:` for tests. Ignored when `db` is given. */
   dbPath?: string;
-  /**
-   * Prebuilt dependencies, each defaulting to what `buildApp` builds from `dbPath` and the options below.
-   * `buildTestApp` passes them so a test holds the same handles the routes use.
-   */
   db?: Db;
   accounts?: Accounts;
   states?: StatesStore;
   records?: Records;
   pool?: Pool;
-  /** The built page, served at `webBase`; skipped when the directory does not exist. */
   webDist?: string;
-  /** The page's origin as the browser sees it. Default `http://localhost:5180`, the Vite dev server. */
   publicOrigin?: string;
-  /** The API prefix as the browser sees it. Default `/lantern-api`. */
   apiPrefix?: string;
-  /** The page's base path, with a trailing slash. Default `/lantern/`. */
   webBase?: string;
-  /** "Sign in with Ward". Unset, local accounts only. */
   ward?: WardClientOptions;
-  /** Peers besides loopback whose `X-Forwarded-For` the login lockout believes. Default none. */
   trustedProxies?: readonly string[];
-  /** `OMDB_API_KEY`. Unset, what needs OMDb answers 503 `no_key`. */
   omdbApiKey?: string;
-  /** Tests: a client with a fake `fetch` and no spacing, in place of the real one. */
   omdb?: OmdbClient;
-  /** Tests: the `fetch` the poster proxy uses. */
   posterFetch?: FetchLike;
-  /** The clock, in epoch milliseconds, for tests. */
   now?: () => number;
   logger?: FastifyServerOptions["logger"];
-  /** The process's own Fastify settings: timeouts and `trustProxy`. Only the entry sets them. */
   server?: Pick<FastifyServerOptions, "connectionTimeout" | "requestTimeout" | "keepAliveTimeout" | "trustProxy">;
 }
 
-/** The stores one app works on, built from its database and options. */
 export interface Stores {
   accounts: Accounts;
   states: StatesStore;
@@ -132,12 +96,9 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     db.close();
   });
 
-  // The zod compilers go on the root before any plugin, so every route declares its schemas with zod.
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
 
-  // Registered in this order: the error handler; the session guard, so every route after it is behind it;
-  // then the features.
   await app.register(errorsPlugin);
   await app.register(authPlugin, {
     accounts,
@@ -157,7 +118,6 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   await app.register(suggestionRoutes, { suggester: createSuggester(db, states), pool, records });
   await app.register(listRoutes, { states, pool, records });
 
-  // The built page at `webBase`; any other path under it is the page too (index.html).
   const webDist = options.webDist;
   const serving = webDist !== undefined && existsSync(webDist);
   if (serving) await app.register(fastifyStatic, { root: webDist, prefix: webBase });

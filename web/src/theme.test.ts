@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 type Listener = () => void;
 
-/** A stand-in for the operating system's colour preference, which a test can flip. */
 function systemPrefers(initial: "light" | "dark") {
   let dark = initial === "dark";
   const listeners = new Set<Listener>();
@@ -23,7 +22,6 @@ function systemPrefers(initial: "light" | "dark") {
   };
 }
 
-// The store reads the saved choice when its module loads, so each test loads it fresh, as a page load would.
 async function load() {
   vi.resetModules();
   return import("./theme");

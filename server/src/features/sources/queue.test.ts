@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createQueue, singleFlight, type Clock } from "./queue.js";
 
-/** A clock that only moves when someone sleeps. */
 function fakeClock(): Clock & { slept: number[] } {
   let time = 0;
   const slept: number[] = [];

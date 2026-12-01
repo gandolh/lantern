@@ -4,19 +4,6 @@ import { ConfigError, loadConfig, loadEnvFile, repoRoot } from "../../config.js"
 import { createOmdbClient, forPage, readOmdb } from "./omdb.js";
 import { record } from "./read.js";
 
-/**
- * The live check: one real OMDb call through Lantern's own client and
- * reader, with no cache, to see that OMDb still answers the way the reader
- * expects. It prints the answer's fields and what the reader made of them,
- * never the key.
- *
- *     npm run sources:check -w @lantern/server [-- <imdb id>] [-- --save <dir outside the repo>]
- *     node server/dist/features/sources/check.js [<imdb id>]          (built, from the repo root)
- *
- * `--save` writes the raw answer there as JSON, for refreshing a test fixture
- * by hand. The key comes from `.env` like the server's.
- */
-
 loadEnvFile();
 
 async function main(): Promise<void> {
@@ -56,7 +43,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((err: unknown) => {
-  // Source errors name the source, never the key.
   console.error(
     err instanceof ConfigError ? `Settings: ${err.message}` : err instanceof Error ? err.message : String(err),
   );

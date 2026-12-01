@@ -33,7 +33,6 @@ describe("readOmdb", () => {
       seasons: null,
       scores: { imdb: { rating: 8.8, votes: 2_600_000 }, rottenTomatoes: 87, metacritic: 74 },
     });
-    // The page never gets the poster's URL.
     expect(forPage(reading.record)).not.toHaveProperty("posterUrl");
   });
 

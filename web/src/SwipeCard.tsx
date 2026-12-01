@@ -4,10 +4,8 @@ import { cn } from "./lib/cn";
 
 export type SwipeDirection = "left" | "right" | "up";
 
-/** The card's own look; the page behind it (`RatePage`) wears it too. */
 const CARD_LOOK = "relative z-1 overflow-hidden rounded-card border border-line bg-surface shadow-card";
 
-/** The tag that shows what a swipe will do, one look per direction. */
 const LABEL: Record<SwipeDirection, string> = {
   right: "left-4 -rotate-6 text-ok",
   left: "right-4 rotate-6 text-awful",
@@ -20,15 +18,8 @@ const STAMP_ICON: Record<SwipeDirection, ReactNode> = {
   up: <ArrowUpIcon />,
 };
 
-/** How far a card must travel, in pixels, before letting go commits the swipe. */
 const COMMIT_PX = 90;
 
-/**
- * A card that follows the finger (or the mouse) and, let go past the
- * threshold, reports which way it was thrown; short of it, it snaps back.
- * While dragging, `labels` shows what the swipe will do. Only the card takes
- * the gesture (`touch-action: none`), so the page still scrolls around it.
- */
 export function SwipeCard({
   children,
   labels,
@@ -38,7 +29,6 @@ export function SwipeCard({
   children: ReactNode;
   labels: Record<SwipeDirection, string>;
   onSwipe: (direction: SwipeDirection) => void;
-  /** Set by the page when the card is on its way out, by a swipe or a button. */
   leaving: SwipeDirection | null;
 }) {
   const [drag, setDrag] = useState<{ x: number; y: number } | null>(null);
@@ -52,7 +42,6 @@ export function SwipeCard({
 
   const down = (event: PointerEvent<HTMLDivElement>) => {
     if (leaving || (event.pointerType === "mouse" && event.button !== 0)) return;
-    // A press on a button inside the card is a press, not a drag.
     if ((event.target as HTMLElement).closest("button, a")) return;
     start.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
     event.currentTarget.setPointerCapture(event.pointerId);

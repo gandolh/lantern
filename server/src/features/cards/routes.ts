@@ -7,12 +7,8 @@ import { forPage } from "../sources/index.js";
 import type { Records } from "../sources/index.js";
 import { currentUserId } from "../../plugins/auth/index.js";
 
-/** Cards a page asks for when it doesn't say. */
 const DEFAULT_CARDS = 10;
 
-/**
- *   GET /v1/cards?kind=&count=&exclude=    the next cards; never asks OMDb
- */
 export const cardRoutes: FastifyPluginAsyncZod<{ db: Db; records: Records }> = async (app, deps) => {
   app.get(
     "/v1/cards",

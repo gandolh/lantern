@@ -7,7 +7,6 @@ import { PAGE_TITLE } from "./looks";
 import { TitleList, useCounts, usePageTitle, type ListChoice } from "./ListPage";
 import { STATE_LABELS } from "./StatePicker";
 
-/** The watchlist: every title marked want to watch. Rating one takes it off. */
 export function WatchlistPage() {
   usePageTitle("Watchlist");
   return (
@@ -31,7 +30,6 @@ export function WatchlistPage() {
 
 type Tab = Rating | "all" | "not-interested";
 
-/** The ratings, by step, and the titles marked not interested, each a tab with its count. */
 export function RatingsPage() {
   usePageTitle("Ratings");
   const [tab, setTab] = useState<Tab>("all");

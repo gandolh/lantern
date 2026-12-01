@@ -1,10 +1,6 @@
 import { test as plain, type Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 
-/**
- * Screenshots of the states the data stubs never reach: loading, empty, error and not found, the rate page leaving, a
- * focused tab, and the gate's states. Written to SHOTS_DIR; with it unset the spec is skipped.
- */
 const dir = process.env.SHOTS_DIR;
 const SIZES = [
   { width: 1280, height: 800, theme: "dark" },
@@ -16,7 +12,6 @@ const fail = (status: number, code: string, message: string) => ({
   contentType: "application/json",
   body: JSON.stringify({ code, message }),
 });
-/** A request that never answers, so the page stays in its loading state. */
 const hang = () => new Promise<void>(() => undefined);
 
 async function shoot(page: Page, name: string, size: { width: number; theme: string }) {

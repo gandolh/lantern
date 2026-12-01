@@ -3,15 +3,12 @@ import { hasZodFastifySchemaValidationErrors, isResponseSerializationError } fro
 import type { FastifyPluginAsync, FastifyReply } from "fastify";
 import fp from "fastify-plugin";
 
-/** The largest request body accepted: every write is a few fields. */
 export const BODY_LIMIT = 64 * 1024;
 
-/** Answer with the contract's error shape. The one way a handler sends an error body. */
 export function fail(reply: FastifyReply, status: number, body: ErrorBody): FastifyReply {
   return reply.status(status).send(body);
 }
 
-/** The first failed field as `path: message`, never the value; `request` when the failure has no path. */
 function describeValidation(error: { validation: readonly { instancePath: string; message?: string }[] }): string {
   const issue = error.validation[0];
   if (!issue) return "invalid request";
@@ -19,16 +16,6 @@ function describeValidation(error: { validation: readonly { instancePath: string
   return `${path || "request"}: ${issue.message ?? "invalid"}`;
 }
 
-/**
- * The one error handler, at the root: the contract's `{ code, message }` body,
- * which the page parses. Four cases, in order:
- *
- * 1. a request that failed its route's schema: 400 `invalid_request` naming the field;
- * 2. a reply that failed its response schema: 500, logged, never shown;
- * 3. Fastify's own 4xx (bad JSON, a body too large, a wrong media type): its status and a message
- *    that never quotes the body;
- * 4. anything else: 500 with a fixed message, logged by name and code only.
- */
 export const errorsPlugin: FastifyPluginAsync = fp(
   async (app) => {
     app.setErrorHandler((error: Error & { statusCode?: number; code?: string }, request, reply) => {

@@ -9,11 +9,6 @@ import { TitleRow } from "./TitleRow";
 import { useQuery } from "./useQuery";
 import { KindFilter } from "./KindFilter";
 
-/**
- * The home page: titles from the pool ranked by the owner's taste, each
- * saying which liked title it is there for. Giving one a state takes it off
- * the list. No outside call: posters show only when already kept.
- */
 export function SuggestionsPage() {
   const [kind, setKind] = useState<TitleKind | undefined>(undefined);
   const [gone, setGone] = useState<Set<string>>(new Set());

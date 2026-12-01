@@ -3,22 +3,9 @@ import type { Db } from "../../db.js";
 import type { DatasetName, DatasetSource } from "./files.js";
 import { normaliseTitle } from "./normalise.js";
 
-/**
- * Builds the title pool from IMDb's files: `title.ratings` (kept when the
- * votes reach the threshold), then `title.basics` (films and series, not
- * adult), then `title.crew` (directors and writers, for the kept titles).
- * Each file is read once, line by line; only what passes is held in memory.
- * The new pool replaces the old one in one transaction, so a failed import
- * leaves the old pool whole. States, skips and OMDb's records are never
- * touched.
- */
-
-/** The default vote threshold: tens of thousands of well-known titles. */
 export const DEFAULT_MIN_VOTES = 1000;
-/** The thresholds the report counts at, to judge the default by. */
 export const REPORT_THRESHOLDS = [500, 1000, 2000, 5000] as const;
 
-/** IMDb's types Lantern keeps, and the kind each one is. */
 export const KINDS: Readonly<Record<string, TitleKind>> = {
   movie: "movie",
   tvMovie: "movie",
@@ -32,7 +19,6 @@ const HEADERS: Record<DatasetName, string> = {
   "title.crew": "tconst\tdirectors\twriters",
 };
 
-/** The file's layout changed: the import stops and the old pool stays. */
 export class DatasetFormatError extends Error {
   override readonly name = "DatasetFormatError";
 }
@@ -56,7 +42,6 @@ export interface ImportReport {
   minVotes: number;
   movies: number;
   series: number;
-  /** Titles of the kept types at each threshold, as if it were the one used. */
   atThreshold: { minVotes: number; movies: number; series: number }[];
   tookMs: number;
 }
@@ -65,9 +50,7 @@ export interface ImportOptions {
   db: Db;
   datasets: DatasetSource;
   minVotes?: number;
-  /** Epoch milliseconds, for the import's record. */
   now?: () => number;
-  /** Progress lines for the person running it. */
   log?: (line: string) => void;
 }
 
@@ -81,7 +64,6 @@ function own(text: string): string {
   return Buffer.from(text, "utf8").toString("utf8");
 }
 
-/** IMDb writes `\N` for a missing value. */
 const value = (field: string | undefined): string | null =>
   field === undefined || field === "\\N" || field === "" ? null : field;
 
@@ -90,7 +72,6 @@ function year(field: string | undefined): number | null {
   return v !== null && /^\d{4}$/.test(v) ? Number(v) : null;
 }
 
-/** The ids in a comma-separated list, kept only when they look like IMDb's name ids. */
 function ids(field: string | undefined): string {
   const v = value(field);
   return v === null
@@ -101,7 +82,6 @@ function ids(field: string | undefined): string {
         .join(",");
 }
 
-/** Every line of a file after its header, which must be the one expected. */
 async function* rows(datasets: DatasetSource, name: DatasetName): AsyncGenerator<string[]> {
   let header = true;
   for await (const line of await datasets(name)) {
@@ -126,7 +106,6 @@ export async function importPool({
   const started = performance.now();
   const floor = Math.min(minVotes, ...REPORT_THRESHOLDS);
 
-  // 1. Ratings: every title with at least the lowest threshold counted.
   const ratings = new Map<string, { rating: number; votes: number }>();
   for await (const [id, rating, votes] of rows(datasets, "title.ratings")) {
     const n = Number(votes);
@@ -135,7 +114,6 @@ export async function importPool({
   }
   log(`title.ratings: ${ratings.size} titles with ${floor} votes or more`);
 
-  // 2. Basics: films and series, not adult, rated enough.
   const kept = new Map<string, Kept>();
   const atThreshold = REPORT_THRESHOLDS.map((threshold) => ({ minVotes: threshold, movies: 0, series: 0 }));
   for await (const [id, type, title, , isAdult, start, end, runtime, genres] of rows(datasets, "title.basics")) {
@@ -165,7 +143,6 @@ export async function importPool({
   ratings.clear();
   log(`title.basics: ${kept.size} films and series kept`);
 
-  // 3. Crew: the directors and writers of the kept titles.
   for await (const [id, directors, writers] of rows(datasets, "title.crew")) {
     const title = id === undefined ? undefined : kept.get(id);
     if (!title) continue;
@@ -174,7 +151,6 @@ export async function importPool({
   }
   log("title.crew: directors and writers joined");
 
-  // 4. Replace the pool in one transaction.
   const movies = [...kept.values()].filter((title) => title.kind === "movie").length;
   const series = kept.size - movies;
   const tookMs = Math.round(performance.now() - started);

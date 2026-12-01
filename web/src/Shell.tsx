@@ -4,7 +4,6 @@ import { AccountIcon, LanternMark, RateIcon, RatingsIcon, SearchIcon, Suggestion
 import { Link } from "./Link";
 import type { Page, Route } from "./route";
 
-/** The five sections, in the order both navigations show them. */
 export const SECTIONS: ReadonlyArray<{ route: Route; label: string; icon: () => ReactNode }> = [
   { route: { page: "suggestions" }, label: "Suggestions", icon: SuggestionsIcon },
   { route: { page: "rate" }, label: "Rate", icon: RateIcon },
@@ -13,12 +12,6 @@ export const SECTIONS: ReadonlyArray<{ route: Route; label: string; icon: () => 
   { route: { page: "search", query: "" }, label: "Search", icon: SearchIcon },
 ];
 
-/**
- * The frame every signed-in page sits in. Conventional on purpose: a top bar
- * with the brand, the sections and the account on wide screens; on a phone
- * the sections move to a tab bar at the bottom, under the thumb. A title page
- * belongs to no section, so no tab is marked there.
- */
 export function Shell({ current, children }: { current: Page; children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">

@@ -9,19 +9,13 @@ interface RadioOption<Value extends string> {
 }
 
 export interface RadioGroupProps<Value extends string> {
-  /** The group's name for screen readers; the `list` look also shows it. */
   label: string;
   options: readonly RadioOption<Value>[];
   value: Value;
   onValueChange: (value: Value) => void;
-  /** `segmented` is one row of buttons, for a filter; `list` stacks radios with dots. */
   look?: "list" | "segmented";
 }
 
-/**
- * One choice from a few. Tab enters the group, and the arrow keys move and
- * choose (base-ui rule 16): for a filter, and for a setting kept on the device.
- */
 export function RadioGroup<Value extends string>({
   label,
   options,

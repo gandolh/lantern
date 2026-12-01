@@ -15,7 +15,6 @@ import { dealCards, getRecord, saveSkip, saveState } from "./titlesApi";
 import { KindFilter } from "./KindFilter";
 import { pageOwnsKey } from "./keys";
 
-/** What a swipe does. Ratings are a tap: four choices don't fit a gesture. */
 const SWIPES: Record<SwipeDirection, { label: string; action: Action }> = {
   right: { label: "Want to watch", action: { kind: "state", state: "want_to_watch" } },
   left: { label: "Not interested", action: { kind: "state", state: "not_interested" } },
@@ -29,20 +28,10 @@ interface Done {
   action: Action;
 }
 
-/** Fetch more when fewer than this many cards are left. */
 const LOW_WATER = 3;
-/** How long a card takes to leave, in milliseconds (the CSS transition's length). */
 const LEAVE_MS = 180;
 const UNDO_DEPTH = 20;
 
-/**
- * The rating cards: the pool's most-voted titles not yet marked, one at a
- * time. Every choice has a button; a swipe is a shortcut for the three that
- * aren't ratings (right want to watch, left not interested, up skip), and a
- * desktop has keys (1-4, arrows, Z to undo). OMDb is asked only for the card
- * on screen and the next one, for the poster and the plot; a card shows the
- * pool's facts while it waits.
- */
 export function RatePage() {
   const [kind, setKind] = useState<TitleKind | undefined>(undefined);
   const [queue, setQueue] = useState<Card[]>([]);
@@ -60,7 +49,6 @@ export function RatePage() {
     document.title = "Rate · Lantern";
   }, []);
 
-  // Deal more when the queue runs low.
   const dealMore = useEffectEvent(() => {
     if (fetching.current || exhausted || loadError !== null) return;
     fetching.current = true;
@@ -88,7 +76,6 @@ export function RatePage() {
     if (queue.length < LOW_WATER) dealMore();
   }, [queue.length, kind, exhausted, loadError]);
 
-  // OMDb's record for the card on screen and the next one, each asked once.
   const current = queue[0];
   const next = queue[1];
   const askRecord = useEffectEvent((card: Card | undefined) => {
@@ -129,7 +116,6 @@ export function RatePage() {
       }, LEAVE_MS);
       const saved = action.kind === "skip" ? saveSkip(id, true) : saveState(id, action.state);
       saved.catch(() => {
-        // Put the card back where it was, and say so.
         setTimeout(() => {
           setDone((all) => all.filter((d) => d.card.title.imdbId !== id));
           setQueue((all) => (all.some((c) => c.title.imdbId === id) ? all : [card, ...all]));
@@ -155,7 +141,6 @@ export function RatePage() {
     act({ kind: "state", state }, state === "awful" || state === "meh" ? "left" : "right");
   const swipe = (direction: SwipeDirection) => act(SWIPES[direction].action, direction);
 
-  // Keys on a desktop: 1-4 rate, arrows for the swipes, Z undoes.
   const onKey = useEffectEvent((event: KeyboardEvent) => {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     if (!(event.target instanceof Element) || !pageOwnsKey(event.target)) return;
@@ -291,11 +276,9 @@ export function RatePage() {
   );
 }
 
-/** The three actions: icon beside the word, and under 480 px an icon over its word, 56 px tall. */
 const ACTION =
   "px-2 max-[479px]:h-14 max-[479px]:min-h-14 max-[479px]:flex-col max-[479px]:gap-0.5 max-[479px]:p-1 max-[479px]:text-note";
 
-/** The key a control answers to, shown on a wide page only. */
 function Key({ children, className }: { children: string; className?: string }) {
   return (
     <span
@@ -310,7 +293,6 @@ function Key({ children, className }: { children: string; className?: string }) 
   );
 }
 
-/** One card's face: the poster, then the pool's facts, then OMDb's plot when it has come. */
 function CardFace({ card, record }: { card: Card; record: OmdbRecord | null | "error" | undefined }) {
   const { title } = card;
   const kept = record && record !== "error" ? record : null;

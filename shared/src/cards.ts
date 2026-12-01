@@ -3,11 +3,6 @@ import { titleKindSchema } from "./api.js";
 import { poolTitleSchema } from "./pool.js";
 import { omdbRecordSchema } from "./titles.js";
 
-/**
- * The rating cards: the pool's most-voted titles this user hasn't marked or
- * skipped, a few at a time. A card carries OMDb's record only when the
- * server already keeps it; the page asks for the rest as cards come up.
- */
 export const MAX_CARDS = 20;
 
 export const cardSchema = z.object({
@@ -17,7 +12,6 @@ export const cardSchema = z.object({
 });
 export type Card = z.infer<typeof cardSchema>;
 
-/** `GET /v1/cards?kind=&count=&exclude=`: `exclude` lists the ids the page already holds. */
 export const cardsQuerySchema = z.strictObject({
   kind: titleKindSchema.optional(),
   count: z.coerce.number<string>().int().min(1).max(MAX_CARDS).optional(),

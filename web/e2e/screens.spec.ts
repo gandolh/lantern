@@ -1,14 +1,11 @@
 import { test as plain, type Page } from "@playwright/test";
 import { SCREENS, expect, test } from "./fixtures";
 
-/** The checks every screen answers to: a focus ring on every stop, nothing moving under reduced motion, no sideways scroll on a phone. */
-
 async function ready(page: Page, name: string) {
   await expect(page.getByRole("heading", { name }).or(page.getByLabel(name)).first()).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 }
 
-/** Tabs through the page and returns every stop that shows no ring (an outline of 2 px or more that isn't transparent). */
 async function stopsWithoutRing(page: Page): Promise<string[]> {
   const bare: string[] = [];
   let stops = 0;
@@ -33,7 +30,6 @@ async function stopsWithoutRing(page: Page): Promise<string[]> {
     stops++;
     if (!state.ring) bare.push(state.name);
   }
-  // A page with nothing to tab to would pass for the wrong reason.
   expect(stops).toBeGreaterThanOrEqual(2);
   return bare;
 }
@@ -88,7 +84,6 @@ test.describe("reduced motion", () => {
     await page.goto("/lantern/rate");
     await ready(page, "Rate");
     await page.getByRole("button", { name: "Skip" }).click();
-    // The card is mid-leave: its class has changed, and nothing animates or transitions.
     const running = await page.evaluate(() => document.getAnimations().length);
     expect(running).toBe(0);
   });

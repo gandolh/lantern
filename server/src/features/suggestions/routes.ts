@@ -7,9 +7,6 @@ import { currentUserId } from "../../plugins/auth/index.js";
 
 const DEFAULT_SUGGESTIONS = 30;
 
-/**
- *   GET /v1/suggestions?kind=&limit=    the pool ranked by this user's taste; never asks OMDb
- */
 export const suggestionRoutes: FastifyPluginAsyncZod<{ suggester: Suggester; pool: Pool; records: Records }> = async (
   app,
   deps,

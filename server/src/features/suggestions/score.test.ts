@@ -36,7 +36,6 @@ describe("the profile", () => {
       rated("c", "amazing", ["g:Drama", "d:nm1"]),
       rated("d", "awful", ["g:Drama"]),
     ]);
-    // Drama: 1 + 1 + 2 - 2 = 2, over √4.
     expect(profile.weights.get("g:Drama")).toBeCloseTo(1);
     expect(profile.weights.get("d:nm1")).toBeCloseTo(2);
   });
@@ -89,7 +88,6 @@ describe("rank", () => {
 
   it("doesn't let a series' crowd of episode directors outweigh one shared director", () => {
     const crowd = Array.from({ length: 20 }, (_, i) => `d:ep${i}`);
-    // Both rated amazing: the series shares six of its twenty episode directors and a genre, the film its one director.
     const ratings = [
       rated("big-series", "amazing", ["g:Drama", ...crowd]),
       rated("film", "amazing", ["g:Action", "d:auteur"]),

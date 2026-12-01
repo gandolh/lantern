@@ -28,7 +28,6 @@ const getState = async (id: string, as?: string) =>
 const list = async (query = "", as?: string) =>
   (await call({ url: `/lantern-api/v1/states${query}` }, as)).json<StatesResponse>();
 
-/** The only user's id, read straight from the library's table. */
 function firstUserId(): string {
   return (t.db.prepare("SELECT id FROM auth_users LIMIT 1").get() as { id: string }).id;
 }

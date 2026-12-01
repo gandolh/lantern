@@ -4,25 +4,12 @@ import { Readable } from "node:stream";
 import { StringDecoder } from "node:string_decoder";
 import { createGunzip } from "node:zlib";
 
-/**
- * IMDb's data files, read line by line as they arrive: fetched over HTTPS
- * and gunzipped on the fly, or read from a local folder (tests, offline
- * runs). Nothing is written to disk.
- */
-
 export const IMDB_DATASETS = "https://datasets.imdbws.com";
 
-/** The three files the pool is built from. */
 export type DatasetName = "title.ratings" | "title.basics" | "title.crew";
 
-/** Opens one file as its lines, header first. */
 export type DatasetSource = (name: DatasetName) => Promise<AsyncIterable<string>>;
 
-/**
- * A stream's lines, pulled a chunk at a time. `for await` over the stream
- * pulls, so a slow reader slows the download and the gunzip instead of
- * letting lines pile up in memory.
- */
 async function* lines(stream: Readable): AsyncGenerator<string> {
   const decoder = new StringDecoder("utf8");
   let rest = "";
@@ -35,7 +22,6 @@ async function* lines(stream: Readable): AsyncGenerator<string> {
   if (rest !== "") yield rest;
 }
 
-/** The files from IMDb's dataset host (or another base URL), gzipped. */
 export function httpDatasets(fetch: typeof globalThis.fetch = globalThis.fetch, base = IMDB_DATASETS): DatasetSource {
   return async (name) => {
     const url = `${base}/${name}.tsv.gz`;
@@ -46,7 +32,6 @@ export function httpDatasets(fetch: typeof globalThis.fetch = globalThis.fetch, 
   };
 }
 
-/** The files from a local folder: `<name>.tsv.gz`, or `<name>.tsv` uncompressed. */
 export function localDatasets(dir: string): DatasetSource {
   return async (name) => {
     const gz = join(dir, `${name}.tsv.gz`);

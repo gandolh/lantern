@@ -1,22 +1,10 @@
 import { errorBodySchema } from "@lantern/shared";
 import { API_BASE } from "./base";
 
-/**
- * The page's requests to the API. Answers are parsed with the shared
- * contract, so a server that drifted shows as an error, not as a half-drawn
- * page.
- *
- * A 401 means the session is over (or never was): the listeners hear of it
- * (`auth.ts` asks the server again, and the gate shows the login page), and
- * the request rejects with `Unauthorized`.
- */
-
-/** The request was refused for want of a session. */
 export class Unauthorized extends Error {
   override readonly name = "Unauthorized";
 }
 
-/** The API answered with an error: its status, and the contract's `{ code, message }` when it sent one. */
 export class ApiError extends Error {
   override readonly name = "ApiError";
   readonly status: number;
@@ -30,7 +18,6 @@ export class ApiError extends Error {
 
 const unauthorizedListeners = new Set<() => void>();
 
-/** Hear of every 401. Returns a function that stops listening. */
 export function onUnauthorized(listener: () => void): () => void {
   unauthorizedListeners.add(listener);
   return () => {
@@ -43,7 +30,6 @@ export interface RequestOptions {
   signal?: AbortSignal;
 }
 
-/** One request under the API prefix; the answer parsed by `parse`. */
 export async function request<T>(
   method: "GET" | "POST" | "PUT" | "DELETE",
   path: string,

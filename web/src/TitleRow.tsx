@@ -6,7 +6,6 @@ import { Link } from "./Link";
 import { Poster } from "./Poster";
 import { StatePicker } from "./StatePicker";
 
-/** One title in a list: poster, name, facts, an optional note, and the state picker. */
 export function TitleRow({
   item,
   note,

@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { PAGE_TITLE } from "./looks";
 
-/** A section not built yet: its name and what it will hold. */
 export function Placeholder({ title, children }: { title: string; children: string }) {
   useEffect(() => {
     document.title = `${title} · Lantern`;

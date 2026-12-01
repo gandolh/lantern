@@ -5,25 +5,14 @@ import { seedUser } from "./plugins/auth/accounts.js";
 import { SESSION_COOKIE } from "./plugins/auth/index.js";
 import { normaliseTitle } from "./features/pool/normalise.js";
 
-/**
- * Test helpers, never imported by the server. `signIn` seeds a user (or
- * reuses it) and returns its session cookie, ready for a `cookie` header;
- * `seedPool` puts titles in the pool.
- */
 export const TEST_ORIGIN = "http://localhost:5180";
 export const TEST_PASSWORD = "p".repeat(12);
 
-/** A test's app and the handles its routes use: the database and the stores. */
 export interface TestApp extends Stores {
   app: FastifyInstance;
   db: Db;
 }
 
-/**
- * The whole app on a fresh `:memory:` database, with its stores built here and passed in, so a test
- * reads and writes through the same handles the routes use. The page's origin is `TEST_ORIGIN`
- * unless `options` says otherwise. Close `app` after the test.
- */
 export async function buildTestApp(options: Omit<AppOptions, "db" | "dbPath"> = {}): Promise<TestApp> {
   const db = openDatabase(":memory:");
   const full: AppOptions = { publicOrigin: TEST_ORIGIN, ...options, db };
@@ -62,7 +51,6 @@ export interface SeedTitle {
   writers?: string;
 }
 
-/** Put titles straight into the pool, as an import would. */
 export function seedPool(db: Db, titles: readonly SeedTitle[]): void {
   const insert = db.prepare(`
     INSERT INTO titles (imdb_id, kind, imdb_type, title, search_title, start_year, end_year, runtime, genres, rating, votes, directors, writers)

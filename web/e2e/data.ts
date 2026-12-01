@@ -1,12 +1,5 @@
 import type { Card, ListRow, OmdbRecord, PoolTitle, Suggestion, TitleItem } from "@lantern/shared";
 
-/**
- * Stand-in titles, none of them real. The names and figures of the first six (Copper Kitchen to Amber Border) and of
- * the three "Because you liked" titles are the redesign comps' own; Paper Foundry, Open Hollow, their plots, the
- * runtimes and the director's name are the specs' own inventions, there to give the rate page a queue and a series
- * a record. The ids were picked so the six poster tints fall as the comps drew them (the tile's colour comes from the
- * id).
- */
 const title = (
   imdbId: string,
   name: string,
@@ -66,7 +59,6 @@ const PLOTS: Record<string, string> = {
   [HOLLOW.imdbId]: "Six neighbours share one lighthouse and a single secret.",
 };
 
-/** The OMDb record of a stand-in title that has one: its plot, three scores and its people. */
 export function recordOf(id: string): OmdbRecord | null {
   const plot = PLOTS[id];
   if (!plot) return null;

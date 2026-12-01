@@ -2,7 +2,6 @@ import { expect, test as base, type Page, type Route } from "@playwright/test";
 import { AMBER, CARDS, HARBOUR, HOLLOW, FOUNDRY, RATED, SUGGESTIONS, WATCHLIST, itemOf, recordOf } from "./data";
 import type { ListRow, PoolTitle } from "@lantern/shared";
 
-/** Every page the specs walk, with the path and a line to wait for. */
 export const SCREENS = [
   { name: "suggestions", path: "/lantern/", ready: "Suggested titles" },
   { name: "rate", path: "/lantern/rate", ready: "Rate" },
@@ -20,12 +19,7 @@ function json(route: Route, body: unknown, status = 200) {
   return route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
 }
 
-/**
- * Answers the data routes with stand-in titles (the session stays the real server's). The poster route answers 404, as
- * it does with no OMDb key, so the type-set tiles show.
- */
 async function stubApi(page: Page) {
-  /** Titles given a state or skipped so far: the cards route leaves them out, as the server does. */
   const marked = new Set<string>();
   await page.route("**/lantern-api/v1/**", (route) => {
     const url = new URL(route.request().url());
@@ -86,7 +80,6 @@ async function stubApi(page: Page) {
   });
 }
 
-/** Signs the browser in as the seeded local account, with the stubs in place and a theme chosen before the first paint. */
 export const test = base.extend<{ theme: "light" | "dark" | "system" | "unset" }>({
   theme: ["light", { option: true }],
   page: async ({ page, baseURL, theme }, use) => {
@@ -97,7 +90,6 @@ export const test = base.extend<{ theme: "light" | "dark" | "system" | "unset" }
       headers: { origin: new URL(baseURL).origin },
     });
     expect(response.ok()).toBe(true);
-    // "unset" leaves the first-visit state alone, so a spec can set a theme itself and see it kept.
     if (theme !== "unset") await page.addInitScript((value) => localStorage.setItem("lantern.theme", value), theme);
     await stubApi(page);
     await use(page);

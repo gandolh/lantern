@@ -1,9 +1,5 @@
 import type { ReactNode } from "react";
 
-/**
- * The icons the page needs, drawn inline so nothing loads from elsewhere. Each is decorative: the label beside it
- * says what it is.
- */
 function Svg({ size = 22, children }: { size?: number; children: ReactNode }) {
   return (
     <svg
@@ -23,7 +19,6 @@ function Svg({ size = 22, children }: { size?: number; children: ReactNode }) {
   );
 }
 
-/** The brand: a lantern with its flame lit in the accent. */
 export function LanternMark({ size = 26 }: { size?: number }) {
   return (
     <Svg size={size}>
@@ -145,7 +140,6 @@ export function ExternalIcon() {
   );
 }
 
-/** The four-bar level meter on a rating: `level` bars are filled, 1 for awful to 4 for amazing. */
 export function Meter({ level }: { level: 1 | 2 | 3 | 4 }) {
   const bars = [
     { x: 2, y: 16, h: 7 },

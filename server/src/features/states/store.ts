@@ -9,45 +9,28 @@ import {
 } from "@lantern/shared";
 import type { Db } from "../../db.js";
 
-/**
- * The states store: the only module that runs SQL on `title_states` and
- * `card_skips`. Every call is scoped to one user; a title is its IMDb id. A
- * title has at most one state; setting one replaces the one before (rating
- * a title on the watchlist takes it off) and drops a skip of that title.
- */
-
 export interface ListOptions {
   state?: StateFilter;
-  /** Only titles of this kind in the pool; a title the pool lacks then drops out. */
   kind?: TitleKind;
   limit: number;
-  /** The `next` of the page before. */
   cursor?: string;
 }
 
 export interface StatesStore {
   get(userId: string, imdbId: string): StateRow | undefined;
   set(userId: string, imdbId: string, state: TitleState): StateRow;
-  /** False when the title had no state. */
   clear(userId: string, imdbId: string): boolean;
-  /** Newest first, a page at a time; `next` is null at the end. */
   list(userId: string, options: ListOptions): { rows: StateRow[]; next: string | null };
   counts(userId: string): StateCountsResponse["counts"];
-  /** The states of many titles at once; untouched titles are absent. */
   statesOf(userId: string, imdbIds: readonly string[]): Map<string, TitleState>;
-  /** Every title with a state. */
   allStated(userId: string): Map<string, TitleState>;
-  /** True when the title wasn't skipped already. */
   skip(userId: string, imdbId: string): boolean;
-  /** False when the title wasn't skipped. */
   unskip(userId: string, imdbId: string): boolean;
-  /** Every skipped title. */
   skipped(userId: string): Set<string>;
 }
 
 const COLUMNS = "imdb_id AS imdbId, state, updated_at AS updatedAt";
 
-/** Keeps each query small. */
 const BATCH = 300;
 
 const cursorOf = (row: StateRow): string => `${row.updatedAt}.${row.imdbId}`;
@@ -107,7 +90,6 @@ export function createStatesStore(db: Db, now: () => number = Date.now): StatesS
         where.push("(updated_at, imdb_id) < (?, ?)");
         params.push(...parseCursor(cursor));
       }
-      // One more than asked, to know whether a next page exists.
       const rows = db
         .prepare<(string | number)[], StateRow>(
           `SELECT ${COLUMNS} FROM title_states WHERE ${where.join(" AND ")} ORDER BY updated_at DESC, imdb_id DESC LIMIT ?`,

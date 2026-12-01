@@ -20,7 +20,6 @@ import { TitleRow } from "./TitleRow";
 import { useQuery } from "./useQuery";
 import { KindFilter } from "./KindFilter";
 
-/** Which list, and for the ratings list which step. */
 export interface ListChoice {
   list: ListName;
   rating?: Rating;
@@ -51,11 +50,6 @@ function fetchList(
   });
 }
 
-/**
- * Titles with a state, newest first, 50 at a time: the watchlist, the
- * ratings, not interested. Change a title's state in place; one that no
- * longer belongs leaves the list, with Undo. No outside call.
- */
 export function TitleList({ choice, empty, tabs }: { choice: ListChoice; empty: ReactNode; tabs?: ReactNode }) {
   const [kind, setKind] = useState<TitleKind | undefined>(undefined);
   const key = `${choice.list}:${choice.rating ?? "all"}:${kind ?? "all"}`;
@@ -66,7 +60,6 @@ export function TitleList({ choice, empty, tabs }: { choice: ListChoice; empty: 
   const [loadingMore, setLoadingMore] = useState(false);
   const [undoFailed, setUndoFailed] = useState(false);
 
-  // A new list starts clean.
   const [shownKey, setShownKey] = useState(key);
   if (shownKey !== key) {
     setShownKey(key);
@@ -178,7 +171,6 @@ export function TitleList({ choice, empty, tabs }: { choice: ListChoice; empty: 
   );
 }
 
-/** The counts the last answer gave, for the tabs. */
 export function useCounts(choice: ListChoice): ListResponse["counts"] | undefined {
   const counts = useQuery(`counts:${choice.list}:${choice.rating ?? "all"}`, (signal) =>
     fetchList(choice, undefined, undefined, signal),

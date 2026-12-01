@@ -1,18 +1,11 @@
 import { useCallback, useEffect, useEffectEvent, useState } from "react";
 
-/**
- * One read from the API, run when `key` changes, with the latest answer, its
- * error and a way to ask again. A newer key cancels an older request, so a
- * slow answer never overwrites a newer one. While a new answer is on its way
- * the previous one stays in `data`, so a page doesn't blank between keys.
- */
 export type Query<T> =
   | { status: "loading"; data: T | undefined; refresh: () => void }
   | { status: "ok"; data: T; refresh: () => void }
   | { status: "error"; data: T | undefined; error: Error; refresh: () => void };
 
 interface Answer<T> {
-  /** Which request this answers: the key and the round. */
   tag: string;
   data?: T;
   error?: Error;
@@ -22,7 +15,6 @@ export function useQuery<T>(key: string | null, load: (signal: AbortSignal) => P
   const [round, setRound] = useState(0);
   const [answer, setAnswer] = useState<Answer<T>>({ tag: "" });
   const tag = `${key}#${round}`;
-  // The latest `load`, without making the request depend on its identity.
   const run = useEffectEvent((signal: AbortSignal) => load(signal));
 
   useEffect(() => {

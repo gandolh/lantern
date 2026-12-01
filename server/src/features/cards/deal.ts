@@ -2,13 +2,6 @@ import type { TitleKind } from "@lantern/shared";
 import type { Db } from "../../db.js";
 import { POOL_COLUMNS, type PoolRow } from "../pool/index.js";
 
-/**
- * The deck: the pool's most-voted titles that this user has neither given a
- * state nor skipped, films and series together or one kind. Well-known
- * titles first, since those are the likeliest to have been seen. Walks the
- * votes index, skipping marked titles, so it stays quick however many are
- * marked.
- */
 export function dealCards(
   db: Db,
   userId: string,

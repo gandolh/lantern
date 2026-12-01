@@ -14,23 +14,8 @@ import type { FastifyPluginAsyncZod } from "@fastify/type-provider-zod";
 import { currentUserId } from "../../plugins/auth/index.js";
 import type { StatesStore } from "./store.js";
 
-/** How many rows a page holds when the request doesn't say. */
 const DEFAULT_PAGE = 50;
 
-/**
- * The states routes. Each one reads or writes the signed-in user's own rows
- * only; the writes sit behind the Origin check like every write under /v1.
- *
- *   GET    /v1/titles/:id/state     { row } or { row: null }
- *   PUT    /v1/titles/:id/state     { state } → the row
- *   DELETE /v1/titles/:id/state     { cleared }
- *   POST   /v1/titles/:id/skip      { skipped: true }
- *   DELETE /v1/titles/:id/skip      { skipped: false }; the undo
- *   GET    /v1/states?state=&limit=&cursor=   newest first
- *   GET    /v1/states/counts         per state
- *
- * `:id` is an IMDb id (`tt0111161`).
- */
 export const stateRoutes: FastifyPluginAsyncZod<{ states: StatesStore }> = async (app, { states }) => {
   app.get(
     "/v1/titles/:id/state",

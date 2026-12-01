@@ -57,7 +57,6 @@ describe("the API", () => {
     expect(page.statusCode).toBe(200);
     expect(page.body).toContain("<title>Lantern</title>");
     expect((await app.inject({ method: "GET", url: "/lantern/assets/app.js" })).body).toBe("console.log(1)");
-    // An unknown path outside the base is never the page.
     expect((await app.inject({ method: "GET", url: "/elsewhere" })).statusCode).toBe(404);
   });
 });

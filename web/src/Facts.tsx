@@ -1,6 +1,5 @@
 import { cn } from "./lib/cn";
 
-/** A line of short facts split by hairlines: "2023 | Film". Nothing when there are none. */
 export function Facts({ items, className }: { items: ReadonlyArray<string | null | undefined>; className?: string }) {
   const shown = items.filter((item): item is string => Boolean(item));
   if (shown.length === 0) return null;

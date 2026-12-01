@@ -2,7 +2,6 @@ import { useState } from "react";
 import { API_BASE } from "./base";
 import { cn } from "./lib/cn";
 
-/** The six tints a poster-less title is set on, picked from its id so a title keeps its colour. */
 const TINTS = [
   "bg-poster-1-bg text-poster-1-ink",
   "bg-poster-2-bg text-poster-2-ink",
@@ -12,7 +11,6 @@ const TINTS = [
   "bg-poster-6-bg text-poster-6-ink",
 ] as const;
 
-/** 0 to 5, the same for the same id. */
 function tintOf(id: string): number {
   let hash = 0;
   for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
@@ -21,11 +19,6 @@ function tintOf(id: string): number {
 
 const POSTER = "block aspect-2/3 w-full rounded-xs shadow-poster";
 
-/**
- * A title's poster, through Lantern's poster route, which serves it only
- * when OMDb's record is kept (no call is made for it). Without one, or when
- * it fails to load, a tile with the title's name set in type stands in.
- */
 export function Poster({
   imdbId,
   title,

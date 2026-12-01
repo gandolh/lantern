@@ -2,12 +2,6 @@ import type { PoolInfo, PoolTitle, TitleKind } from "@lantern/shared";
 import type { Db } from "../../db.js";
 import { normaliseTitle } from "./normalise.js";
 
-/**
- * Reads of the title pool. The import (`import.ts`) is the only writer; the
- * server only reads. Directors and writers are ids, never shown, used for
- * the suggestions.
- */
-
 export interface PoolRow {
   imdbId: string;
   kind: TitleKind;
@@ -26,7 +20,6 @@ export interface PoolRow {
 export const POOL_COLUMNS = `imdb_id AS imdbId, kind, imdb_type AS imdbType, title, start_year AS startYear, end_year AS endYear,
   runtime, genres, rating, votes, directors, writers`;
 
-/** A pool row as the page gets it. */
 export function toPoolTitle(row: PoolRow): PoolTitle {
   return {
     imdbId: row.imdbId,
@@ -45,13 +38,7 @@ export function toPoolTitle(row: PoolRow): PoolTitle {
 export interface Pool {
   info(): PoolInfo;
   get(imdbId: string): PoolRow | undefined;
-  /** Many titles at once, by id; missing ones are absent. */
   getMany(imdbIds: readonly string[]): Map<string, PoolRow>;
-  /**
-   * Titles whose normalised title holds every word of the query: the exact
-   * title first, then titles starting with the query, then the rest, each
-   * group most-voted first.
-   */
   search(query: string, options: { kind?: TitleKind; limit: number }): PoolRow[];
 }
 
@@ -82,7 +69,6 @@ export function createPool(db: Db): Pool {
       const normalised = normaliseTitle(query);
       const words = normalised.split(" ").filter((word) => word !== "");
       if (words.length === 0) return [];
-      // The normaliser leaves letters, digits and spaces only, so no LIKE wildcard gets through.
       const where = words.map(() => "search_title LIKE ?");
       const params: (string | number)[] = words.map((word) => `%${word}%`);
       if (kind !== undefined) {
