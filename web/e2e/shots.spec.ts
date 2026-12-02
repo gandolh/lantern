@@ -25,6 +25,24 @@ for (const theme of ["light", "dark"] as const) {
         });
       }
 
+      test("suggestions deck", async ({ page }) => {
+        await page.addInitScript(() => localStorage.setItem("lantern.suggestions.view", "deck"));
+        await page.goto("/lantern/");
+        await expect(page.getByRole("heading", { name: "Copper Kitchen" })).toBeVisible();
+        await expect(page.getByText("Two cooks inherit")).toBeVisible();
+        await page.evaluate(() => document.fonts.ready);
+        await page.waitForTimeout(400);
+        await page.screenshot({ path: `${dir}/suggestions-deck-${theme}-${size.width}.png`, fullPage: true });
+      });
+
+      test("suggestions films", async ({ page }) => {
+        await page.goto("/lantern/films");
+        await expect(page.getByLabel("Suggested titles")).toBeVisible();
+        await page.evaluate(() => document.fonts.ready);
+        await page.waitForTimeout(400);
+        await page.screenshot({ path: `${dir}/suggestions-films-${theme}-${size.width}.png`, fullPage: true });
+      });
+
       test("undo notice", async ({ page }) => {
         await page.goto("/lantern/watchlist");
         await expect(page.getByRole("heading", { name: "Little Clock" })).toBeVisible();
