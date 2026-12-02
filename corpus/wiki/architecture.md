@@ -1,6 +1,6 @@
 ---
-summary: How Lantern is put together, as built from 2026-11-04. Three npm workspaces (the shared zod contract, the Fastify + SQLite server, the React page on Vite), the request path in dev (Vite on 5180 proxying /lantern-api to the API on 8810) and on the VPS (Caddy), the settings and their defaults, where the data lives, the page's router and frame, and the rule that the server works only while answering a request.
-updated: 2026-11-13
+summary: How Lantern is put together, as built from 2026-11-04. Three npm workspaces (the shared zod contract, the Fastify + SQLite server, the React page on Vite), the request path in dev (Vite on 5180 proxying /lantern-api to the API on 8810) and on the VPS (Caddy), the settings and their defaults, where the data lives (the SQLite file and the posters folder beside it), the page's router and frame, and the rule that the server works only while answering a request.
+updated: 2026-12-02
 ---
 
 # Architecture
@@ -73,8 +73,10 @@ its value.
 
 ## Data
 
-One SQLite file, WAL mode ([data-model.md](data-model.md)). `data/` is gitignored; on the VPS it
-is a bind-mounted directory.
+One SQLite file, WAL mode ([data-model.md](data-model.md)), and beside it a `posters/` folder:
+two small JPEGs per rated title, which can all be fetched again, capped at 150 MB
+([source-calls.md](source-calls.md), "The poster proxy"). `data/` is gitignored; on the VPS it is
+a bind-mounted directory (`/data`), so the folder is kept across deploys.
 
 ## On the VPS
 

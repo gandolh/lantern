@@ -1,6 +1,6 @@
 ---
-summary: What Lantern keeps in its one SQLite file, as built from 2026-11-04. The owner's own data (title_states: one state per user and IMDb id; card_skips) holds no outside facts; OMDb's records (omdb_records, found kept for good); the title pool (titles, pool_imports); ward-auth's own tables; the migrations under PRAGMA user_version (the third rebuilt the states on IMDb ids when TMDB was dropped); the states routes and the rules they follow (one state at a time, a state drops a skip, every query scoped to the user, paging by a cursor).
-updated: 2026-11-04
+summary: What Lantern keeps in its one SQLite file, as built from 2026-11-04. The owner's own data (title_states: one state per user and IMDb id; card_skips) holds no outside facts; OMDb's records (omdb_records, found kept for good); the posters folder beside the file (two small JPEGs per rated title); the title pool (titles, pool_imports); ward-auth's own tables; the migrations under PRAGMA user_version (the third rebuilt the states on IMDb ids when TMDB was dropped); the states routes and the rules they follow (one state at a time, a state drops a skip, every query scoped to the user, paging by a cursor).
+updated: 2026-12-02
 ---
 
 # Data model
@@ -33,6 +33,15 @@ What OMDb answered per title, already read; how it is used is in
 | Table | Key | Columns |
 |---|---|---|
 | `omdb_records` | `imdb_id` | `outcome` (`found` or `not_found`), `body` (the record, JSON), `poster` (1 when it has one), `fetched_at` |
+
+## The posters folder
+
+Not in the database: `posters/` beside the SQLite file (`/data/posters/` on the VPS) holds
+`<imdbId>.thumb.jpg` (200 px wide) and `<imdbId>.normal.jpg` (400 px) for each title at least one
+account has rated, written on the first request for its poster and deleted when its last rating
+ends ([source-calls.md](source-calls.md), "The poster proxy"). Every file can be fetched again
+from Amazon, so the folder stays out of the database and needs no backup. About 45 KB a title,
+capped at 150 MB. Files of titles no longer in `omdb_records` are ignored.
 
 ## The title pool
 

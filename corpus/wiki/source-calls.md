@@ -1,6 +1,6 @@
 ---
-summary: How Lantern's server calls OMDb, as built 2026-11-04 (TMDB taken out the same day). The key setting; one queue (a call a second), single flight, the 429 retry and errors that never carry the key; the record reader and what it keeps; the record cache (found for good, not found 30 days, a refusal never); GET /v1/titles/:id/record, the only route that asks OMDb; the poster proxy (kept records only, never asks OMDb, Amazon's 760-pixel size); GET /v1/sources; the 503/502 mapping; and the one-call live check.
-updated: 2026-11-04
+summary: How Lantern's server calls OMDb, as built 2026-11-04 (TMDB taken out the same day). The key setting; one queue (a call a second), single flight, the 429 retry and errors that never carry the key; the record reader and what it keeps; the record cache (found for good, not found 30 days, a refusal never); GET /v1/titles/:id/record, the only route that asks OMDb; the poster proxy (kept records only, never asks OMDb, three sizes from Amazon's image modifiers, a rated title's two small sizes stored once as files under a 150 MB cap); GET /v1/sources; the 503/502 mapping; and the one-call live check.
+updated: 2026-12-02
 ---
 
 # Calling OMDb
@@ -57,15 +57,37 @@ the rating cards for the card on screen and the next one.
 
 ## The poster proxy
 
-`GET /v1/posters/:id?size=normal|large`, behind sign-in
+`GET /v1/posters/:id?size=thumb|normal|large`, behind sign-in
 ([routes.ts](../../server/src/features/sources/routes.ts),
-[posters.ts](../../server/src/features/sources/posters.ts)). It serves the poster of a title whose OMDb
-record is kept, and answers 404 otherwise: **it never asks OMDb**. OMDb's poster URLs end in
-Amazon's image modifiers after `._V1_` (on 2026-11-04 `._V1_QL75_UX380_CR0,0,380,562_.jpg`, 380
-pixels wide); `large` swaps them for `SX760`, the same image 760 wide (checked on a real poster),
-and falls back to OMDb's own URL. Fetched from `m.media-amazon.com` only, redirects refused, JPEG, PNG or WebP, at
-most 5 MB and 10 s; passed on with `Cache-Control: private, max-age=2592000, immutable`.
-Nothing is stored on the server.
+[posters.ts](../../server/src/features/sources/posters.ts),
+[poster-store.ts](../../server/src/features/sources/poster-store.ts)). It serves the poster of a
+title whose OMDb record is kept, and answers 404 otherwise: **it never asks OMDb**. OMDb's poster
+URLs end in Amazon's image modifiers after `._V1_` (on 2026-11-04 `._V1_QL75_UX380_CR0,0,380,562_.jpg`,
+380 pixels wide). Each size swaps them: `thumb` is `QL60_SX200_` (200 wide, for rows), `normal`
+`QL50_SX400_` (400 wide, the Rate card) and `large` `SX760` (760 wide, the title page). A size
+Amazon refuses falls back to OMDb's own URL. Fetched from `m.media-amazon.com` only, redirects
+refused, JPEG, PNG or WebP, at most 5 MB and 10 s.
+
+A title someone has rated (any of the four steps, any account) keeps its poster on the server:
+
+- The first request for it fetches `thumb` and `normal` together, writes both to
+  `posters/<imdbId>.thumb.jpg` and `.normal.jpg` beside the database (a temporary name, then a
+  rename, so a half file is never served), and answers. Requests for the same title that arrive
+  meanwhile share that fetch. Later requests read the file: `Cache-Control: private,
+  max-age=31536000, immutable` and an ETag from its size and modified time (a matching
+  `If-None-Match` gets a 304). `large` is never stored: a rated title gets its 400 px copy instead.
+- Everything happens inside the request, so titles rated before 2026-12-02 fill in as they are
+  looked at. Only JPEGs from a URL the modifiers applied to are stored.
+- Unrated, want-to-watch and not-interested titles are fetched on each request and passed on with
+  `Cache-Control: private, max-age=2592000, immutable`, nothing stored.
+- When a state change leaves no account rating the title, the same request deletes both files.
+- Cap: 150 MB for the folder. Once it is reached, rated titles are fetched through like the rest
+  (logged once); nothing is deleted to make room. A failed fetch or write stores nothing and
+  answers what it fetched, or the error; the next request tries again.
+
+Measured on 2026-12-02 on one real poster (Inception): `thumb` 12,451 bytes, `normal` 32,567
+bytes, so about 45 KB a rated title; 3,000 rated titles would be 135 MB. Amazon's `QL75` at 400
+px was 49,348 bytes, which is why the quality is lower than OMDb's own.
 
 ## Route errors
 
