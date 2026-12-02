@@ -41,17 +41,22 @@ export function actionButtonClass(extra?: string): string {
   );
 }
 
+export function quietButtonClass(extra?: string): string {
+  return cn(
+    "inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-transparent px-3 text-small font-medium whitespace-nowrap text-ink-muted [-webkit-tap-highlight-color:transparent] hover:not-data-pressed:bg-control-hover hover:not-data-pressed:text-ink active:not-data-pressed:bg-control-raised data-pressed:bg-ink data-pressed:font-semibold data-pressed:text-page data-pressed:hover:opacity-90 wide:min-h-9 [&_svg]:size-4",
+    extra,
+  );
+}
+
 export function StatePicker({
   imdbId,
   state: initial,
   onChange,
-  fill = false,
   title,
 }: {
   imdbId: string;
   state: TitleState | null;
   onChange?: (state: TitleState | null) => void;
-  fill?: boolean;
   title: string;
 }) {
   const [state, setState] = useState<TitleState | null>(initial);
@@ -71,11 +76,7 @@ export function StatePicker({
   };
 
   const action = (choice: "want_to_watch" | "not_interested", icon: ReactNode) => (
-    <ToggleItem
-      key={choice}
-      value={choice}
-      className={actionButtonClass(fill ? "flex-1 min-[900px]:flex-none" : undefined)}
-    >
+    <ToggleItem key={choice} value={choice} className={quietButtonClass()}>
       {icon}
       {STATE_LABELS[choice]}
     </ToggleItem>
@@ -86,8 +87,9 @@ export function StatePicker({
       label={`Your verdict on ${title}`}
       value={state}
       onValueChange={choose}
-      className={cn("grid", fill ? "gap-2" : "gap-3")}
+      className="grid gap-2"
     >
+      <p className="m-0 text-small text-ink-muted">Seen it? Rate it.</p>
       <div className={RATING_BAR}>
         {RATINGS.map((rating) => (
           <ToggleItem key={rating} value={rating} className={ratingStepClass(rating)}>
@@ -96,7 +98,7 @@ export function StatePicker({
           </ToggleItem>
         ))}
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="-mt-1 flex flex-wrap gap-1">
         {action("want_to_watch", <BookmarkIcon />)}
         {action("not_interested", <BlockIcon />)}
       </div>

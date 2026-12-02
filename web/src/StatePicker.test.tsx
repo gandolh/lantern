@@ -2,7 +2,7 @@
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ratingStepClass, StatePicker } from "./StatePicker";
+import { quietButtonClass, ratingStepClass, StatePicker } from "./StatePicker";
 import { saveState } from "./titlesApi";
 
 vi.mock("./titlesApi", () => ({ saveState: vi.fn() }));
@@ -59,6 +59,21 @@ describe("StatePicker", () => {
     await user.click(screen.getByRole("button", { name: "Meh" }));
     expect(await screen.findByRole("alert")).toHaveProperty("textContent", "That didn’t save. Try again.");
     expect(screen.getByRole("button", { name: "Good", pressed: true })).toBeDefined();
+  });
+});
+
+describe("the two other states", () => {
+  it("are quiet buttons under a captioned rating bar", () => {
+    renderPicker();
+    expect(screen.getByText("Seen it? Rate it.")).toBeDefined();
+    for (const name of ["Want to watch", "Not interested"]) {
+      const cls = screen.getByRole("button", { name }).className;
+      expect(cls).toContain("min-h-10");
+      expect(cls).toContain("wide:min-h-9");
+      expect(cls).toContain("bg-transparent");
+      expect(cls).toContain("data-pressed:bg-ink");
+    }
+    expect(quietButtonClass()).not.toContain("min-h-12");
   });
 });
 

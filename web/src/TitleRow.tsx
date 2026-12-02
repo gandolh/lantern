@@ -46,7 +46,6 @@ export function TitleRow({
           imdbId={title.imdbId}
           state={item.state}
           title={title.title}
-          fill
           onChange={onChange}
         />
       </div>

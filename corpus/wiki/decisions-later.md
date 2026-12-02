@@ -89,3 +89,11 @@ Awful stays red, meh moves from blue-grey to orange, good from green to lime and
 shows a tint at rest and its solid colour when chosen. This overrides the Lamplight meh decision above: meh left ochre
 because it sat beside amazing's amber and the two blurred, and with amazing green that clash is gone. The accent
 (amber) is no longer a rating colour. _Rejected:_ keeping meh blue-grey, which breaks the red-to-green order.
+
+## The title card's other two actions are small and quiet
+_2026-12-02_, brief 27. The owner said Want to watch and Not interested were too big and sat under the seen option. The
+four-step rating is now the card's one primary control, under the muted caption "Seen it? Rate it."; the other two
+states are ghost buttons (36 px high on wide, 40 px on a phone, 16 px icon, text labels kept) on one line beneath it,
+and the chosen one is solid ink. The same arrangement is on the title page. This changes the action sizing of the
+Lamplight card; the Rate page keeps its own button row. _Rejected:_ icon-only buttons, since an icon alone does not say
+"Not interested".
