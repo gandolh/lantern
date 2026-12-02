@@ -358,3 +358,12 @@ Researched (b33c356). The words and the look are nearly clean: 6 Change, 3 Owner
 on 56 files with 13 judged findings (0 Change, 1 Owner) for the look. The page is [wiki/ai-tells.md](wiki/ai-tells.md); the
 Change rows wait in [todos/unslop-the-ui.md](todos/unslop-the-ui.md) for the owner's go. See
 [briefs/done/24-find-the-ai-tells-in-the-ui-text.md](briefs/done/24-find-the-ai-tells-in-the-ui-text.md).
+
+## [2026-12-02] todo | Briefs 25-29: the owner's asks of 2026-12-02
+
+Five briefs: 25 the four rating buttons coloured red to green (overrides Lamplight's blue-grey meh); 26 posters of rated
+titles kept as small local files (200 and 400 px JPEG from Amazon's modifiers, 150 MB cap) and a `thumb` size for every
+list; 27 the title card with the rating first and quiet Want to watch and Not interested; 28 Suggestions routes (`/`,
+`/films`, `/series`) with the narrative and the tabs gone; 29 Suggestions as a poster grid with a toggle to a swipe deck.
+`wiki/decisions.md` passed the 200-line limit, so its entries from 2026-11-11 on moved to `wiki/decisions-later.md`.
+The Suggestions paragraph is promoted out of the unslop todo. See [briefs/todo/](briefs/todo/).

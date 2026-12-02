@@ -1,6 +1,6 @@
 ---
-summary: Locked calls for Lantern, settled by the owner on 2026-11-04, each with what was rejected and why. One user and no social features; on the VPS with Ward and local accounts, no sign-up, /lantern/ and /lantern-api/ on ports 5180 and 8810, no background work; films and series, a series rated once per show; four steps plus not interested and want to watch as states; English only; no where-to-stream; rating cards that stay after the start. Revisited the same day - TMDB dropped (its entries kept, marked superseded): OMDb for details, posters and scores plus IMDb's non-commercial files as the title pool, imported by hand; titles keyed by IMDb id; suggestions rank the pool by a plain taste profile of genres, directors and writers, with a reason and no match %; on the cards, swipes are for the titles not seen (right want to watch, left not interested, up skip) and ratings are taps. Read before proposing to change any of these. The server in the house code structure (features, zod type provider, timeouts). The redesign "Lamplight" (2026-11-13): meh moves from ochre to a stone blue-grey, a six-size type scale in Hanken Grotesk and Bricolage Grotesque.
-updated: 2026-11-13
+summary: Locked calls for Lantern, settled by the owner on 2026-11-04, each with what was rejected and why. One user and no social features; on the VPS with Ward and local accounts, no sign-up, /lantern/ and /lantern-api/ on ports 5180 and 8810, no background work; films and series, a series rated once per show; four steps plus not interested and want to watch as states; English only; no where-to-stream; rating cards that stay after the start. Revisited the same day - TMDB dropped (its entries kept, marked superseded): OMDb for details, posters and scores plus IMDb's non-commercial files as the title pool, imported by hand; titles keyed by IMDb id; suggestions rank the pool by a plain taste profile of genres, directors and writers, with a reason and no match %; on the cards, swipes are for the titles not seen (right want to watch, left not interested, up skip) and ratings are taps. Read before proposing to change any of these. The calls made from 2026-11-11 on (house style, Base UI, Tailwind, the server structure, the Lamplight redesign, the gray neutrals) are on decisions-later.md.
+updated: 2026-12-02
 ---
 
 # Decisions
@@ -137,78 +137,3 @@ cards deal the best-known titles, so a quick "not seen, want it / not for me / n
 deserves a gesture, while a rating is a choice among four that a swipe can't carry. Rejected:
 taste.io's right for love (it collapses four steps into one), and swiping to rate good or meh
 (two of four ratings on a gesture, the other two hidden).
-
-## The house style, formatted and checked
-_2026-11-11_. Lantern adopts the estate's quality harness: Prettier at width 120 (one commit
-reformatted 52 files, 199 old lines), the house ESLint config with six typed rules through
-`projectService`, `verbatimModuleSyntax` and `erasableSyntaxOnly`, and `npm run check` as the gate.
-The configs are a vendored copy of the skills library's `house-style` folder, refreshed by
-`npm run house-style:sync`, because the image's `npm ci` runs without git and a git dependency would
-need it. For the same reason `tsconfig.base.json` holds the house flags itself: the image copies
-only that file before `tsc -b server`. Markdown stays out of Prettier. Rejected: width 150, which
-fits Lantern's wide lines but splits the estate in two; a vitest alias in place of `pretest`, which
-would test source the server never ships.
-
-## Base UI for the filter, the picker and the tabs, hand-built where it has no part
-_2026-11-11_. Lantern declared `@base-ui/react` and used none of it; three kinds of hand-built button
-rows (the kind filter in four copies, the state picker, the ratings tabs) had no keyboard model beyond
-Tab. They moved onto Base UI wrappers in `web/src/components/ui/`: the filter a `RadioGroup` (nothing
-is saved, so arrows choose), the picker a `ToggleGroup` whose arrow keys only move focus (a choice is a
-write), the ratings tabs `Tabs` with `activateOnFocus`. The swipe card, the rating actions, the undo
-notice and the text inputs stay hand-built or native. Rejected: a `ToggleGroup` for the filter (the
-estate's rule gives a filter arrows that choose), a Base UI toast for the undo notice (it would time out
-on a list people scroll), and keeping the `/rate` filter as plain buttons to spare the key handler.
-The key guard skips radio groups and tab strips but not a plain `role=group`, because the rating buttons
-sit in one. See [web-app.md](web-app.md).
-
-## Tailwind on the family's token names, Lantern's values
-_2026-11-11_. The page's one plain stylesheet (933 lines, 92 classes) became Tailwind 4.3.5 utilities on
-the estate's rule that whole apps move. The token names are the small-tools family's (`page`, `surface`,
-`ink`, `ink-muted`, `line`, `accent`, `danger`, the radii `control`, `card` and `pill`), which Wicket and
-the-board share; the values stay Lantern's warm palette, and Lantern-only tokens take the same namespaces.
-Tailwind's own colour, type, radius, shadow, container and breakpoint scales are cleared, so only these
-names exist. Colours are `light-dark()` pairs and `color-scheme` follows `data-theme` on `<html>`, so the
-Light / Dark / System switch (light on a first visit, kept in `localStorage`) needs no `dark:` class and
-System follows the operating system in CSS. Type is a named scale at the old 15 px root's pixels, with the
-15 px on `body` (`html` keeps the reader's size). _Changed 2026-11-13 (see "The redesign, Lamplight"): six sizes,
-body at 16, two faces. The palette, the family names and `light-dark()` stand._ Rejected: keeping Lantern's own names (`--bg`, `--text`)
-until the redesign, which would split the family's naming; Tailwind's default scales alongside the tokens,
-which lets an off-palette colour in unseen; and a `[data-theme="dark"]` block redefining every colour, which
-the skill's `light-dark()` makes unnecessary. Revisits the earlier line "dark mode follows the system".
-
-## The server in the house code structure
-_2026-11-11_. The server moved from a layer split (`routes/`, `pool/`, `sources/`, `suggest/` and a flat
-root) to the estate's code structure: `server.ts` listens and `app.ts` builds, `config.ts` is the one
-reader of the environment, cross-cutting plugins in `plugins/` wrapped in `fastify-plugin`, one folder
-per domain under `features/<name>/` used through its `index.ts`, and a zod schema on every route through
-`@fastify/type-provider-zod`, so a field the schema doesn't name never leaves the server. The error body
-stays Lantern's `{ code, message }`, which the page parses. Tests pass dependencies as plugin options
-(`buildTestApp`), with no decorators as a test seam. Rejected: keeping the layer split, which scatters one
-domain over four folders; `@fastify/autoload`, which hides the registration order that is the
-architecture; TypeBox, because the contract is already zod in `shared/`. Two settings are Lantern's own:
-`connectionTimeout` is 45 s, because it cuts a response still being computed and the record route waits
-in the OMDb queue and on a slow call for about 26 s with no byte sent (a 20 s run completed at 45 s and
-was cut at 10 s); `keepAliveTimeout` is 125 s, above Caddy's two-minute idle keep-alive. A route declares
-only the statuses its own handler sends: a declared 401 would run the session guard's reply through the
-serializer. The poster route sends image bytes, so it has no response schema.
-
-## The redesign, Lamplight
-_2026-11-13_. The owner approved the direction on the estate redesign board
-([docs/design.md](../../docs/design.md)). Two earlier lines change:
-
-- **Meh moves from ochre to a stone blue-grey.** Before: `#8a6a3a` / `#d6b98a`, beside amazing's amber, so
-  the two blurred. Now `#50667c` / `#819bb7`; awful, good and amazing keep their hues, tuned for contrast,
-  and the white `on-rating` gives way to `on-awful`, `on-meh`, `on-good` and `on-amazing`. Rejected: keeping
-  ochre and separating them by shape alone.
-- **Six sizes in two faces** (12 to 40, body 16; Hanken Grotesk and Bricolage Grotesque from
-  `@fontsource-variable`) replace twelve sizes at 15 px and the system font. Rejected: Google Fonts links.
-
-## Gray neutrals instead of the warm paper
-_2026-11-29_, brief 23. The owner asked for gray backgrounds instead of beige. The page, surface, sunk fill
-and hairline take the same cool grays as the estate's other gray apps (light `#eceef1` / `#ffffff` /
-`#e2e5e9` / `#d5d9df`, dark `#111316` / `#1d2024` / `#0b0c0e` / `#34383e`). The tokens between those roles
-(control, control-hover, control-raised, outline, the poster's shadow) became grays at the WCAG luminance
-they had before, so no text or edge pairing lost contrast. This overrides the warm ground of the approved
-Lamplight design; text, the amber, the state colours and the type stay. See [docs/design.md](../../docs/design.md).
-_Rejected:_ snapping the control tokens to the nearest role, which would have merged control and
-control-hover and dropped the hover state.

@@ -5,7 +5,7 @@ status: open
 ---
 
 The findings and the reasons are in [the wiki page](../wiki/ai-tells.md). This todo waits for the owner's go on it
-and on its four owner calls. No brief is filed yet. Quoted strings keep the source's curly apostrophes.
+and on its four owner calls. No brief is filed yet. Promoted 2026-12-02: the Suggestions opening paragraph (brief 28 removes it; it had no row here). Quoted strings keep the source's curly apostrophes.
 
 ## The words
 

@@ -83,7 +83,7 @@ Keep rows (each with its reason):
 |---|---|---|
 | `web/src/RatePage.tsx:202` | `Seen it? Rate it. Not seen it? Swipe right to save it, left if it’s not for you, up to skip.` | Word for word on the board's Rate screens |
 | `web/src/RatePage.tsx:259-260` | `No more cards{…}: every title in Lantern’s list has a verdict or was skipped.` | Drawn on the direction sheet; the colon is not a mechanical tell |
-| `web/src/SuggestionsPage.tsx:32,35,49,52-53,58` | "From the genres, directors and writers of what you rated…", " Built on N ratings.", "Rate a few titles you liked…", "Rate some cards or search for a favourite. Not interested isn’t a rating…", "Nothing left to suggest…" | Drawn word for word on the suggestions comps and the direction sheet |
+| `web/src/SuggestionsPage.tsx:32,35,49,52-53,58` | "From the genres, directors and writers of what you rated…", " Built on N ratings.", "Rate a few titles you liked…", "Rate some cards or search for a favourite. Not interested isn’t a rating…", "Nothing left to suggest…" | Drawn word for word on the suggestions comps and the direction sheet. The opening paragraph is superseded 2026-12-02: the owner asked for it to go, [brief 28](../briefs/todo/28-suggestions-has-routes-for-films-and-series-and-no-narrative.md) removes it |
 | `web/src/TitlePage.tsx:30,40,42` | `Couldn’t load this title`, `Not in Lantern’s list` and its body | Drawn on the direction sheet |
 | `web/src/Shell.tsx:55` | `Lantern, for rating films and series and finding the next one.` | Drawn in every proposed comp's footer |
 | `web/src/ListPage.tsx:129` | `{title} was cleared` or `is now good` | "is now good" is drawn; "was cleared" is the same form |
