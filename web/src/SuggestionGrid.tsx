@@ -83,7 +83,7 @@ function Tile({ item, onGone }: { item: Suggestion; onGone: (imdbId: string) => 
           </Link>
         </h2>
         <Facts items={[title.year === null ? null : String(title.year), kindLabel(title.kind)]} />
-        <p className="m-0 truncate text-small text-ink-muted">
+        <p className="m-0 line-clamp-2 text-small text-ink-muted">
           Because you liked <Link to={{ page: "title", id: item.because.imdbId }}>{item.because.title}</Link>
         </p>
       </div>
