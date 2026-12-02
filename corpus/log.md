@@ -405,3 +405,13 @@ The Suggestions paragraph and the All/Films/Series tabs are gone; `/` shows all 
 of their own, reached from a quiet "All titles · Only films · Only series" line. Shots in
 `verify/2026-12-02-suggestions-routes/`. See
 [briefs/done/28-suggestions-has-routes-for-films-and-series-and-no-narrative.md](briefs/done/28-suggestions-has-routes-for-films-and-series-and-no-narrative.md).
+
+## [2026-12-02] done | Brief 29: Suggestions as a poster grid, with a switch to a swipe deck
+
+`/`, `/films` and `/series` open as a grid of poster tiles, 2 to 5 columns in a page up to 1120 px. Each tile has a
+four-step icon strip and two corner buttons, and a saved choice takes the tile out. A Grid / Deck switch, kept under
+`lantern.suggestions.view`, turns the list into a swipe deck built on the Rate page's `SwipeCard`, with a new
+`useDeck` hook and `CardFace` moved to its own file. The Rate page's shots are byte-identical. The switch is a
+`RadioGroup` (the base-ui skill's rule 16) where the brief said `aria-pressed` buttons. Shots in
+`verify/2026-12-02-suggestions-grid/`. Ready for deploy (`node cli.ts lantern deploy`). See
+[briefs/done/29-suggestions-as-a-poster-grid-with-a-swipe-deck-toggle.md](briefs/done/29-suggestions-as-a-poster-grid-with-a-swipe-deck-toggle.md).

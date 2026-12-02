@@ -37,7 +37,8 @@ on the shared machine. 104 tests; typecheck and lint clean. The owner pushes.
   leaves the list can be undone.
 - **Suggestions** (2026-11-04). The home page: the pool ranked by a taste profile of genres,
   directors and writers, each with "Because you liked X"; about 40 ms on the real pool
-  ([suggestions.md](suggestions.md)).
+  ([suggestions.md](suggestions.md)). Since 2026-12-02 `/`, `/films` and `/series`, shown as a poster grid or,
+  by a switch kept on the device, a swipe deck like the Rate page's ([web-app.md](web-app.md)).
 - **Rating cards** (2026-11-04). `GET /v1/cards` deals the pool's most-voted titles without a
   state or a skip; the cards page asks OMDb for the card on screen and the next one only. Swipe
   right want to watch, left not interested, up skip; ratings are taps; Undo and keys (1-4,
@@ -55,7 +56,7 @@ on the shared machine. 104 tests; typecheck and lint clean. The owner pushes.
 - **The look** (2026-11-13). The "Lamplight" redesign, approved on the estate board and built as brief 19:
   Tailwind 4.3.5 in one stylesheet on the small-tools family's token names with Lantern's values, a warm paper
   ground (gray since 2026-11-29), an amber lamp, the four steps coloured red, orange, lime and green (since 2026-12-02), the rating first on a title card with two small icon buttons beside the caption (2026-12-02), Hanken Grotesk and Bricolage Grotesque in six sizes, suggestions
-  as one ranked column of horizontal cards, the rating bar of four level meters, and the Light / Dark / System
+  as a poster grid with a deck view (2026-12-02; the comps drew one ranked column of horizontal cards), the rating bar of four level meters, and the Light / Dark / System
   switch on the account page ([docs/design.md](../../docs/design.md), [web-app.md](web-app.md)). Contrast
   is tested over the tokens and Playwright specs cover the focus ring, reduced motion, 390 px overflow, the
   theme switch and the swipe card. Built, not deployed. The mode is kept under `lantern.theme`, carrying a bare
@@ -104,3 +105,5 @@ In this order; the details are in `docs/owner-setup.md`.
 10. For the stored posters (2026-12-02): `node cli.ts lantern all`. Then open Ratings once; `/data/posters/` fills
     with about 45 KB per rated title shown. Look at a Rate card and a rated title's page on the phone (now the
     400 px copy).
+11. For the Suggestions grid and deck (2026-12-02): look at the shots in `corpus/verify/2026-12-02-suggestions-grid/`,
+    try the deck on the Android phone, then `node cli.ts lantern deploy` (web only; ships with briefs 25, 27 and 28).

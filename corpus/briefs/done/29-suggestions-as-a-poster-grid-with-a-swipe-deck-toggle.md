@@ -101,3 +101,40 @@ All settled. None of them is open.
 - Asked 2026-12-02 (owner): a grid or a swipe style for Suggestions; then answered: grid by default with a toggle to a
   swipe deck, Rate page unchanged. The icon-button toggle, the tile layout, the corner icons and the 5-column width are the
   controller's calls (owner may overrule).
+
+## Outcome (2026-12-02)
+
+Built. `/` opens a grid of poster tiles (`SuggestionGrid.tsx`): 2 columns on a phone, 3 from 600 px, 4 from 900 px and
+5 from 1200 px, in a page up to 1120 px. A tile has the `thumb` poster linked to the title, the name in two lines at most,
+the year and kind, one ellipsised "Because you liked X" line, a four-step icon strip and two 32 px corner buttons with a
+44 px hit area. A saved choice takes the tile out; a failed one keeps it with "That didn’t save. Try again." The switch
+(`ViewToggle.tsx`) is kept under `lantern.suggestions.view`, with the grid as the fallback when storage throws or holds
+anything else. The deck (`SuggestionDeck.tsx`) is `SwipeCard` over `CardFace` with the "Because" note. `useDeck.ts`
+holds its queue, act, undo, rollback and keys. Up skips for the visit and saves nothing. When the queue runs out the
+deck asks the server once more, minus what was rated or skipped, then shows the "Nothing left" line. `CardFace` and
+`Key` moved to `CardFace.tsx`. The Rate page's 1280 light and 390 dark PNGs are byte-identical before and after (`cmp`),
+and `rate.spec.ts` passes unchanged.
+
+Deviations:
+
+- The switch is a `RadioGroup` of two icon radios, not `aria-pressed` buttons: the base-ui skill's rule 16 makes a view
+  mode kept on the device a radio group. `components/ui/RadioGroup.tsx`, outside the owned files, gained an optional
+  option `name` (the `aria-label` and `title` of an icon-only radio). It adds nothing to the existing callers' markup.
+- A tile's strip and corner buttons are one guarded `ToggleGroup`, the picker that saves (rule 16): one Tab stop a tile.
+- The header stays 1120 px in both views so the switch doesn't move under the pointer; the deck body is a 760 px
+  column like the Rate page's. Undo sits at the right of the kinds line, since the heading line holds the switch.
+- A tile shows the start year only, with the design's hairline separator in place of "·".
+- The strip's cells share the tile's width, so they come to about 39 px at 390 px against the brief's 40 (computed,
+  not measured).
+- The deck has no Skip button and no swipe hint: under the card come brief 27's caption with its two icon buttons, then
+  the rating bar, as the brief lists. Up and ArrowUp skip.
+- Test files beyond the owned ones: `web/e2e/data.ts` (eight suggestions, plots for two), `web/e2e/shots.spec.ts` (deck
+  and Films shots) and a new `web/e2e/suggestions.spec.ts`, with copies of the Rate spec's helpers and a touch swipe
+  through CDP.
+
+Checks: `npm run check` exits 0 (a first run failed on two unrelated test timeouts at load average 31). Vitest:
+`ViewToggle`, `SuggestionGrid` and `SuggestionDeck` tests, 15 cases. Playwright against a seeded scratch API:
+`suggestions.spec.ts` 5/5, `rate.spec.ts` 4/4, and the suggestions tests of `screens.spec.ts` (focus ring, reduced
+motion, no sideways scroll) and `states.spec.ts`. Shots are in `corpus/verify/2026-12-02-suggestions-grid/`.
+Question for the owner: on a phone the reason line truncates to "Because you liked Qu…"; keep one line or allow two.
+Ready for deploy: `node cli.ts lantern deploy`.
