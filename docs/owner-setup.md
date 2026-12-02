@@ -56,7 +56,7 @@ data files need no key.
 | Page | `web/dist`, built with `LANTERN_BASE=/lantern/` (`npm run build`), served at `/lantern/` with an SPA fallback to `index.html` |
 | API route | `/lantern-api/*` to `127.0.0.1:8810`, prefix stripped |
 | Health check | `GET http://127.0.0.1:8810/v1/health`, expecting `"ok":true` (through Caddy: `/lantern-api/v1/health`) |
-| Data | `/srv/lantern-api/data` bind-mounted at `/data` (`LANTERN_DATA_DIR`): the ratings, the accounts' password hashes, the title pool and OMDb's records. Back up this one directory |
+| Data | `/srv/lantern-api/data` bind-mounted at `/data` (`LANTERN_DATA_DIR`): the ratings, the accounts' password hashes, the title pool and OMDb's records. Back up this one directory; its `posters/` folder is a cache of resized posters (refetched on demand, capped at 150 MB) and can be left out |
 | Secrets | `WARD_OIDC_CLIENT_KEY`, `OMDB_API_KEY` (step 2) |
 | Plain env | `PUBLIC_ORIGIN=<production origin>`; `WARD_OIDC_ISSUER` (Ward's origin), `WARD_OIDC_CLIENT_ID=lantern`, `WARD_OIDC_REDIRECT_URI=<production origin>/lantern-api/auth/ward/callback`, `WARD_OIDC_POST_LOGOUT_REDIRECT_URI=<production origin>/lantern/`; `AUTH_TRUSTED_PROXIES` = the range Caddy reaches containers from, as for the other apps |
 | Set by compose | `HOST`, `PORT`, `LANTERN_DB` |
