@@ -1,5 +1,6 @@
 import {
   clearStateResponseSchema,
+  isRating,
   MAX_STATES_PAGE,
   setStateRequestSchema,
   skipResponseSchema,
@@ -11,12 +12,27 @@ import {
   titleStateResponseSchema,
 } from "@lantern/shared";
 import type { FastifyPluginAsyncZod } from "@fastify/type-provider-zod";
+import type { FastifyBaseLogger } from "fastify";
 import { currentUserId } from "../../plugins/auth/index.js";
 import type { StatesStore } from "./store.js";
 
 const DEFAULT_PAGE = 50;
 
-export const stateRoutes: FastifyPluginAsyncZod<{ states: StatesStore }> = async (app, { states }) => {
+export interface StateRoutesOptions {
+  states: StatesStore;
+  onUnrated?: (imdbId: string) => void;
+}
+
+export const stateRoutes: FastifyPluginAsyncZod<StateRoutesOptions> = async (app, { states, onUnrated }) => {
+  const afterLastRating = (imdbId: string, log: FastifyBaseLogger): void => {
+    if (onUnrated === undefined || states.ratedByAnyone(imdbId)) return;
+    try {
+      onUnrated(imdbId);
+    } catch (error) {
+      log.warn({ err: error, imdbId }, "the stored poster of a title no one rates could not be removed");
+    }
+  };
+
   app.get(
     "/v1/titles/:id/state",
     { schema: { params: titleParamsSchema, response: { 200: titleStateResponseSchema } } },
@@ -26,13 +42,21 @@ export const stateRoutes: FastifyPluginAsyncZod<{ states: StatesStore }> = async
   app.put(
     "/v1/titles/:id/state",
     { schema: { params: titleParamsSchema, body: setStateRequestSchema, response: { 200: stateRowSchema } } },
-    async (request) => states.set(currentUserId(request), request.params.id, request.body.state),
+    async (request) => {
+      const row = states.set(currentUserId(request), request.params.id, request.body.state);
+      if (!isRating(row.state)) afterLastRating(row.imdbId, request.log);
+      return row;
+    },
   );
 
   app.delete(
     "/v1/titles/:id/state",
     { schema: { params: titleParamsSchema, response: { 200: clearStateResponseSchema } } },
-    async (request) => ({ cleared: states.clear(currentUserId(request), request.params.id) }),
+    async (request) => {
+      const cleared = states.clear(currentUserId(request), request.params.id);
+      if (cleared) afterLastRating(request.params.id, request.log);
+      return { cleared };
+    },
   );
 
   app.post(

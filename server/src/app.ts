@@ -117,7 +117,10 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   });
 
   await app.register(healthRoutes);
-  await app.register(stateRoutes, { states });
+  await app.register(stateRoutes, {
+    states,
+    onUnrated: posterStore === undefined ? undefined : (imdbId) => posterStore.remove(imdbId),
+  });
   await app.register(poolRoutes, { pool });
   await app.register(sourceRoutes, {
     records,

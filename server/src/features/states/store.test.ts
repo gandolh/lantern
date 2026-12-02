@@ -50,6 +50,17 @@ describe("a title's state", () => {
     expect(await getState("tt1375666")).toBeNull();
   });
 
+  it("says whether any account rates a title, without saying which", async () => {
+    const other = await signIn(t, "other");
+    expect(t.states.ratedByAnyone("tt1375666")).toBe(false);
+    await setState("tt1375666", "want_to_watch");
+    await setState("tt1375666", "not_interested", other);
+    expect(t.states.ratedByAnyone("tt1375666")).toBe(false);
+    await setState("tt1375666", "awful", other);
+    expect(t.states.ratedByAnyone("tt1375666")).toBe(true);
+    expect(t.states.ratedByAnyone("tt0111161")).toBe(false);
+  });
+
   it("is one at a time: rating a title on the watchlist takes it off", async () => {
     await setState("tt0944947", "want_to_watch");
     expect((await list("?state=want_to_watch")).rows).toHaveLength(1);

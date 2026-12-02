@@ -259,6 +259,45 @@ describe("posters of rated titles", () => {
     expect(fetched.rawPayload.equals(THUMB)).toBe(true);
   });
 
+  it("removes both files when the last rating of the title ends", async () => {
+    const fetch = amazonOnly();
+    const { poster, setState, files, app: started } = await startKept(fetch);
+    const other = await signIn({ app: started, accounts: t.accounts }, "other");
+    await setState("good");
+    await setState("amazing", other);
+    await poster("?size=thumb");
+    expect(files()).toHaveLength(2);
+
+    expect((await setState(null)).json()).toEqual({ cleared: true });
+    expect(files()).toHaveLength(2);
+    await setState("good");
+    await setState("want_to_watch");
+    expect(files()).toHaveLength(2);
+    await setState("not_interested", other);
+    expect(files()).toEqual([]);
+
+    await setState("meh", other);
+    await poster("");
+    expect(files()).toHaveLength(2);
+    expect((await setState(null, other)).json()).toEqual({ cleared: true });
+    expect(files()).toEqual([]);
+    expect((await setState(null, other)).json()).toEqual({ cleared: false });
+  });
+
+  it("keeps the state change when the files can't be removed", async () => {
+    const { setState } = await startKept(amazonOnly(), {
+      posterStore: {
+        ...createPosterStore({ dir: join(tmpdir(), "lantern-never-written") }),
+        remove: () => {
+          throw new Error("read-only folder");
+        },
+      },
+    });
+    await setState("good");
+    expect((await setState(null)).statusCode).toBe(200);
+    expect((await setState("want_to_watch")).statusCode).toBe(200);
+  });
+
   it("stores nothing when a size fails, and still answers the size that came", async () => {
     const fetch = amazonOnly({ [NORMAL_PATH]: () => new Response("", { status: 500 }) });
     const { poster, setState, files } = await startKept(fetch);
