@@ -54,7 +54,7 @@ on the shared machine. 104 tests; typecheck and lint clean. The owner pushes.
   wrappers under `web/src/components/ui/`; `/rate` keeps its keys ([web-app.md](web-app.md)).
 - **The look** (2026-11-13). The "Lamplight" redesign, approved on the estate board and built as brief 19:
   Tailwind 4.3.5 in one stylesheet on the small-tools family's token names with Lantern's values, a warm paper
-  ground (gray since 2026-11-29), an amber lamp, the four steps coloured red, orange, lime and green (since 2026-12-02), the rating first on a title card with two small quiet actions (2026-12-02), Hanken Grotesk and Bricolage Grotesque in six sizes, suggestions
+  ground (gray since 2026-11-29), an amber lamp, the four steps coloured red, orange, lime and green (since 2026-12-02), the rating first on a title card with two small icon buttons beside the caption (2026-12-02), Hanken Grotesk and Bricolage Grotesque in six sizes, suggestions
   as one ranked column of horizontal cards, the rating bar of four level meters, and the Light / Dark / System
   switch on the account page ([docs/design.md](../../docs/design.md), [web-app.md](web-app.md)). Contrast
   is tested over the tokens and Playwright specs cover the focus ring, reduced motion, 390 px overflow, the

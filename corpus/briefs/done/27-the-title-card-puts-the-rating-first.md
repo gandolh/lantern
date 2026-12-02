@@ -96,3 +96,12 @@ wide; the rating bar is 50 px on a phone and 52 px on wide, as before. **Not met
 the caption plus a labelled button line cannot be shorter than the old bar plus two 48 px buttons on one line; the
 caption adds a line and the buttons save only 8 px. The question is on the ticket (accept, drop the caption on rows, or
 icon-only buttons beside the caption). Focus rings come from the global `:focus-visible` rule; `npm run check` exits 0.
+
+**Follow-up 2026-12-02.** The owner chose "Icons beside the bar". `StatePicker` now has `iconButtonClass` (40 px square,
+36 px from 900 px, 16 px icon) in place of `quietButtonClass`: Want to watch and Not interested are bookmark and block
+buttons on the caption line, right-aligned, wrapped in `-my-2 -mr-2` on a phone so the 40 px targets do not grow the
+line. `ToggleItem` takes an optional `label` that sets `aria-label` and `title`; the app has no tooltip wrapper, so the
+tooltip is the native `title` (hover only). Row heights on 390 px, Watchlist, dark: 248 before brief 27, 264 as first
+built, **224** now. That is 24 px under the original, not the 40 px the brief asked for; the controller ruled 224 px
+accepted because the owner picked the layout and the 40 px figure was the brief's own target. After shots were retaken
+in `verify/2026-12-02-title-card/`.

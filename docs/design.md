@@ -67,10 +67,10 @@ belongs to no section, so no tab is marked there.
 ## The screens
 
 - **Suggestions.** One ranked column at every width, 880 px at most. From 900 px a card is horizontal: the
-  poster, the facts and the reason, then a 360 px column on the right: the caption "Seen it? Rate it.", the
-  rating bar and, under it, Want to watch and Not interested as small ghost buttons (36 px high, 40 px on a
-  phone; the chosen one turns solid ink). On a phone the card has 12 px padding and a 72 px poster, about
-  265 px a row. The title page's verdict uses the same arrangement. "Because you liked X"
+  poster, the facts and the reason, then a 360 px column on the right: the caption "Seen it? Rate it." with
+  Want to watch and Not interested as two small icon buttons (bookmark and block, 36 px square, 40 px on a
+  phone, named by `aria-label` and `title`; the chosen one turns solid ink) at its right, and the rating bar
+  under it. On a phone the card has 12 px padding and a 72 px poster, about 224 px a row. The title page's verdict uses the same arrangement. "Because you liked X"
   stays, X a link in amber; there is no match percentage. Rating a card removes it and the next one moves
   up.
 - **A title.** The verdict sits beside the poster, under the name and above the plot. Below runs one

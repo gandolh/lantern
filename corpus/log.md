@@ -391,3 +391,10 @@ from 900 px) on one line under it, on the rows and the title page; the `fill` pr
 264 px, so the brief's "40 px shorter" is not met and the question is on the ticket. Shots in
 `verify/2026-12-02-title-card/`. Ready for deploy (`node cli.ts lantern deploy`). See
 [briefs/done/27-the-title-card-puts-the-rating-first.md](briefs/done/27-the-title-card-puts-the-rating-first.md).
+
+## [2026-12-02] done | Brief 27 follow-up: icons beside the bar
+
+On the owner's answer, Want to watch and Not interested became two icon buttons on the caption line (`aria-label` and
+`title`, 40 px on a phone). A phone row is 224 px (248 originally, 264 before this). The controller accepted 224 px
+against the brief's 208. Shots retaken in `verify/2026-12-02-title-card/`. See
+[briefs/done/27-the-title-card-puts-the-rating-first.md](briefs/done/27-the-title-card-puts-the-rating-first.md).

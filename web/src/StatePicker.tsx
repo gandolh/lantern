@@ -41,9 +41,9 @@ export function actionButtonClass(extra?: string): string {
   );
 }
 
-export function quietButtonClass(extra?: string): string {
+export function iconButtonClass(extra?: string): string {
   return cn(
-    "inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-transparent px-3 text-small font-medium whitespace-nowrap text-ink-muted [-webkit-tap-highlight-color:transparent] hover:not-data-pressed:bg-control-hover hover:not-data-pressed:text-ink active:not-data-pressed:bg-control-raised data-pressed:bg-ink data-pressed:font-semibold data-pressed:text-page data-pressed:hover:opacity-90 wide:min-h-9 [&_svg]:size-4",
+    "inline-flex size-10 cursor-pointer items-center justify-center rounded-control bg-transparent text-ink-muted [-webkit-tap-highlight-color:transparent] hover:not-data-pressed:bg-control-hover hover:not-data-pressed:text-ink active:not-data-pressed:bg-control-raised data-pressed:bg-ink data-pressed:text-page data-pressed:hover:opacity-90 wide:size-9 [&_svg]:size-4",
     extra,
   );
 }
@@ -76,9 +76,8 @@ export function StatePicker({
   };
 
   const action = (choice: "want_to_watch" | "not_interested", icon: ReactNode) => (
-    <ToggleItem key={choice} value={choice} className={quietButtonClass()}>
+    <ToggleItem key={choice} value={choice} className={iconButtonClass()} label={STATE_LABELS[choice]}>
       {icon}
-      {STATE_LABELS[choice]}
     </ToggleItem>
   );
 
@@ -89,7 +88,13 @@ export function StatePicker({
       onValueChange={choose}
       className="grid gap-2"
     >
-      <p className="m-0 text-small text-ink-muted">Seen it? Rate it.</p>
+      <div className="flex items-center justify-between gap-2">
+        <p className="m-0 text-small text-ink-muted">Seen it? Rate it.</p>
+        <div className="-my-2 -mr-2 flex gap-1 wide:my-0 wide:mr-0">
+          {action("want_to_watch", <BookmarkIcon />)}
+          {action("not_interested", <BlockIcon />)}
+        </div>
+      </div>
       <div className={RATING_BAR}>
         {RATINGS.map((rating) => (
           <ToggleItem key={rating} value={rating} className={ratingStepClass(rating)}>
@@ -97,10 +102,6 @@ export function StatePicker({
             <span>{STATE_LABELS[rating]}</span>
           </ToggleItem>
         ))}
-      </div>
-      <div className="-mt-1 flex flex-wrap gap-1">
-        {action("want_to_watch", <BookmarkIcon />)}
-        {action("not_interested", <BlockIcon />)}
       </div>
       {failed && (
         <p className="m-0 text-small text-danger" role="alert">

@@ -32,9 +32,19 @@ export function ToggleGroup<Value extends string>({
   );
 }
 
-export function ToggleItem({ value, className, children }: { value: string; className?: string; children: ReactNode }) {
+export function ToggleItem({
+  value,
+  className,
+  label,
+  children,
+}: {
+  value: string;
+  className?: string;
+  label?: string;
+  children: ReactNode;
+}) {
   return (
-    <Toggle value={value} className={className}>
+    <Toggle value={value} className={className} aria-label={label} title={label}>
       {children}
     </Toggle>
   );

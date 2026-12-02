@@ -97,3 +97,9 @@ states are ghost buttons (36 px high on wide, 40 px on a phone, 16 px icon, text
 and the chosen one is solid ink. The same arrangement is on the title page. This changes the action sizing of the
 Lamplight card; the Rate page keeps its own button row. _Rejected:_ icon-only buttons, since an icon alone does not say
 "Not interested".
+
+_Follow-up 2026-12-02._ The owner chose "Icons beside the bar": Want to watch and Not interested are now two icon
+buttons (bookmark and block, 36 px square, 40 px on a phone, `aria-label` and `title` carry the names, chosen is solid
+ink) on the caption line, right-aligned, so the separate button line is gone. A phone row went from 264 to 224 px
+(248 before brief 27). Hover shows the name through `title`; the app has no tooltip wrapper. This replaces the text
+labels above; "icon-only buttons" are no longer rejected.
