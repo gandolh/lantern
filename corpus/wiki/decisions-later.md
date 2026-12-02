@@ -103,3 +103,14 @@ buttons (bookmark and block, 36 px square, 40 px on a phone, `aria-label` and `t
 ink) on the caption line, right-aligned, so the separate button line is gone. A phone row went from 264 to 224 px
 (248 before brief 27). Hover shows the name through `title`; the app has no tooltip wrapper. This replaces the text
 labels above; "icon-only buttons" are no longer rejected.
+
+## Suggestions is a poster grid with a switch to a swipe deck
+_2026-12-02_, brief 29. The owner found the one-after-another list unappealing and chose a grid of poster tiles by
+default, with a switch in the header that turns the same list into a swipe deck like the Rate page's; the Rate page
+stays as it is. The approved Lamplight comps drew a ranked column of cards, so this changes the approved Suggestions
+layout. A tile keeps the rating first (four icon steps under the text) and puts Want to watch and Not interested as
+icon-only buttons over the poster's corners, since a tile is too narrow for two labels. The switch is a pair of icon
+radios kept on the device under `lantern.suggestions.view`. In the deck, up skips for the visit and saves nothing.
+_Rejected:_ the deck alone, which shows one title at a time where the grid shows a screenful; labelled tabs for the
+switch, where a view switch in a file or photo list is two icons; and `aria-pressed` buttons for it, since the
+base-ui skill (rule 16) makes a view mode kept on the device a `RadioGroup`.

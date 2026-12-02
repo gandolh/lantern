@@ -1,6 +1,6 @@
 ---
 summary: What the Lantern page is made of as of 2026-11-13 - the Base UI wrappers under web/src/components/ui/ (RadioGroup, ToggleGroup, Tabs, Button), which widget uses which, the rating page's key guard, where Base UI stops, and the look (the Lamplight redesign of 2026-11-13) - Tailwind 4 in one stylesheet, the family's token names with Lantern's values, the six-size type scale in two faces, light-dark() colour tokens and the Light / Dark / System switch on data-theme - and the Playwright and contrast checks.
-updated: 2026-11-13
+updated: 2026-12-02
 ---
 
 # The web app: controls and look
@@ -14,6 +14,14 @@ filter, the picker and the tabs, hand-built where it has no part".
 
 Suggestions are three pages: `/` (all kinds), `/films` and `/series`, one `suggestions` route with an optional `kind`. They share the nav's Suggestions item. A quiet line of links, `SuggestionKinds.tsx`, switches between them; no segmented control.
 
+Each shows the list as a grid of poster tiles (`SuggestionGrid.tsx`) or as a swipe deck (`SuggestionDeck.tsx`),
+switched by `ViewToggle.tsx` and kept on the device under `lantern.suggestions.view` (grid when unset or
+unreadable). `SuggestionsPage.tsx` holds the query and two sets for the visit: `gone` (saved from either view;
+the grid drops it, the deck's Undo puts it back) and `skipped` (the deck's up, never saved). The deck keeps its own
+queue in `useDeck.ts` (act, undo, the failure rollback and the window keys) and, when the queue runs out, asks for
+suggestions once more, minus both sets. The deck's card is `CardFace.tsx`, shared with `/rate` and given a `note`
+slot for "Because you liked"; `/rate` keeps its own act and undo code.
+
 ## Which widget is made of what
 
 | Widget | Where | Wrapper | Keys |
@@ -22,6 +30,8 @@ Suggestions are three pages: `/` (all kinds), `/films` and `/series`, one `sugge
 | State picker (four ratings, want to watch, not interested) | title page, every list row (`compact`) | guarded `ToggleGroup` | one Tab stop; arrows move focus only; Space, Enter or a tap saves; tapping the pressed one clears |
 | Ratings tabs (All, four ratings, not interested) | the ratings page | `Tabs`, with `activateOnFocus` | one Tab stop; arrows move and choose |
 | Theme (Light, Dark, System) | the account page, through `ThemeSwitch.tsx` | `RadioGroup`, `look="list"` | one Tab stop; arrows move and choose; kept on the device, nothing goes to the server |
+| View (Grid, Deck) | Suggestions, through `ViewToggle.tsx` | `RadioGroup`, `look="segmented"`, options with a `name` (icon only: `aria-label` and `title`) | one Tab stop; arrows move and choose; kept on the device |
+| Tile picker (four rating icons, the two corner buttons) | each Suggestions tile | guarded `ToggleGroup` | one Tab stop a tile; arrows move focus only; a saved choice takes the tile out |
 
 - **A filter chooses on arrows** because nothing is saved: trying each option is the point. **The picker
   does not**, because a choice is a write to the server, so an arrow press must not save.
@@ -40,12 +50,14 @@ Suggestions are three pages: `/` (all kinds), `/films` and `/series`, one `sugge
 `/rate` listens on the window: `1`-`4` rate, arrows swipe, `Z` undoes. `web/src/keys.ts`
 (`pageOwnsKey`) skips an event whose target is in a text field, a `tablist` or a `radiogroup`, so
 arrowing through the kind filter chooses and never swipes. A plain `role=group` is deliberately not
-skipped: the rating buttons sit in one, and arrows must keep swiping after one is tapped.
+skipped: the rating buttons sit in one, and arrows must keep swiping after one is tapped. The Suggestions deck
+listens the same way, through `useDeck.ts`, and only while the deck is shown; the view switch is a
+`radiogroup`, so arrowing through it never swipes.
 
 ## Where Base UI stops
 
 - `SwipeCard.tsx`: a pointer-drag card with no Base UI part.
-- The rating actions on `/rate`: buttons that act, not toggles.
+- The rating actions on `/rate` and in the Suggestions deck: buttons that act, not toggles.
 - The undo notice on the lists: a sticky `role=status` line that stays until the next change. A Base UI
   toast would time out.
 - Text inputs (search, sign in): native.
@@ -97,10 +109,12 @@ components, utilities`; nothing third-party is imported.
 Browser specs (`web/e2e/`, Playwright 1.63.0, headless Chromium, `npx playwright test` from `web/` against a
 running page with a seeded local account): a focus ring on every Tab stop of each screen, no running animation
 or transition under reduced motion (the swipe card included: it leaves with no transition), no sideways scroll at 390 px, the theme switch,
-and the swipe card, the number keys, the arrows and Z on `/rate`. They stub the data routes with stand-in titles,
+the swipe card, the number keys, the arrows and Z on `/rate`, and on Suggestions the grid's tiles, the stored
+view, the deck's keys, a mouse drag and a touch swipe (`suggestions.spec.ts`, the touch through CDP). They stub the data routes with stand-in titles,
 so they need no title pool and make no outside call; `shots.spec.ts` writes screenshots when `SHOTS_DIR` is set.
 
-jsdom (per file, `// @vitest-environment jsdom`) for the guarded wrapper, the picker and the key guard;
+jsdom (per file, `// @vitest-environment jsdom`) for the guarded wrapper, the picker, the key guard, the view
+switch's storage fallback, the grid's tile saves and the deck's act, undo and keys;
 static markup for the kind filter's roles and `aria-checked`. Tabs and the radio group's keyboard
 behaviour was checked in a browser run, not in a test. The stylesheet test (`web/src/styles/stylesheet.test.ts`)
 imports `index.css?inline` through the Tailwind plugin in the root vitest config and checks that the

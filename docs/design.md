@@ -56,7 +56,7 @@ tabular-figure; separators are hairlines, not middle dots.
 ## Shape
 
 Radii: control 10, card 16, poster 6, pill 999. Spacing is Tailwind's 4 px scale. The breakpoint is 760 px
-(`wide:`), and the suggestion card turns horizontal at 900 px.
+(`wide:`), and a list row turns horizontal at 900 px.
 
 ## The frame
 
@@ -66,13 +66,30 @@ belongs to no section, so no tab is marked there.
 
 ## The screens
 
-- **Suggestions.** No intro paragraph and no segmented control: under the heading, one muted `text-small` line, "All titles · Only films · Only series", the current one in bold ink (`aria-current="page"`) and the others plain links. `/` is all kinds, `/films` and `/series` are pages of their own, and the nav's Suggestions item is current on all three. One ranked column at every width, 880 px at most. From 900 px a card is horizontal: the
-  poster, the facts and the reason, then a 360 px column on the right: the caption "Seen it? Rate it." with
-  Want to watch and Not interested as two small icon buttons (bookmark and block, 36 px square, 40 px on a
-  phone, named by `aria-label` and `title`; the chosen one turns solid ink) at its right, and the rating bar
-  under it. On a phone the card has 12 px padding and a 72 px poster, about 224 px a row. The title page's verdict uses the same arrangement. "Because you liked X"
-  stays, X a link in amber; there is no match percentage. Rating a card removes it and the next one moves
-  up.
+- **Suggestions.** No intro paragraph and no segmented control: under the heading, one muted `text-small` line, "All titles · Only films · Only series", the current one in bold ink (`aria-current="page"`) and the others plain links. `/` is all kinds, `/films` and `/series` are pages of their own, and the nav's Suggestions item is current on all three. Two views of the same list, switched by two icon radios at the right of the heading (a grid and a stack of cards, named "Grid" and "Deck" by `aria-label` and `title`); the choice is kept on the device under `lantern.suggestions.view`, the grid when it is unset or unreadable, and it holds for All, Films and Series. There is no match percentage.
+  - **The grid** (the default) fills a page up to 1120 px wide: 2 columns on a phone, 3 from 600 px, 4 from
+    900 px and 5 from 1200 px, 12 px apart (16 from 760 px). A tile is a surface island (8 px padding, the
+    hairline, the card shadow): the 2:3 poster at the 200 px size, linked to the title; the name in two lines
+    at most (16 px display); the start year and the kind split by a hairline; one ellipsised muted line
+    "Because you liked X", X a link in amber. Under it a four-step rating strip of icons only (the meter in
+    its step's colour, 40 px high, named by `aria-label` and `title`). Over the poster's top corners sit two
+    32 px round buttons on the page colour at 80 %, with a 44 px hit area: block (Not interested) on the left,
+    bookmark (Want to watch) on the right. The strip and the corners are one picker per tile. A saved choice
+    takes the tile out; a failed one keeps it with "That didn’t save. Try again." Loading shows ten
+    poster-shaped blocks.
+  - **The deck** is the Rate page's swipe card in a 760 px column: right is Want to watch, left Not
+    interested, up skips to the next suggestion for this visit and saves nothing; keys 1 to 4, the arrows and
+    Z do the same, and Undo sits at the right of the kinds line. The card is the Rate card with the line
+    "Because you liked X" under the score, and the plot is asked from OMDb for the card on screen and the
+    next one only. Under the card: the caption "Seen it? Rate it." with block and bookmark as two quiet icon
+    buttons at its right, then the rating bar with its keycaps. When the list runs out the deck asks the
+    server once more, then says "Nothing left to suggest from what you rated. Rate a few more."
+- **A list row** (watchlist, ratings, search). From 900 px a row is horizontal: the poster, the facts and
+  the note, then a 360 px column on the right: the caption "Seen it? Rate it." with Want to watch and Not
+  interested as two small icon buttons (bookmark and block, 36 px square, 40 px on a phone, named by
+  `aria-label` and `title`; the chosen one turns solid ink) at its right, and the rating bar under it. On a
+  phone the row has 12 px padding and a 72 px poster, about 224 px a row. The title page's verdict uses the
+  same arrangement.
 - **A title.** The verdict sits beside the poster, under the name and above the plot. Below runs one
   full-width band: Scores on a surface card at two thirds (three figures split by hairlines) and Details
   on a card at one third, stacked on a phone. A title with no poster gets a tile with its name set in type
@@ -85,8 +102,8 @@ belongs to no section, so no tab is marked there.
 
 ## The screens nobody drew
 
-Given the same tokens and patterns, with no layout of their own: the watchlist and the ratings (the same
-card as a suggestion, the tabs as control chips with ink for the chosen one), search (a field on
+Given the same tokens and patterns, with no layout of their own: the watchlist and the ratings (the list
+row above, the tabs as control chips with ink for the chosen one), search (a field on
 `surface-sunk` with an `outline` edge), the account (a column of surface cards, the theme as radio dots,
 Sign out a plain control), sign-in and the gate's states (a surface card, the lantern mark, a field error
 in `danger` with its icon), not found, and the undo notice (a float with a check, a link and the title).
