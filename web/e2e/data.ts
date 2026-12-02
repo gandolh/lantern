@@ -44,12 +44,20 @@ const BORROWED = title("tt9100033", "Borrowed Lantern", "movie", 2016, null, 112
 const ENGINE = title("tt9100035", "Slow Engine", "movie", 2014, null, 126, ["Sci-Fi"], 7.8, 255000);
 export const FOUNDRY = title("tt9100036", "Paper Foundry", "movie", 2011, null, 97, ["Comedy"], 7.2, 98000);
 export const HOLLOW = title("tt9100037", "Open Hollow", "series", 2020, null, null, ["Thriller"], 7.6, 143000);
+const ORCHARD = title("tt9100041", "Northern Orchard", "movie", 2018, null, 121, ["Drama", "Romance"], 7.7, 189000);
+const FERRY = title("tt9100042", "Glass Ferry", "series", 2021, null, null, ["Mystery", "Drama"], 8.3, 96000);
+const SIGNAL = title("tt9100043", "Winter Signal", "movie", 2015, null, 109, ["Thriller", "Sci-Fi"], 7.4, 233000);
+const SALT = title("tt9100044", "Salt Road", "series", 2012, 2016, null, ["Western", "Drama"], 8.0, 312000);
 
 export const SUGGESTIONS: Suggestion[] = [
   { title: COPPER, poster: false, because: { imdbId: TIDE.imdbId, title: TIDE.title } },
   { title: CLOCK, poster: false, because: { imdbId: BORROWED.imdbId, title: BORROWED.title } },
   { title: SAMPLE, poster: false, because: { imdbId: BORROWED.imdbId, title: BORROWED.title } },
   { title: SILVER, poster: false, because: { imdbId: ENGINE.imdbId, title: ENGINE.title } },
+  { title: ORCHARD, poster: false, because: { imdbId: TIDE.imdbId, title: TIDE.title } },
+  { title: FERRY, poster: false, because: { imdbId: BORROWED.imdbId, title: BORROWED.title } },
+  { title: SIGNAL, poster: false, because: { imdbId: ENGINE.imdbId, title: ENGINE.title } },
+  { title: SALT, poster: false, because: { imdbId: TIDE.imdbId, title: TIDE.title } },
 ];
 
 const PLOTS: Record<string, string> = {
@@ -57,12 +65,14 @@ const PLOTS: Record<string, string> = {
   [AMBER.imdbId]: "A night-shift radio host starts to receive calls from a town that has no phone lines.",
   [FOUNDRY.imdbId]: "A paper mill's last night shift decides what the town prints next.",
   [HOLLOW.imdbId]: "Six neighbours share one lighthouse and a single secret.",
+  [COPPER.imdbId]: "Two cooks inherit one restaurant kitchen and a ledger that doesn’t add up.",
+  [CLOCK.imdbId]: "A small-town clock repairer keeps a record of every hour the town has lost.",
 };
 
 export function recordOf(id: string): OmdbRecord | null {
   const plot = PLOTS[id];
   if (!plot) return null;
-  const pool = [HARBOUR, AMBER, FOUNDRY, HOLLOW].find((t) => t.imdbId === id);
+  const pool = [HARBOUR, AMBER, FOUNDRY, HOLLOW, COPPER, CLOCK].find((t) => t.imdbId === id);
   if (!pool) return null;
   const series = pool.kind === "series";
   return {
