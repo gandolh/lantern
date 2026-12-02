@@ -367,3 +367,10 @@ list; 27 the title card with the rating first and quiet Want to watch and Not in
 `/films`, `/series`) with the narrative and the tabs gone; 29 Suggestions as a poster grid with a toggle to a swipe deck.
 `wiki/decisions.md` passed the 200-line limit, so its entries from 2026-11-11 on moved to `wiki/decisions-later.md`.
 The Suggestions paragraph is promoted out of the unslop todo. See [briefs/todo/](briefs/todo/).
+
+## [2026-12-02] done | Brief 25: the four rating buttons run from red to green
+
+Awful red, meh orange, good lime and amazing green, shown as a tint at rest and solid when chosen, from one
+`ratingStepClass` and eight tokens; contrast computed for both modes and written in the outcome. Overrides Lamplight's
+blue-grey meh ([wiki/decisions-later.md](wiki/decisions-later.md)). Shots in `verify/2026-12-02-rating-colours/`.
+Ready for deploy. See [briefs/done/25-rating-buttons-run-from-red-to-green.md](briefs/done/25-rating-buttons-run-from-red-to-green.md).

@@ -89,3 +89,33 @@ All settled. None of them is open.
 
 - Asked 2026-12-02 (owner): colour-coded rating buttons, red to green. The values, the tint-at-rest look and applying
   it on the Rate page are the controller's calls (owner may overrule).
+
+## Outcome
+
+Done 2026-12-02 (481c8ed, ea2032e). The four steps show their colour at rest (a 14% tint in the control surface, the
+step colour on the meter, a 2 px bottom edge, ink text) and solid with `on-*` text when chosen, through
+`ratingStepClass` and eight tokens, so the title rows, the title page and the Rate page share it. Meh is orange, good
+lime, amazing green (the accent amber is no longer a rating colour); awful keeps `#b32228`. Shots (1280 light, 390 dark;
+title page has Meh chosen, the Rate page and watchlist rows have none) are in
+[corpus/verify/2026-12-02-rating-colours/](../../verify/2026-12-02-rating-colours/). The shots were taken before the
+last class refactor (the tint mixes moved into `--tint*` custom properties for check-base-ui rule 6); the rendered
+values are the same. `npm run check` exits 0.
+
+Contrast (WCAG ratio, computed from the sRGB values; tint is the step at 14% in `control`; "page" is `page`):
+
+| Step | Mode | Step colour | Ink on tint (>=4.5) | Step on tint (>=3) | `on-*` on solid (>=4.5) | Step on page (>=3) |
+| --- | --- | --- | --- | --- | --- | --- |
+| awful | light | `#b32228` | 11.20 | 4.24 | 6.50 | 5.69 |
+| meh | light | `#b05a02` | 11.78 | 3.28 | 4.79 | 4.19 |
+| good | light | `#707902` | 11.92 | 3.23 | 4.67 | 4.08 |
+| amazing | light | `#0b703f` | 11.55 | 4.07 | 6.07 | 5.31 |
+| awful | dark | `#f2716a` | 10.1 | 4.04 | 6.84 | 6.51 |
+| meh | dark | `#ff9b52` | 9.38 | 5.18 | 9.37 | 8.92 |
+| good | dark | `#c1d11d` | 8.96 | 6.10 | 11.56 | 10.99 |
+| amazing | dark | `#4fce74` | 9.32 | 5.33 | 9.70 | 9.23 |
+
+`on-*` is `#fdfdfd` in light and `#0c0c0c` in dark. The hover and pressed tints (14% in `control-hover` and
+`control-raised`) keep the step colour at 3.03 or more in light and 3.10 or more in dark, and ink at 6.8 or more. Dark
+awful moved from `#ea6a64` to `#f2716a` so its pressed tint passes 3:1. Oklch hues used: 25, 55, 115, 150. The Playwright
+shots stub the API; the local API and page ran on a throwaway database and were stopped.
+
