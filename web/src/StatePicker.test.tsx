@@ -2,7 +2,7 @@
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { StatePicker } from "./StatePicker";
+import { ratingStepClass, StatePicker } from "./StatePicker";
 import { saveState } from "./titlesApi";
 
 vi.mock("./titlesApi", () => ({ saveState: vi.fn() }));
@@ -59,5 +59,15 @@ describe("StatePicker", () => {
     await user.click(screen.getByRole("button", { name: "Meh" }));
     expect(await screen.findByRole("alert")).toHaveProperty("textContent", "That didn’t save. Try again.");
     expect(screen.getByRole("button", { name: "Good", pressed: true })).toBeDefined();
+  });
+});
+
+describe("ratingStepClass", () => {
+  it.each(["awful", "meh", "good", "amazing"] as const)("gives %s its own colour at rest and when chosen", (rating) => {
+    const cls = ratingStepClass(rating);
+    expect(cls).toContain(`[--rc:var(--color-${rating})]`);
+    expect(cls).toContain(`[--on-rc:var(--color-on-${rating})]`);
+    expect(cls).toContain("[--tint:color-mix(in_srgb,var(--rc)_14%,var(--color-control))]");
+    expect(cls).toContain("data-pressed:bg-(--rc)");
   });
 });

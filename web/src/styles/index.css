@@ -45,14 +45,14 @@
   --color-accent-hover: light-dark(#844000, #ffd36f);
   --color-accent-text: light-dark(#fefbf8, #211201);
 
-  --color-awful: light-dark(#b32228, #e0615c);
-  --color-on-awful: light-dark(#fdf9f8, #22100f);
-  --color-meh: light-dark(#50667c, #819bb7);
-  --color-on-meh: light-dark(#f8fafd, #08101a);
-  --color-good: light-dark(#0b703f, #4db377);
-  --color-on-good: light-dark(#f8fbf9, #0a1a10);
-  --color-amazing: light-dark(#9c5300, #e8a628);
-  --color-on-amazing: light-dark(#fefbf8, #211201);
+  --color-awful: light-dark(#b32228, #f2716a);
+  --color-on-awful: light-dark(#fdfdfd, #0c0c0c);
+  --color-meh: light-dark(#b05a02, #ff9b52);
+  --color-on-meh: light-dark(#fdfdfd, #0c0c0c);
+  --color-good: light-dark(#707902, #c1d11d);
+  --color-on-good: light-dark(#fdfdfd, #0c0c0c);
+  --color-amazing: light-dark(#0b703f, #4fce74);
+  --color-on-amazing: light-dark(#fdfdfd, #0c0c0c);
 
   --color-danger: light-dark(#b32228, #fb817a);
   --color-ok: light-dark(#0b703f, #63d18f);

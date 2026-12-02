@@ -26,7 +26,7 @@ const STEP: Record<Rating, string> = {
 export function ratingStepClass(rating: Rating, extra?: string): string {
   return cn(
     STEP[rating],
-    "relative flex min-h-12 cursor-pointer flex-col items-center justify-center gap-0 bg-transparent p-1 text-small font-semibold text-ink [-webkit-tap-highlight-color:transparent] hover:not-data-pressed:bg-control-hover focus-visible:-outline-offset-3 active:not-data-pressed:bg-control-raised data-pressed:bg-(--rc) data-pressed:text-(--on-rc) data-pressed:focus-visible:outline-(--on-rc) wide:min-h-13 wide:gap-0.5",
+    "relative flex min-h-12 cursor-pointer flex-col items-center justify-center gap-0 bg-(--tint) p-1 text-small font-semibold text-ink [--tint-active:color-mix(in_srgb,var(--rc)_14%,var(--color-control-raised))] [--tint-hover:color-mix(in_srgb,var(--rc)_14%,var(--color-control-hover))] [--tint:color-mix(in_srgb,var(--rc)_14%,var(--color-control))] [-webkit-tap-highlight-color:transparent] after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-(--rc) after:content-[''] hover:not-data-pressed:bg-(--tint-hover) focus-visible:-outline-offset-3 active:not-data-pressed:bg-(--tint-active) data-pressed:bg-(--rc) data-pressed:text-(--on-rc) data-pressed:focus-visible:outline-(--on-rc) wide:min-h-13 wide:gap-0.5 [&_svg]:text-(--rc) data-pressed:[&_svg]:text-(--on-rc)",
     extra,
   );
 }
