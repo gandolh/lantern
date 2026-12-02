@@ -66,7 +66,7 @@ belongs to no section, so no tab is marked there.
 
 ## The screens
 
-- **Suggestions.** No intro paragraph and no segmented control: under the heading, one muted `text-small` line, "All titles · Only films · Only series", the current one in bold ink (`aria-current="page"`) and the others plain links. `/` is all kinds, `/films` and `/series` are pages of their own, and the nav's Suggestions item is current on all three. Two views of the same list, switched by two icon radios at the right of the heading (a grid and a stack of cards, named "Grid" and "Deck" by `aria-label` and `title`); the choice is kept on the device under `lantern.suggestions.view`, the grid when it is unset or unreadable, and it holds for All, Films and Series. There is no match percentage.
+- **Suggestions.** No intro paragraph and no segmented control: under the heading, one muted `text-small` line, "All titles · Only films · Only series", the current one in bold ink (`aria-current="page"`) and the others plain links. `/` is all kinds, `/films` and `/series` are pages of their own, and the nav's Suggestions item is current on all three. The page shows the list as a grid or as a deck. Two icon radios at the right of the heading switch between them, a grid and a stack of cards named "Grid" and "Deck" by `aria-label` and `title`. The device keeps the choice under `lantern.suggestions.view` for All, Films and Series alike, and falls back to the grid when the key is unset or unreadable. There is no match percentage.
   - **The grid** (the default) fills a page up to 1120 px wide: 2 columns on a phone, 3 from 600 px, 4 from
     900 px and 5 from 1200 px, 12 px apart (16 from 760 px). A tile is a surface island (8 px padding, the
     hairline, the card shadow): the 2:3 poster at the 200 px size, linked to the title; the name in two lines
@@ -77,11 +77,11 @@ belongs to no section, so no tab is marked there.
     bookmark (Want to watch) on the right. The strip and the corners are one picker per tile. A saved choice
     takes the tile out; a failed one keeps it with "That didn’t save. Try again." Loading shows ten
     poster-shaped blocks.
-  - **The deck** is the Rate page's swipe card in a 760 px column: right is Want to watch, left Not
-    interested, up skips to the next suggestion for this visit and saves nothing; keys 1 to 4, the arrows and
+  - **The deck** is the Rate page's swipe card in a 760 px column. Right is Want to watch, left Not
+    interested, and up skips to the next suggestion for this visit without saving. Keys 1 to 4, the arrows and
     Z do the same, and Undo sits at the right of the kinds line. The card is the Rate card with the line
-    "Because you liked X" under the score, and the plot is asked from OMDb for the card on screen and the
-    next one only. Under the card: the caption "Seen it? Rate it." with block and bookmark as two quiet icon
+    "Because you liked X" under the score; the deck asks OMDb for the plot of the card on screen and the next
+    one only. Under the card come the caption "Seen it? Rate it." with block and bookmark as two quiet icon
     buttons at its right, then the rating bar with its keycaps. When the list runs out the deck asks the
     server once more, then says "Nothing left to suggest from what you rated. Rate a few more."
 - **A list row** (watchlist, ratings, search). From 900 px a row is horizontal: the poster, the facts and

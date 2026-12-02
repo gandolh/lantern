@@ -59,7 +59,7 @@ Change findings (all in the todo):
 | `web/src/ListPage.tsx:157` | `No longer in Lantern’s title list` | `No longer in Lantern’s list` | 11 |
 | `web/src/AccountPage.tsx:93` | `Couldn’t read the title list.` | `Couldn’t read Lantern’s list.` | 11 |
 | `web/src/SearchPage.tsx:62` | `Type a title. Lantern searches its own list of IMDb’s best-known films and series.` | `Type a title. Lantern searches its own list of films and series with a thousand IMDb votes or more.` | 27 |
-| `web/src/RatePage.tsx:319` | `({votes(title.votes)})` (reads "(704K)") | `({votes(title.votes)} votes)` | 11 |
+| `web/src/CardFace.tsx:54` | `({votes(title.votes)})` (reads "(704K)") | `({votes(title.votes)} votes)` | 11 |
 
 Why each one:
 
