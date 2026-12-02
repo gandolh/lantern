@@ -398,3 +398,10 @@ On the owner's answer, Want to watch and Not interested became two icon buttons 
 `title`, 40 px on a phone). A phone row is 224 px (248 originally, 264 before this). The controller accepted 224 px
 against the brief's 208. Shots retaken in `verify/2026-12-02-title-card/`. See
 [briefs/done/27-the-title-card-puts-the-rating-first.md](briefs/done/27-the-title-card-puts-the-rating-first.md).
+
+## [2026-12-02] done | Brief 28: Suggestions routes for films and series, no narrative
+
+The Suggestions paragraph and the All/Films/Series tabs are gone; `/` shows all kinds and `/films` and `/series` are pages
+of their own, reached from a quiet "All titles · Only films · Only series" line. Shots in
+`verify/2026-12-02-suggestions-routes/`. See
+[briefs/done/28-suggestions-has-routes-for-films-and-series-and-no-narrative.md](briefs/done/28-suggestions-has-routes-for-films-and-series-and-no-narrative.md).

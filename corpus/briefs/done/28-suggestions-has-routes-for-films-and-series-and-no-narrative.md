@@ -84,3 +84,14 @@ All settled. None of them is open.
 
 - Asked 2026-12-02 (owner): remove the narrative, take the tabs off, separate pages with All as the default. The
   `/films` and `/series` paths and the "All titles · Only films · Only series" line are the controller's calls (owner may overrule).
+
+## Outcome (2026-12-02)
+
+Built as specified. `Route` suggestions has an optional `kind`; `/films` and `/series` map to it and `hrefOf` round-trips.
+`SuggestionKinds.tsx` is the one muted line ("All titles · Only films · Only series", current in bold ink with
+`aria-current="page"`, the rest real links); the paragraph and `KindFilter` are gone from the page (`KindFilter.tsx` stays
+for the other pages). The nav needed no change: `current` is the page name, which is `suggestions` on all three. The page
+is keyed on its kind in `App.tsx`, so the `gone` set resets on a route change (an effect that reset it tripped the
+`set-state-in-effect` lint). Titles: "Suggestions", "Film suggestions", "Series suggestions". Shots in
+`verify/2026-12-02-suggestions-routes/` (before: All only; after: All and Films, 1280 light and 390 dark), taken against a
+seeded scratch API; keyboard order is the link line after the heading, links natively focusable. `npm run check` exits 0.
