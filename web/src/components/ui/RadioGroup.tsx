@@ -6,6 +6,7 @@ import { cn } from "../../lib/cn";
 interface RadioOption<Value extends string> {
   value: Value;
   label: ReactNode;
+  name?: string;
 }
 
 export interface RadioGroupProps<Value extends string> {
@@ -36,10 +37,13 @@ export function RadioGroup<Value extends string>({
           <Radio.Root
             key={option.value}
             value={option.value}
+            aria-label={option.name}
+            title={option.name}
             className={cn(
               "relative inline-flex min-h-10 cursor-pointer items-center rounded-[7px] border-0 bg-transparent px-4 text-small font-semibold text-ink-muted wide:min-h-9",
               "hover:not-data-checked:bg-control-hover hover:not-data-checked:text-ink active:not-data-checked:bg-control-raised",
               "data-checked:bg-control-raised data-checked:font-bold data-checked:text-ink data-checked:shadow-[0_0_0_1px_var(--color-outline)]",
+              option.name !== undefined && "w-10 justify-center px-0 wide:w-9",
             )}
           >
             {option.label}

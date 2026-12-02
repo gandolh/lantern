@@ -99,6 +99,26 @@ export function BlockIcon() {
   );
 }
 
+export function GridIcon() {
+  return (
+    <Svg size={18}>
+      <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" />
+      <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" />
+      <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" />
+      <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
+    </Svg>
+  );
+}
+
+export function DeckIcon() {
+  return (
+    <Svg size={18}>
+      <rect x="8" y="7" width="12" height="14" rx="2" />
+      <path d="M4.5 17.5V6a2 2 0 0 1 2-2h9" />
+    </Svg>
+  );
+}
+
 export function ArrowLeftIcon() {
   return (
     <Svg size={18}>
