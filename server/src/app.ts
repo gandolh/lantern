@@ -83,7 +83,8 @@ export function createStores(db: Db, options: AppOptions): Stores {
       }),
     pool: options.pool ?? createPool(db),
     posterStore:
-      options.posterStore ?? (options.posterDir === undefined ? undefined : createPosterStore({ dir: options.posterDir })),
+      options.posterStore ??
+      (options.posterDir === undefined ? undefined : createPosterStore({ dir: options.posterDir })),
   };
 }
 

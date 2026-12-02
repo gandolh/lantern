@@ -13,10 +13,10 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 
-export const STORED_SIZES = ["thumb", "normal"] as const;
+const STORED_SIZES = ["thumb", "normal"] as const;
 export type StoredSize = (typeof STORED_SIZES)[number];
 
-export const POSTER_STORE_CAP_BYTES = 150 * 1024 * 1024;
+const POSTER_STORE_CAP_BYTES = 150 * 1024 * 1024;
 
 export interface StoredPoster {
   bytes: Buffer;

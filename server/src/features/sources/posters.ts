@@ -17,9 +17,9 @@ export function posterUrlFor(url: string, size: PosterSize): string {
   return url.replace(/\._V1_[^/]*\.(jpg|png)$/, `._V1_${MODIFIERS[size]}.$1`);
 }
 
-export type PosterResult = { ok: true; type: string; bytes: Buffer } | { ok: false; status: 404 | 502; reason: string };
+type PosterResult = { ok: true; type: string; bytes: Buffer } | { ok: false; status: 404 | 502; reason: string };
 
-export async function fetchPoster(fetch: FetchLike, url: string, timeoutMs = POSTER_TIMEOUT_MS): Promise<PosterResult> {
+async function fetchPoster(fetch: FetchLike, url: string, timeoutMs = POSTER_TIMEOUT_MS): Promise<PosterResult> {
   const target = new URL(url);
   if (target.protocol !== "https:" || !POSTER_HOSTS.has(target.hostname))
     return { ok: false, status: 404, reason: "not an allowed poster host" };
@@ -51,7 +51,7 @@ export async function fetchPoster(fetch: FetchLike, url: string, timeoutMs = POS
   return { ok: true, type, bytes: Buffer.concat(chunks) };
 }
 
-export type PosterAnswer =
+type PosterAnswer =
   | { ok: true; type: string; bytes: Buffer; cacheControl: string; etag?: string }
   | { ok: false; status: 404 | 502; reason: string };
 

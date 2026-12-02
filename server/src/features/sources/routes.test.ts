@@ -154,7 +154,10 @@ describe("posters of rated titles", () => {
     const started = await start(fetch, fixture("omdb-found"), { posterDir: dir, ...options });
     await t.records.get("tt1375666");
     const poster = (query = "", headers: Record<string, string> = {}) =>
-      started.app.inject({ url: `/lantern-api/v1/posters/tt1375666${query}`, headers: { cookie: started.cookie, ...headers } });
+      started.app.inject({
+        url: `/lantern-api/v1/posters/tt1375666${query}`,
+        headers: { cookie: started.cookie, ...headers },
+      });
     const setState = (state: string | null, cookie = started.cookie) =>
       started.app.inject({
         method: state === null ? "DELETE" : "PUT",
