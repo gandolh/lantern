@@ -383,3 +383,11 @@ clearing the last rating deletes both files. The brief's QL70/QL75 measured 14,8
 line, so the quality is lower; about 45 KB a rated title. Rows ask for `thumb`, Rate cards for `normal`, a rated
 title's page gets the stored 400 px copy. No OMDb call added. Ready for deploy (`node cli.ts lantern all`). See
 [briefs/done/26-posters-of-seen-titles-are-kept-small.md](briefs/done/26-posters-of-seen-titles-are-kept-small.md).
+
+## [2026-12-02] done | Brief 27: the title card puts the rating first
+
+The rating bar gets the caption "Seen it? Rate it." and Want to watch and Not interested become ghost buttons (40 px, 36 px
+from 900 px) on one line under it, on the rows and the title page; the `fill` prop went. The phone row went from 248 to
+264 px, so the brief's "40 px shorter" is not met and the question is on the ticket. Shots in
+`verify/2026-12-02-title-card/`. Ready for deploy (`node cli.ts lantern deploy`). See
+[briefs/done/27-the-title-card-puts-the-rating-first.md](briefs/done/27-the-title-card-puts-the-rating-first.md).

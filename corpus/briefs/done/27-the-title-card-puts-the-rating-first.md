@@ -81,3 +81,18 @@ All settled. None of them is open.
 
 - Asked 2026-12-02 (owner): smaller Want to watch and Not interested, a better card. The caption, the ghost style and the
   text labels are the controller's calls (owner may overrule).
+
+## Outcome
+
+Built 2026-12-02 (commit e3f0061). `StatePicker` has a `quietButtonClass` (ghost, 40 px, 36 px from 900 px, 16 px icon,
+chosen = solid ink), the caption "Seen it? Rate it." above the bar, and a 4 px gap between the two buttons; the `fill`
+prop is gone because the row and the title page now share one arrangement. `TitleRow` already asked for `thumb`. The
+Rate page and `actionButtonClass` are untouched. A test pins the quiet classes. `docs/design.md` and
+`wiki/decisions-later.md` are updated. Shots (stubbed API, seeded scratch account, servers stopped) are in
+`verify/2026-12-02-title-card/`.
+
+Measured on 390 px, the Watchlist row: before 248 px, after 264 px. Buttons: 48 px to 40 px on a phone, 40 px to 36 px on
+wide; the rating bar is 50 px on a phone and 52 px on wide, as before. **Not met:** "at least 40 px shorter". The bar plus
+the caption plus a labelled button line cannot be shorter than the old bar plus two 48 px buttons on one line; the
+caption adds a line and the buttons save only 8 px. The question is on the ticket (accept, drop the caption on rows, or
+icon-only buttons beside the caption). Focus rings come from the global `:focus-visible` rule; `npm run check` exits 0.
