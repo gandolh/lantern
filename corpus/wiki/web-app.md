@@ -60,7 +60,7 @@ components, utilities`; nothing third-party is imported.
   `danger`, `ok`, `shadow-card`, the radii `control`, `card` and `pill`) with Lantern's values, and
   Lantern's own: `accent-text` and `accent-hover`, `control`, `control-hover` and `control-raised` (a rating
   bar at rest, a quiet action, the chosen filter tile), `outline` (edges that must be seen), `focus`, the
-  four steps `awful`, `meh`, `good` and `amazing` with `on-awful` to `on-amazing`, `poster-bg`,
+  four steps `awful` (red), `meh` (orange), `good` (lime) and `amazing` (green) with `on-awful` to `on-amazing`, `poster-bg`,
   `poster-shadow`, `poster-1-bg` to `poster-6-ink` (the type-set poster tints), `shadow-float`,
   `shadow-poster`, `font-display`, `bar`, `height-top`, `height-tab`, `container-page`, `z-bar` and
   `z-notice`. A name says a role, never a value. The `bar` colour stays a `srgb` `color-mix`, because

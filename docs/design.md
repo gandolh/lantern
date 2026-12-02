@@ -30,11 +30,14 @@ amber and the state colours did not change.
 
 ## The lamp and the four steps
 
-`accent` is the one amber (`#9c5300` light, `#fbc044` dark): links, the one primary button (Sign in) and
-the *amazing* fill. Selected navigation and filters stay ink, so amber never marks a second meaning.
+`accent` is the one amber (`#9c5300` light, `#fbc044` dark): links and the one primary button (Sign in).
+Selected navigation and filters stay ink, so amber never marks a second meaning.
 
-The four steps keep their meaning and order. Awful is red, meh a stone blue-grey, good green and amazing
-amber, each with its own text colour for a chosen step (`on-awful`, `on-meh`, `on-good`, `on-amazing`).
+The four steps run from red to green and show their colour all the time: awful red, meh orange, good lime
+and amazing green (about 25, 55, 115 and 150 degrees of hue), each with its own text colour for a chosen step
+(`on-awful`, `on-meh`, `on-good`, `on-amazing`). A step at rest is a tint (its colour at 14% in the control
+surface) with the step colour on the meter and a 2 px bottom edge, and ink text; a chosen step is solid. The
+label and the one-to-four bar meter stay on every step, so colour is never the only cue.
 In dark the chosen fills are about ten percent lower in lightness, so the brightest blocks on a page are
 the posters, not the buttons.
 

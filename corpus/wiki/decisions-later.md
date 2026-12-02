@@ -82,3 +82,10 @@ they had before, so no text or edge pairing lost contrast. This overrides the wa
 Lamplight design; text, the amber, the state colours and the type stay. See [docs/design.md](../../docs/design.md).
 _Rejected:_ snapping the control tokens to the nearest role, which would have merged control and
 control-hover and dropped the hover state.
+
+## The four rating steps run from red to green
+_2026-12-02_, brief 25. The owner asked for rating buttons colour-coded from the red of awful to the green of amazing.
+Awful stays red, meh moves from blue-grey to orange, good from green to lime and amazing from amber to green; a step
+shows a tint at rest and its solid colour when chosen. This overrides the Lamplight meh decision above: meh left ochre
+because it sat beside amazing's amber and the two blurred, and with amazing green that clash is gone. The accent
+(amber) is no longer a rating colour. _Rejected:_ keeping meh blue-grey, which breaks the red-to-green order.
