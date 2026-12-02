@@ -27,6 +27,7 @@ export interface StatesStore {
   skip(userId: string, imdbId: string): boolean;
   unskip(userId: string, imdbId: string): boolean;
   skipped(userId: string): Set<string>;
+  ratedByAnyone(imdbId: string): boolean;
 }
 
 const COLUMNS = "imdb_id AS imdbId, state, updated_at AS updatedAt";
@@ -56,6 +57,9 @@ export function createStatesStore(db: Db, now: () => number = Date.now): StatesS
     "SELECT imdb_id AS imdbId FROM card_skips WHERE user_id = ?",
   );
   const selectAll = db.prepare<[string], StateRow>(`SELECT ${COLUMNS} FROM title_states WHERE user_id = ?`);
+  const selectRated = db.prepare<string[], { found: 1 }>(
+    `SELECT 1 AS found FROM title_states WHERE imdb_id = ? AND state IN (${RATINGS.map(() => "?").join(", ")}) LIMIT 1`,
+  );
   const selectCounts = db.prepare<[string], { state: TitleState; n: number }>(
     "SELECT state, count(*) AS n FROM title_states WHERE user_id = ? GROUP BY state",
   );
@@ -124,5 +128,6 @@ export function createStatesStore(db: Db, now: () => number = Date.now): StatesS
     skip: (userId, imdbId) => insertSkip.run(userId, imdbId, now()).changes > 0,
     unskip: (userId, imdbId) => deleteSkip.run(userId, imdbId).changes > 0,
     skipped: (userId) => new Set(selectSkipped.all(userId).map((row) => row.imdbId)),
+    ratedByAnyone: (imdbId) => selectRated.get(imdbId, ...RATINGS) !== undefined,
   };
 }

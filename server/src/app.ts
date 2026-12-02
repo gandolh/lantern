@@ -14,11 +14,13 @@ import { listRoutes } from "./features/lists/index.js";
 import { createPool, poolRoutes, type Pool } from "./features/pool/index.js";
 import {
   createOmdbClient,
+  createPosterStore,
   createRecordCache,
   createRecords,
   sourceRoutes,
   type FetchLike,
   type OmdbClient,
+  type PosterStore,
   type Records,
 } from "./features/sources/index.js";
 
@@ -54,6 +56,8 @@ export interface AppOptions {
   omdbApiKey?: string;
   omdb?: OmdbClient;
   posterFetch?: FetchLike;
+  posterDir?: string;
+  posterStore?: PosterStore;
   now?: () => number;
   logger?: FastifyServerOptions["logger"];
   server?: Pick<FastifyServerOptions, "connectionTimeout" | "requestTimeout" | "keepAliveTimeout" | "trustProxy">;
@@ -64,6 +68,7 @@ export interface Stores {
   states: StatesStore;
   records: Records;
   pool: Pool;
+  posterStore: PosterStore | undefined;
 }
 
 export function createStores(db: Db, options: AppOptions): Stores {
@@ -77,12 +82,14 @@ export function createStores(db: Db, options: AppOptions): Stores {
         cache: createRecordCache(db, options.now),
       }),
     pool: options.pool ?? createPool(db),
+    posterStore:
+      options.posterStore ?? (options.posterDir === undefined ? undefined : createPosterStore({ dir: options.posterDir })),
   };
 }
 
 export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   const db = options.db ?? openDatabase(options.dbPath ?? ":memory:");
-  const { accounts, states, records, pool } = createStores(db, options);
+  const { accounts, states, records, pool, posterStore } = createStores(db, options);
   const apiPrefix = options.apiPrefix ?? API_PREFIX;
   const webBase = options.webBase ?? PAGE_PATH;
   const publicOrigin = options.publicOrigin ?? DEV_ORIGIN;
@@ -112,7 +119,12 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   await app.register(healthRoutes);
   await app.register(stateRoutes, { states });
   await app.register(poolRoutes, { pool });
-  await app.register(sourceRoutes, { records, posterFetch: options.posterFetch ?? globalThis.fetch });
+  await app.register(sourceRoutes, {
+    records,
+    posterFetch: options.posterFetch ?? globalThis.fetch,
+    posterStore,
+    seen: (imdbId) => states.ratedByAnyone(imdbId),
+  });
   await app.register(titleRoutes, { pool, states, records });
   await app.register(cardRoutes, { db, records });
   await app.register(suggestionRoutes, { suggester: createSuggester(db, states), pool, records });

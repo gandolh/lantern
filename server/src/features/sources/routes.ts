@@ -4,7 +4,8 @@ import type { FastifyReply } from "fastify";
 import { z } from "zod";
 import { fail } from "../../plugins/errors.js";
 import { NoKeyError, SourceError, type FetchLike } from "./http.js";
-import { fetchPoster, POSTER_CACHE_CONTROL, posterUrlFor } from "./posters.js";
+import type { PosterStore } from "./poster-store.js";
+import { createPosters } from "./posters.js";
 import type { Records } from "./records.js";
 
 export function sourceFailure(reply: FastifyReply, error: unknown): FastifyReply {
@@ -19,10 +20,19 @@ export function sourceFailure(reply: FastifyReply, error: unknown): FastifyReply
 const posterParams = z.object({ id: z.string() });
 const posterQuery = z.object({ size: z.string().optional() });
 
-export const sourceRoutes: FastifyPluginAsyncZod<{ records: Records; posterFetch: FetchLike }> = async (
+export interface SourceRoutesOptions {
+  records: Records;
+  posterFetch: FetchLike;
+  posterStore?: PosterStore;
+  seen?: (imdbId: string) => boolean;
+}
+
+export const sourceRoutes: FastifyPluginAsyncZod<SourceRoutesOptions> = async (
   app,
-  { records, posterFetch },
+  { records, posterFetch, posterStore, seen = () => false },
 ) => {
+  const posters = createPosters({ fetch: posterFetch, store: posterStore, seen });
+
   app.get("/v1/sources", { schema: { response: { 200: sourcesResponseSchema } } }, async () => records.status);
 
   app.get("/v1/posters/:id", { schema: { params: posterParams, querystring: posterQuery } }, async (request, reply) => {
@@ -33,13 +43,17 @@ export const sourceRoutes: FastifyPluginAsyncZod<{ records: Records; posterFetch
     }
     const posterUrl = records.cached(id.data)?.posterUrl;
     if (!posterUrl) return fail(reply, 404, { code: "not_found", message: "no poster kept for this title" });
-    let poster = await fetchPoster(posterFetch, posterUrlFor(posterUrl, size as PosterSize));
-    if (!poster.ok && size === "large") poster = await fetchPoster(posterFetch, posterUrl);
+    const poster = await posters.answer(id.data, posterUrl, size as PosterSize, request.log);
     if (!poster.ok)
       return fail(reply, poster.status, {
         code: poster.status === 404 ? "not_found" : "source_failed",
         message: poster.reason,
       });
-    return reply.header("cache-control", POSTER_CACHE_CONTROL).type(poster.type).send(poster.bytes);
+    reply.header("cache-control", poster.cacheControl);
+    if (poster.etag !== undefined) {
+      reply.header("etag", poster.etag);
+      if (request.headers["if-none-match"] === poster.etag) return reply.code(304).send();
+    }
+    return reply.type(poster.type).send(poster.bytes);
   });
 };

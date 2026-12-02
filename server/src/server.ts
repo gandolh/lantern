@@ -1,4 +1,4 @@
-import { resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import closeWithGrace from "close-with-grace";
 import { buildApp } from "./app.js";
 import { ConfigError, loadConfig, loadEnvFile, repoRoot, resolveDbPath, type Config } from "./config.js";
@@ -22,6 +22,7 @@ const KEEP_ALIVE_TIMEOUT_MS = 125_000;
 
 const app = await buildApp({
   dbPath,
+  posterDir: dbPath === ":memory:" ? undefined : join(dirname(dbPath), "posters"),
   webDist: resolve(repoRoot(), "web/dist"),
   publicOrigin: config.publicOrigin,
   apiPrefix: config.apiPrefix,

@@ -34,7 +34,7 @@ export type OmdbRecord = z.infer<typeof omdbRecordSchema>;
 export const sourcesResponseSchema = z.object({ omdb: z.boolean() });
 export type SourcesResponse = z.infer<typeof sourcesResponseSchema>;
 
-export const POSTER_SIZES = ["normal", "large"] as const;
+export const POSTER_SIZES = ["thumb", "normal", "large"] as const;
 export type PosterSize = (typeof POSTER_SIZES)[number];
 
 export const recordResponseSchema = z.object({ record: omdbRecordSchema.nullable() });
