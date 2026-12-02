@@ -66,7 +66,7 @@ belongs to no section, so no tab is marked there.
 
 ## The screens
 
-- **Suggestions.** One ranked column at every width, 880 px at most. From 900 px a card is horizontal: the
+- **Suggestions.** No intro paragraph and no segmented control: under the heading, one muted `text-small` line, "All titles · Only films · Only series", the current one in bold ink (`aria-current="page"`) and the others plain links. `/` is all kinds, `/films` and `/series` are pages of their own, and the nav's Suggestions item is current on all three. One ranked column at every width, 880 px at most. From 900 px a card is horizontal: the
   poster, the facts and the reason, then a 360 px column on the right: the caption "Seen it? Rate it." with
   Want to watch and Not interested as two small icon buttons (bookmark and block, 36 px square, 40 px on a
   phone, named by `aria-label` and `title`; the chosen one turns solid ink) at its right, and the rating bar

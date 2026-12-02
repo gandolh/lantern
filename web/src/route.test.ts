@@ -7,6 +7,10 @@ describe("routeOf", () => {
   it("reads every page", () => {
     expect(routeOf("/lantern/", "", BASE)).toEqual({ page: "suggestions" });
     expect(routeOf("/lantern", "", BASE)).toEqual({ page: "suggestions" });
+    expect(routeOf("/lantern/films", "", BASE)).toEqual({ page: "suggestions", kind: "movie" });
+    expect(routeOf("/lantern/series/", "", BASE)).toEqual({ page: "suggestions", kind: "series" });
+    expect(routeOf("/films", "", "/")).toEqual({ page: "suggestions", kind: "movie" });
+    expect(routeOf("/", "", "/")).toEqual({ page: "suggestions" });
     expect(routeOf("/lantern/rate", "", BASE)).toEqual({ page: "rate" });
     expect(routeOf("/lantern/watchlist/", "", BASE)).toEqual({ page: "watchlist" });
     expect(routeOf("/lantern/ratings", "", BASE)).toEqual({ page: "ratings" });
@@ -25,6 +29,7 @@ describe("routeOf", () => {
       "/lantern/title/tt12",
       "/lantern/movie/603",
       "/lantern/title/tt1375666/x",
+      "/lantern/films/x",
       "/elsewhere",
     ]) {
       expect(routeOf(path, "", BASE)).toEqual({ page: "not-found" });
@@ -36,6 +41,8 @@ describe("hrefOf", () => {
   it("round-trips every route", () => {
     const routes: Route[] = [
       { page: "suggestions" },
+      { page: "suggestions", kind: "movie" },
+      { page: "suggestions", kind: "series" },
       { page: "rate" },
       { page: "watchlist" },
       { page: "ratings" },

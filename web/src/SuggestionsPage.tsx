@@ -7,10 +7,11 @@ import { Link } from "./Link";
 import { ErrorLine, Loading } from "./States";
 import { TitleRow } from "./TitleRow";
 import { useQuery } from "./useQuery";
-import { KindFilter } from "./KindFilter";
+import { SuggestionKinds } from "./SuggestionKinds";
 
-export function SuggestionsPage() {
-  const [kind, setKind] = useState<TitleKind | undefined>(undefined);
+const TITLES = { all: "Suggestions", movie: "Film suggestions", series: "Series suggestions" } as const;
+
+export function SuggestionsPage({ kind }: { kind?: TitleKind }) {
   const [gone, setGone] = useState<Set<string>>(new Set());
   const list = useQuery(`suggestions:${kind ?? "all"}`, (signal) => {
     const params = new URLSearchParams({ limit: "30" });
@@ -19,8 +20,8 @@ export function SuggestionsPage() {
   });
 
   useEffect(() => {
-    document.title = "Suggestions · Lantern";
-  }, []);
+    document.title = `${TITLES[kind ?? "all"]} · Lantern`;
+  }, [kind]);
 
   const shown = list.data?.suggestions.filter((item) => !gone.has(item.title.imdbId)) ?? [];
 
@@ -28,13 +29,7 @@ export function SuggestionsPage() {
     <section className="mx-auto max-w-[880px]">
       <div className="mb-6 flex flex-col items-start gap-3">
         <h1 className={PAGE_TITLE}>Suggestions</h1>
-        <p className="m-0 max-w-[62ch] text-ink-muted">
-          From the genres, directors and writers of what you rated, liked and disliked.
-          {list.data &&
-            list.data.rated > 0 &&
-            ` Built on ${list.data.rated} rating${list.data.rated === 1 ? "" : "s"}.`}
-        </p>
-        <KindFilter kind={kind} onChange={setKind} />
+        <SuggestionKinds kind={kind} />
       </div>
 
       {list.status === "error" && (

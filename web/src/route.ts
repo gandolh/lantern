@@ -2,7 +2,7 @@ import { useMemo, useSyncExternalStore, type MouseEvent } from "react";
 import { appBase } from "./base";
 
 export type Route =
-  | { page: "suggestions" }
+  | { page: "suggestions"; kind?: "movie" | "series" }
   | { page: "rate" }
   | { page: "watchlist" }
   | { page: "ratings" }
@@ -28,6 +28,10 @@ export function routeOf(pathname: string, search: string, base: string = appBase
       case "account":
       case "login":
         return { page: first };
+      case "films":
+        return { page: "suggestions", kind: "movie" };
+      case "series":
+        return { page: "suggestions", kind: "series" };
       case "search":
         return { page: "search", query: new URLSearchParams(search).get("q") ?? "" };
       default:
@@ -43,6 +47,7 @@ export function routeOf(pathname: string, search: string, base: string = appBase
 export function hrefOf(route: Route, base: string = appBase()): string {
   switch (route.page) {
     case "suggestions":
+      return route.kind === undefined ? base : `${base}${route.kind === "movie" ? "films" : "series"}`;
     case "not-found":
       return base;
     case "search":

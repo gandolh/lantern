@@ -20,7 +20,7 @@ export function App() {
 function PageFor({ route }: { route: Route }) {
   switch (route.page) {
     case "suggestions":
-      return <SuggestionsPage />;
+      return <SuggestionsPage key={route.kind ?? "all"} kind={route.kind} />;
     case "rate":
       return <RatePage />;
     case "watchlist":

@@ -10,11 +10,15 @@ three wrappers in `web/src/components/ui/`, imported by subpath; the rest of the
 The code wins where this page and it disagree. Why: [decisions.md](decisions.md), "Base UI for the
 filter, the picker and the tabs, hand-built where it has no part".
 
+## Routes
+
+Suggestions are three pages: `/` (all kinds), `/films` and `/series`, one `suggestions` route with an optional `kind`. They share the nav's Suggestions item. A quiet line of links, `SuggestionKinds.tsx`, switches between them; no segmented control.
+
 ## Which widget is made of what
 
 | Widget | Where | Wrapper | Keys |
 |---|---|---|---|
-| Kind filter (All, Films, Series) | suggestions, search, watchlist and ratings lists, `/rate`, through `KindFilter.tsx` | `RadioGroup`, `look="segmented"` | one Tab stop; arrows move and choose |
+| Kind filter (All, Films, Series) | search, watchlist and ratings lists, `/rate`, through `KindFilter.tsx` | `RadioGroup`, `look="segmented"` | one Tab stop; arrows move and choose |
 | State picker (four ratings, want to watch, not interested) | title page, every list row (`compact`) | guarded `ToggleGroup` | one Tab stop; arrows move focus only; Space, Enter or a tap saves; tapping the pressed one clears |
 | Ratings tabs (All, four ratings, not interested) | the ratings page | `Tabs`, with `activateOnFocus` | one Tab stop; arrows move and choose |
 | Theme (Light, Dark, System) | the account page, through `ThemeSwitch.tsx` | `RadioGroup`, `look="list"` | one Tab stop; arrows move and choose; kept on the device, nothing goes to the server |
