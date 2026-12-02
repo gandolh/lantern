@@ -69,7 +69,9 @@ and `card_skips`:
   or `want_to_watch`. Setting one replaces the one before, so rating a title on the watchlist
   takes it off. Clearing deletes the row.
 - Setting a state drops a skip of that title. A skip never touches a state.
-- Every query is scoped to the signed-in user. Two accounts never see each other's rows.
+- Every query is scoped to the signed-in user. Two accounts never see each other's rows. The one
+  exception answers only yes or no: whether any account rates a title (`ratedByAnyone`), which
+  decides whether its poster is kept in the posters folder.
 - Lists are newest first and paged by a cursor (`updated_at`, IMDb id), so titles set in the
   same millisecond are never lost between pages.
 

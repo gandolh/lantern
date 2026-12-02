@@ -1,6 +1,6 @@
 ---
 summary: Where Lantern stands, per area, as of 2026-11-11. The first version is built (briefs 01-14), on OMDb plus IMDb's files after the owner dropped TMDB the same day; not deployed. Each area as built, the Lamplight redesign (2026-11-13), the house-style harness (2026-11-11), the checks, the todo (bump @fastify/static), and the owner's next steps in order (push, deploy the static client, Ward registration, two secrets, the vps-deploy stack, the title import, the account).
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 
 # Status
@@ -25,7 +25,9 @@ on the shared machine. 104 tests; typecheck and lint clean. The owner pushes.
   ([data-model.md](data-model.md)). No page uses them yet.
 - **OMDb** (2026-11-04). TMDB taken out; titles are IMDb ids. The OMDb client reads a title's
   whole record and keeps it once found; posters come through `/v1/posters/:id` from kept
-  records only ([source-calls.md](source-calls.md)). Checked against real answers: 3 calls on
+  records only ([source-calls.md](source-calls.md)). Since 2026-12-02 a rated title's poster is
+  stored once at 200 and 400 px in `posters/` beside the database (about 45 KB a title, 150 MB cap),
+  and lists ask for the 200 px size. Checked against real answers: 3 calls on
   2026-11-04. The title page shows the poster, plot, people and the three scores.
 - **Container and owner setup** (2026-11-04). `infrastructure/` holds the API's Dockerfile and
   a compose file (`lantern-api` on loopback 8810); `docs/owner-setup.md` is the vps-deploy
@@ -99,3 +101,6 @@ In this order; the details are in `docs/owner-setup.md`.
    server, on `node:24.22.1-alpine`; the image that runs is the same within a few megabytes.
 9. For the colour-mode key (2026-11-26): `node cli.ts lantern deploy` (the web build only; no server restart). On
    the first load after it, Lantern takes the mode last picked in any app, once; from then on it keeps its own.
+10. For the stored posters (2026-12-02): `node cli.ts lantern all`. Then open Ratings once; `/data/posters/` fills
+    with about 45 KB per rated title shown. Look at a Rate card and a rated title's page on the phone (now the
+    400 px copy).

@@ -122,3 +122,43 @@ All settled. None of them is open.
 
 - Asked 2026-12-02 (owner): keep small, fast images of the titles seen. Seen means rated (the controller's reading),
   the two sizes, the JPEG-from-Amazon route over WebP and the 150 MB cap are the controller's calls (owner may overrule).
+
+## Outcome
+
+Done 2026-12-02 (ee45e5e, e792a66, 5a9d56a, 4016f0a, d7491e0, 5a4bb22, 4dede73), ready for deploy
+(`node cli.ts lantern all`). A rated title's poster is fetched once, at both small sizes together, written to
+`<dir of the database>/posters/<imdbId>.thumb.jpg` and `.normal.jpg` through a temporary name and a rename, and read
+from the folder after that (`private, max-age=31536000, immutable`, an ETag from size and mtime, 304 on a match).
+Unrated, want-to-watch and not-interested titles are fetched through as before. Clearing the last rating, or moving
+it to want to watch or not interested, deletes both files in the same request. Amazon's image modifiers were used,
+not sharp: no new dependency.
+
+**Sizes changed from the brief.** Step 1 on one real poster (Inception, the fixture's URL): Amazon answered both
+modifiers with JPEGs of the right width, but `QL75_SX400_` was 49,348 bytes, over the 40 KB line, and `QL70_SX200_`
+14,834, 1% under 15 KB. Lower quality was measured on the same poster and chosen:
+
+| Size | Modifier | Width | Measured | Brief's estimate |
+| --- | --- | --- | --- | --- |
+| thumb | `QL70_SX200_` (brief) | 200x296 | 14,834 B | 8 KB |
+| thumb | `QL60_SX200_` (shipped) | 200x296 | 12,451 B | |
+| normal | `QL75_SX400_` (brief) | 400x593 | 49,348 B | 24 KB |
+| normal | `QL60_SX400_` | 400x593 | 37,864 B | |
+| normal | `QL50_SX400_` (shipped) | 400x593 | 32,567 B | |
+
+So a rated title costs about 45 KB, not 32 KB: 500 rated titles is 22 MB, 3,000 is 135 MB, and the 150 MB cap is
+reached near 3,500. The cap stays. Only one poster was measured: the series fixture's URL is dead (its original
+answers 404 too), and finding others would have needed OMDb. Amazon requests made: 10 (7 images, 3 404s), including
+the walk's pair.
+
+The walk (step 6) ran the built API on a scratch database with no OMDb key and the fixture's record kept: after
+rating, the first `?size=thumb` took 0.8 s (the pair), the next took under 10 ms from the folder; `ls` showed
+`tt1375666.thumb.jpg` 12,451 B and `tt1375666.normal.jpg` 32,567 B; `?size=large` answered the 32,567 B copy;
+clearing the rating emptied the folder. `npm run check` exits 0 (308 tests).
+
+Deviations: the modifiers above (`server/src/features/sources/posters.ts:14`). `thumb` and `normal` fall back to
+OMDb's own URL when Amazon refuses the modifier, as `large` already did (`posters.ts:95`, `fetchSized`). The title
+page keeps `size="large"`; the server answers it from the stored 400 px copy for a rated title, so `TitlePage.tsx`
+is unchanged. `RatePage.tsx:306` (not in the owned list) moved from `large` to `normal` as the Decisions say. Wiring
+outside the owned list: `server/src/app.ts`, `server/src/server.ts`, `server/src/features/sources/index.ts`,
+`server/src/features/states/store.test.ts`. A 304 answers a matching `If-None-Match`. The rated check
+(`ratedByAnyone`) is the one query across accounts and answers only yes or no.

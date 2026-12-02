@@ -374,3 +374,12 @@ Awful red, meh orange, good lime and amazing green, shown as a tint at rest and 
 `ratingStepClass` and eight tokens; contrast computed for both modes and written in the outcome. Overrides Lamplight's
 blue-grey meh ([wiki/decisions-later.md](wiki/decisions-later.md)). Shots in `verify/2026-12-02-rating-colours/`.
 Ready for deploy. See [briefs/done/25-rating-buttons-run-from-red-to-green.md](briefs/done/25-rating-buttons-run-from-red-to-green.md).
+
+## [2026-12-02] done | Brief 26: posters of rated titles are kept as small local files
+
+A rated title's poster is fetched once from Amazon at 200 px (`QL60_SX200_`, 12,451 B measured) and 400 px
+(`QL50_SX400_`, 32,567 B), stored in `posters/` beside the database under a 150 MB cap, and read from there after;
+clearing the last rating deletes both files. The brief's QL70/QL75 measured 14,834 and 49,348 B, over its 40 KB
+line, so the quality is lower; about 45 KB a rated title. Rows ask for `thumb`, Rate cards for `normal`, a rated
+title's page gets the stored 400 px copy. No OMDb call added. Ready for deploy (`node cli.ts lantern all`). See
+[briefs/done/26-posters-of-seen-titles-are-kept-small.md](briefs/done/26-posters-of-seen-titles-are-kept-small.md).
