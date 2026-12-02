@@ -135,8 +135,8 @@ export function createPosters({
       try {
         full = store.usedBytes() >= store.capBytes;
       } catch (error) {
-        log.warn({ err: error }, "the poster folder could not be measured; posters are fetched, not stored");
-        full = true;
+        log.warn({ err: error }, "the poster folder could not be measured; this poster is fetched, not stored");
+        return passOn(await fetchSized(url, size));
       }
       if (full) {
         noteFull(log);
