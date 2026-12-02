@@ -19,7 +19,7 @@ export function TitleRow({
   return (
     <li className="grid grid-cols-[72px_minmax(0,1fr)] items-start gap-x-3 gap-y-2 rounded-card border border-line bg-surface p-3 shadow-card min-[900px]:grid-cols-[84px_minmax(0,1fr)_360px] min-[900px]:items-center min-[900px]:gap-x-5 min-[900px]:p-4">
       <Link to={{ page: "title", id: title.imdbId }} className="block no-underline" tabIndex={-1} aria-hidden="true">
-        <Poster imdbId={title.imdbId} title={title.title} has={item.poster} />
+        <Poster imdbId={title.imdbId} title={title.title} has={item.poster} size="thumb" />
       </Link>
       <div className="flex min-w-0 flex-col gap-0.5">
         <h2 className="m-0 font-display text-card-title text-ink">

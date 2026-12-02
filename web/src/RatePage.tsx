@@ -303,7 +303,7 @@ function CardFace({ card, record }: { card: Card; record: OmdbRecord | null | "e
         imdbId={title.imdbId}
         title={title.title}
         has={card.poster || (kept?.hasPoster ?? false)}
-        size="large"
+        size="normal"
         className="pointer-events-none"
       />
       <div className="flex min-w-0 flex-col gap-1">

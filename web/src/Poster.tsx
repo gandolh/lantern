@@ -1,3 +1,4 @@
+import type { PosterSize } from "@lantern/shared";
 import { useState } from "react";
 import { API_BASE } from "./base";
 import { cn } from "./lib/cn";
@@ -29,7 +30,7 @@ export function Poster({
   imdbId: string;
   title: string;
   has: boolean;
-  size?: "normal" | "large";
+  size?: PosterSize;
   className?: string;
 }) {
   const [failed, setFailed] = useState(false);
@@ -50,7 +51,7 @@ export function Poster({
   return (
     <img
       className={cn(POSTER, "bg-poster-bg object-cover", className)}
-      src={`${API_BASE}/v1/posters/${imdbId}${size === "large" ? "?size=large" : ""}`}
+      src={`${API_BASE}/v1/posters/${imdbId}${size === "normal" ? "" : `?size=${size}`}`}
       alt={`Poster of ${title}`}
       loading="lazy"
       onError={() => setFailed(true)}
