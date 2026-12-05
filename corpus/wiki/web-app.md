@@ -91,9 +91,12 @@ components, utilities`; nothing third-party is imported.
   the titles and figures; both load from `@fontsource-variable` in `main.tsx`.
 - **Themes.** Each colour token is `light-dark(light, dark)`. `color-scheme` on `<html>` picks one:
   `light` by default, `dark` for `data-theme="dark"`, `light dark` for `system`, which then follows the
-  operating system with no script. Dark has no shadows: a card is a lighter surface with a `line` ring. The choice lives in `localStorage` under `lantern.theme` (one origin serves every app, so a bare `theme` key would be shared); the old bare `theme` is read once, when `lantern.theme` is empty, to carry the choice over, and never written or deleted. `web/index.html`'s boot
-  script sets the attribute and the one `theme-color` meta before the first paint, and `web/src/theme.ts`
-  takes over (it also moves the meta when System follows a change). `dark:` is keyed off the same attribute
+  operating system with no script. Dark has no shadows: a card is a lighter surface with a `line` ring. The choice lives in `localStorage` under `lantern.theme` (one origin serves every app, so a bare `theme` key would be shared); the old bare `theme` is read once, when `lantern.theme` is empty, to carry the choice over, and never written or deleted. The store and the boot
+  script come from the vendored theme library (`web/vendor/theme/`, theme 1.0.0, never edited), both given
+  `THEME_OPTIONS` from `web/src/theme-options.ts`, the one place the two `theme-color` colours are written. The
+  library's `themeBoot` plugin in `web/vite.config.ts` puts the boot script in `<head>`, after the meta, where it sets
+  the attribute and the meta before the first paint; `web/src/theme.ts` (`createThemeStore`) takes over and moves the
+  meta when System follows a change. `dark:` is keyed off the same attribute
   but no class name uses it.
 - **Preflight.** Tailwind's reset removed what the page leaned on: `@layer base` puts back a paragraph's 1em
   margin and a link's accent colour and underline. Every heading, list and definition list carries its own
@@ -120,4 +123,4 @@ behaviour was checked in a browser run, not in a test. The stylesheet test (`web
 imports `index.css?inline` through the Tailwind plugin in the root vitest config and checks that the
 cleared scales emit nothing, the tokens do, `wide:` is 760px and the root has no font size; `cn.test.ts`
 checks the merge lists; `theme.test.ts` and `ThemeSwitch.test.tsx` cover the switch and that the page
-colour matches in the stylesheet, the boot script and the store.
+colour matches in the stylesheet, the theme-color meta and the store.

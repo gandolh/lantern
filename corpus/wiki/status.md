@@ -81,6 +81,8 @@ None. Brief 19 (the redesign) is built and on the board as ready for deploy.
 
 - Move `@fastify/static` to 10.1.9 or later once it is two weeks old (about 2026-11-18): it
   clears the moderate `glob` and `minimatch` advisories `npm audit` reports.
+- [The theme spec still expects the beige page](../todos/the-theme-spec-reads-beige.md) (2026-12-05, from brief 30):
+  four colour literals in `web/e2e/theme.spec.ts` predate brief 23's gray page, so both its tests fail on `main`.
 - Unslop the UI text and look: researched 2026-12-01 ([ai-tells](ai-tells.md)); six small Change rows and four owner calls wait for the owner's go in [the todo](../todos/unslop-the-ui.md).
 
 ## Next (owner)
@@ -107,3 +109,5 @@ In this order; the details are in `docs/owner-setup.md`.
     400 px copy).
 11. For the Suggestions grid and deck (2026-12-02): look at the shots in `corpus/verify/2026-12-02-suggestions-grid/`,
     try the deck on the Android phone, then `node cli.ts lantern deploy` (web only; ships with briefs 25, 27 and 28).
+12. For the theme library (brief 30, 2026-12-05): from the libraries checkout, `npm run vendor -- theme lantern/web`,
+    then `git diff --stat web/vendor/theme` here should be empty; then `node cli.ts lantern deploy` (web only).

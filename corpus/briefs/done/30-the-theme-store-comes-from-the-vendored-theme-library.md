@@ -81,3 +81,35 @@ All settled. None of them is open.
 
 - Asked 2026-12-02 (owner): shared code gathered as libraries in one repository and vendored as compiled copies.
   The theme library, its options and the five follow-up switches are task 54's and task 59's calls.
+
+## Outcome
+
+Built 2026-12-05 (`a9e5c8a`). `web/vendor/theme/` holds theme 1.0.0. `web/src/theme-options.ts`, with no imports,
+exports `THEME_COLOR` and `THEME_OPTIONS`; `web/src/theme.ts` is `createThemeStore(THEME_OPTIONS)` with `setTheme`,
+`useTheme`, `export type { Theme }` and `export { THEME_COLOR }`; `web/vite.config.ts` adds
+`themeBoot(THEME_OPTIONS)`; `web/index.html` keeps `<meta name="theme-color" content="#eceef1" />` and has no inline
+script. The page-colour test checks the stylesheet and the meta against `THEME_COLOR`. `ThemeSwitch.tsx` and
+`web/e2e/` are unchanged. `wiki/web-app.md` says where the store and the boot script come from now.
+
+- **Commits:** `a9e5c8a` (the code), then the closeout commit.
+- **Checks run:** `npm run check` exit 0 (`theme.test.ts` 14 of 14). `npx tsc -b shared`, then
+  `npm run build -w @lantern/web`: the built `<head>` holds the boot script after the theme-color meta.
+  `web/e2e/theme.spec.ts` against `npm run dev` with a seeded scratch account (a scratch database in the session's
+  scratch folder), as `docs/getting-started.md` runs it: **2 failed**, at the first page-colour check of each test.
+  It fails the same way on `main` without this change: the spec expects the beige page from before brief 23
+  (`rgb(246, 242, 236)`, `rgb(20, 17, 15)`) and the stylesheet is gray (`#eceef1`, `#111316`). A copy of the spec
+  with only those four literals changed passed 2 of 2, so the switch, the reload and System all work on the library;
+  the copy was deleted. `bash corpus/lint.sh` passed.
+- **Checks skipped:** `brief-board` calls (not reachable from this session).
+- **Acceptance not met as written:** "`web/e2e/theme.spec.ts` passes unchanged". `web/e2e/` is outside the brief's
+  files, so the stale literals are [a todo](../../todos/the-theme-spec-reads-beige.md), not a change here.
+- **Deviations:** the `libraries` repository is local to the owner's machine and was not reachable, so the copy was
+  not written by `npm run vendor -- theme lantern/web`. It is wicket's vendored theme 1.0.0 (written by that script on
+  2026-12-04), byte for byte, with the README's "Vendored with" line naming `lantern/web`, the one line the script
+  writes per consumer.
+- **Note:** Vite 8 warns, on every config load, that `import "./src/theme-options"` has no file extension, which its
+  future `configLoader: 'native'` will need. Adding `.ts` needs `allowImportingTsExtensions` in the web tsconfig,
+  outside this brief's files; the bundled config loader in use today reads it fine.
+- **Owner steps:** from the libraries checkout, `npm run vendor -- theme lantern/web`, then
+  `git diff --stat web/vendor/theme` here should be empty. Then `node cli.ts lantern deploy` from the vps-deploy
+  checkout (the web build only).
