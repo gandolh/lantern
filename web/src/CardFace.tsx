@@ -51,7 +51,7 @@ export function CardFace({
         {title.genres.length > 0 && <p className="m-0 text-small text-ink-muted">{title.genres.join(", ")}</p>}
         <p className="m-0 text-small tabular-nums">
           IMDb <span className="font-semibold">{title.rating.toFixed(1)}</span>{" "}
-          <span className="text-ink-muted">({votes(title.votes)})</span>
+          <span className="text-ink-muted">({votes(title.votes)} votes)</span>
         </p>
         {note && <p className="m-0 text-small">{note}</p>}
         {kept?.plot && <p className="m-0 mt-2 line-clamp-7 text-body">{kept.plot}</p>}

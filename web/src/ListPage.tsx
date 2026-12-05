@@ -130,7 +130,7 @@ export function TitleList({ choice, empty, tabs }: { choice: ListChoice; empty: 
             <Button variant="link" onClick={undo}>
               Undo
             </Button>
-            {undoFailed && <span className="text-danger"> That didn’t work. Try again.</span>}
+            {undoFailed && <span className="text-danger"> Couldn’t undo. Try again.</span>}
           </span>
         </p>
       )}
@@ -154,7 +154,7 @@ export function TitleList({ choice, empty, tabs }: { choice: ListChoice; empty: 
             <TitleRow
               key={row.title.imdbId}
               item={row}
-              note={row.inPool ? undefined : <span className="text-ink-muted">No longer in Lantern’s title list</span>}
+              note={row.inPool ? undefined : <span className="text-ink-muted">No longer in Lantern’s list</span>}
               onChange={(state) => changed(row, state)}
             />
           ))}

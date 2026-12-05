@@ -15,6 +15,6 @@ export const kindLabel = (kind: TitleKind): string => (kind === "movie" ? "Film"
 export function years(title: Pick<PoolTitle, "kind" | "year" | "endYear">): string | null {
   if (title.year === null) return null;
   if (title.kind === "movie") return String(title.year);
-  if (title.endYear === null) return `${title.year}–`;
+  if (title.endYear === null) return `${title.year} to now`;
   return title.endYear === title.year ? String(title.year) : `${title.year} to ${title.endYear}`;
 }

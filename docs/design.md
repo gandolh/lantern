@@ -122,6 +122,7 @@ leaves with no transition at all. Nothing else animates or transitions.
 ## Copy
 
 Unchanged in meaning. The approved changes: hairline separators in place of middle dots, genres on their
-own line, a range reads `2010 to 2013` (a running series keeps `2019–`), the drag stamp in sentence case,
-icons in place of the arrows glued to "Not interested", "Skip" and "Want to watch", and typographic
-apostrophes. A missing score keeps its dash and the credit line is word for word.
+own line, a range reads `2010 to 2013` (a running series reads `2019 to now` since the unslop pass of 2026-12-05),
+the drag stamp in sentence case, icons in place of the arrows glued to "Not interested", "Skip" and "Want to watch",
+and typographic apostrophes. A missing score reads `none` (a dash until 2026-12-05) and the credit line is word for
+word.

@@ -251,11 +251,11 @@ function ScoreSection({ scores }: { scores: Scores }) {
   const shown: [string, string, string | null][] = [
     [
       "IMDb",
-      scores.imdb ? `${scores.imdb.rating.toFixed(1)}/10` : "–",
+      scores.imdb ? `${scores.imdb.rating.toFixed(1)}/10` : "none",
       scores.imdb?.votes ? `${votes(scores.imdb.votes)} votes` : null,
     ],
-    ["Rotten Tomatoes", scores.rottenTomatoes !== null ? `${scores.rottenTomatoes}%` : "–", null],
-    ["Metacritic", scores.metacritic !== null ? `${scores.metacritic}/100` : "–", null],
+    ["Rotten Tomatoes", scores.rottenTomatoes !== null ? `${scores.rottenTomatoes}%` : "none", null],
+    ["Metacritic", scores.metacritic !== null ? `${scores.metacritic}/100` : "none", null],
   ];
   return (
     <section className={SECTION_CARD} aria-labelledby="scores-heading">

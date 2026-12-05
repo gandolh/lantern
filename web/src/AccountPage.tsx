@@ -90,7 +90,7 @@ function PoolSection() {
       <h2 id="pool-heading" className={SECTION_TITLE}>
         Titles
       </h2>
-      {pool.status === "error" && <ErrorLine>Couldn’t read the title list. {pool.error.message}</ErrorLine>}
+      {pool.status === "error" && <ErrorLine>Couldn’t read Lantern’s list. {pool.error.message}</ErrorLine>}
       {pool.data && pool.data.titles === 0 && (
         <p className="m-0">
           No titles yet. Run{" "}

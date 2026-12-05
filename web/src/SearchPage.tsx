@@ -59,7 +59,7 @@ export function SearchPage({ query }: { query: string }) {
 
       {query === "" && (
         <p className="m-0 text-small text-ink-muted">
-          Type a title. Lantern searches its own list of IMDb’s best-known films and series.
+          Type a title. Lantern searches its own list of films and series with a thousand IMDb votes or more.
         </p>
       )}
       {results.status === "error" && (
