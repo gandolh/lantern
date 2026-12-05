@@ -81,8 +81,6 @@ None. Brief 19 (the redesign) is built and on the board as ready for deploy.
 
 - Move `@fastify/static` to 10.1.9 or later once it is two weeks old (about 2026-11-18): it
   clears the moderate `glob` and `minimatch` advisories `npm audit` reports.
-- [The theme spec still expects the beige page](../todos/the-theme-spec-reads-beige.md) (2026-12-05, from brief 30):
-  four colour literals in `web/e2e/theme.spec.ts` predate brief 23's gray page, so both its tests fail on `main`.
 - Unslop the UI text and look: researched 2026-12-01 ([ai-tells](ai-tells.md)); six small Change rows and four owner calls wait for the owner's go in [the todo](../todos/unslop-the-ui.md).
 
 ## Next (owner)

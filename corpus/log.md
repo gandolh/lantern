@@ -426,3 +426,12 @@ before brief 23, filed as [a todo](todos/the-theme-spec-reads-beige.md); a copy 
 is wicket's, as the libraries repository was not reachable; the owner re-vendors to confirm it. Web build only. Not on
 brief-board: it was not reachable from this session. See
 [briefs/done/30-the-theme-store-comes-from-the-vendored-theme-library.md](briefs/done/30-the-theme-store-comes-from-the-vendored-theme-library.md).
+
+## [2026-12-05] done | The theme spec reads the gray page; the Vite config imports with .ts
+
+On the owner's go, two follow-ups from brief 30 in `686401c`. `web/e2e/theme.spec.ts` expected the beige page from before
+brief 23; its four colour literals now read the gray one and both tests pass against `npm run dev` with a seeded
+scratch account ([the todo](todos/the-theme-spec-reads-beige.md), done). `web/vite.config.ts` imports
+`./src/theme-options.ts` with its extension (`allowImportingTsExtensions` in `web/tsconfig.json`), so Vite 8 no longer
+warns, on every config load, that its native config loader would need one. `npm run check` exit 0. Pushed to `main`
+on the owner's call.
