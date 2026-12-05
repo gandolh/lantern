@@ -415,3 +415,14 @@ four-step icon strip and two corner buttons, and a saved choice takes the tile o
 `RadioGroup` (the base-ui skill's rule 16) where the brief said `aria-pressed` buttons. Shots in
 `verify/2026-12-02-suggestions-grid/`. Ready for deploy (`node cli.ts lantern deploy`). See
 [briefs/done/29-suggestions-as-a-poster-grid-with-a-swipe-deck-toggle.md](briefs/done/29-suggestions-as-a-poster-grid-with-a-swipe-deck-toggle.md).
+
+## [2026-12-05] done | Brief 30: the theme store comes from the vendored theme library
+
+`web/vendor/theme/` holds theme 1.0.0; `web/src/theme-options.ts` writes the options and the two theme-color colours
+once, `theme.ts` is the library's store and the boot script comes from its Vite plugin, after the theme-color meta, in
+place of the inline copy in `index.html`. Same key, same switch, light on a first visit, the bar colour following the
+theme. `web/e2e/theme.spec.ts` fails on `main` with or without this change: it still expects the beige page from
+before brief 23, filed as [a todo](todos/the-theme-spec-reads-beige.md); a copy with today's colours passed. The copy
+is wicket's, as the libraries repository was not reachable; the owner re-vendors to confirm it. Web build only. Not on
+brief-board: it was not reachable from this session. See
+[briefs/done/30-the-theme-store-comes-from-the-vendored-theme-library.md](briefs/done/30-the-theme-store-comes-from-the-vendored-theme-library.md).

@@ -135,19 +135,14 @@ describe("theme", () => {
 describe("the page colour, written three times", () => {
   const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
-  it("is the same in the stylesheet's --color-page, the boot script and THEME_COLOR", async () => {
+  it("is the same in the stylesheet's --color-page, the theme-color meta and THEME_COLOR", async () => {
     const css = /--color-page:\s*light-dark\(\s*(#[0-9a-f]{6})\s*,\s*(#[0-9a-f]{6})\s*\)/i.exec(
       read("./styles/index.css"),
     );
-    const script = /colors\s*=\s*\{\s*light:\s*"(#[0-9a-f]{6})",\s*dark:\s*"(#[0-9a-f]{6})"\s*\}/i.exec(
-      read("../index.html"),
-    );
     const meta = /<meta name="theme-color" content="(#[0-9a-f]{6})"/i.exec(read("../index.html"));
     expect(css).not.toBeNull();
-    expect(script).not.toBeNull();
     const { THEME_COLOR } = await import("./theme");
     expect([css?.[1], css?.[2]]).toEqual([THEME_COLOR.light, THEME_COLOR.dark]);
-    expect([script?.[1], script?.[2]]).toEqual([THEME_COLOR.light, THEME_COLOR.dark]);
     expect(meta?.[1]).toBe(THEME_COLOR.light);
   });
 });
