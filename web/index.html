@@ -4,26 +4,6 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#eceef1" />
-    <script>
-      (function () {
-        var colors = { light: "#eceef1", dark: "#111316" };
-        var theme = "light";
-        try {
-          var stored = localStorage.getItem("lantern.theme");
-          if (stored !== "light" && stored !== "dark" && stored !== "system") {
-            var legacy = localStorage.getItem("theme");
-            stored = legacy === "light" || legacy === "dark" || legacy === "system" ? legacy : null;
-            if (stored) localStorage.setItem("lantern.theme", stored);
-          }
-          if (stored === "dark" || stored === "system") theme = stored;
-        } catch (error) {
-          // Storage is blocked: light.
-        }
-        document.documentElement.dataset.theme = theme;
-        var dark = theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
-        document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? colors.dark : colors.light);
-      })();
-    </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>Lantern</title>
   </head>
