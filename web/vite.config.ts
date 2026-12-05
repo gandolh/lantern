@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv, type ProxyOptions } from "vite";
-import { THEME_OPTIONS } from "./src/theme-options";
+import { THEME_OPTIONS } from "./src/theme-options.ts";
 import { themeBoot } from "./vendor/theme/theme-vite.js";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");

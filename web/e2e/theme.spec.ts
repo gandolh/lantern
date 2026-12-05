@@ -11,7 +11,7 @@ test.describe("first visit", () => {
     await page.goto("/lantern/account");
     await expect(page.getByRole("heading", { name: "Account" })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-    expect(await page_colour(page)).toBe("rgb(246, 242, 236)");
+    expect(await page_colour(page)).toBe("rgb(236, 238, 241)");
   });
 });
 
@@ -21,16 +21,16 @@ test("the switch gives Dark, System and Light, and keeps the choice", async ({ p
   const html = page.locator("html");
   await page.getByRole("radio", { name: "Dark" }).click();
   await expect(html).toHaveAttribute("data-theme", "dark");
-  expect(await page_colour(page)).toBe("rgb(20, 17, 15)");
+  expect(await page_colour(page)).toBe("rgb(17, 19, 22)");
 
   await page.reload();
   await expect(html).toHaveAttribute("data-theme", "dark");
 
   await page.getByRole("radio", { name: "System" }).click();
   await expect(html).toHaveAttribute("data-theme", "system");
-  expect(await page_colour(page)).toBe("rgb(20, 17, 15)");
+  expect(await page_colour(page)).toBe("rgb(17, 19, 22)");
   await page.emulateMedia({ colorScheme: "light" });
-  expect(await page_colour(page)).toBe("rgb(246, 242, 236)");
+  expect(await page_colour(page)).toBe("rgb(236, 238, 241)");
 
   await page.getByRole("radio", { name: "Light" }).click();
   await expect(html).toHaveAttribute("data-theme", "light");
