@@ -1,12 +1,13 @@
 ---
-summary: What an unslop pass would change in Lantern's UI text and look, researched 2026-12-01 (brief 24, nothing changed). The words are nearly clean (6 Change, 3 Owner, 17 Keep of 26 findings; no AI vocabulary, no em dash, no exclamation mark, no emoji). The look is clean too (detector 0 hits on 56 files, with and without config; 13 judged findings, 12 Keep, 1 Owner, 0 Change). The Change rows wait in the todo for the owner's go.
-updated: 2026-12-01
+summary: What an unslop pass would change in Lantern's UI text and look, researched 2026-12-01 (brief 24, nothing changed). The words are nearly clean (6 Change, 3 Owner, 17 Keep of 26 findings; no AI vocabulary, no em dash, no exclamation mark, no emoji). The look is clean too (detector 0 hits on 56 files, with and without config; 13 judged findings, 12 Keep, 1 Owner, 0 Change). Built 2026-12-05 as brief 31, all four owner calls kept.
+updated: 2026-12-05
 ---
 
 # AI tells in Lantern's text and look
 
 Research for [brief 24](../briefs/done/24-find-the-ai-tells-in-the-ui-text.md). Nothing outside `corpus/` changed. The six
-Change findings (ten lines) for the words are in [the todo](../todos/unslop-the-ui.md), which waits for the owner's go. Quoted strings
+Change findings (ten lines) for the words are in [the todo](../todos/unslop-the-ui.md). The owner approved them on 2026-12-05 and
+[brief 31](../briefs/done/31-unslop-the-ui.md) built them, keeping all four owner calls as recommended. Quoted strings
 below are copied from the source as of 2026-12-01, so they keep the source's curly apostrophes.
 
 ## Summary

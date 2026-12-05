@@ -435,3 +435,7 @@ scratch account ([the todo](todos/the-theme-spec-reads-beige.md), done). `web/vi
 `./src/theme-options.ts` with its extension (`allowImportingTsExtensions` in `web/tsconfig.json`), so Vite 8 no longer
 warns, on every config load, that its native config loader would need one. `npm run check` exit 0. Pushed to `main`
 on the owner's call.
+
+## [2026-12-05] done | Brief 31: Unslop Lantern's UI text
+
+The owner approved the unslop pass on 2026-12-05, each owner call at its recommendation (all four kept). A running series reads "2019 to now", a missing score "none", the Rate card's count "(704K votes)" (in `CardFace.tsx` since brief 29), the undo error "Couldn’t undo. Try again.", the list "Lantern’s list", and the search hint names the thousand-vote floor. `docs/design.md`'s copy note follows. Web build only. See [briefs/done/31-unslop-the-ui.md](briefs/done/31-unslop-the-ui.md).
