@@ -5,9 +5,10 @@ changes.
 
 | File | Shows | How to reach that state | Viewport | Data | Taken |
 |---|---|---|---|---|---|
-| hero.webp | Suggestions, the home page, in the light theme | `/lantern/`, signed in | 1440×900 @2x | stand-ins from `web/e2e/data.ts` | 2026-11-16 |
-| rate-phone.webp | Rate: the card, the swipe hint, the four rating steps and the three actions above the tab bar | `/lantern/rate`, scrolled down 70 px so the swipe hint clears the pinned controls | iPhone 14 (390×664 @3x) | same | 2026-11-16 |
-| title-phone.webp | A title rated meh: the facts, the verdict panel and the start of the plot | `/lantern/title/tt9100023` | iPhone 14 (390×664 @3x) | same | 2026-11-16 |
+| hero.webp | Suggestions, the home page, as the grid, in the light theme | `/lantern/`, signed in | 1440×900 @2x | stand-ins from `web/e2e/data.ts` | 2026-12-06 |
+| rate-phone.webp | Rate: the card, the swipe hint, the four rating steps and the three actions above the tab bar | `/lantern/rate`, scrolled down 70 px so the swipe hint clears the pinned controls | iPhone 14 (390×664 @3x) | same | 2026-12-06 |
+| deck-phone.webp | Suggestions as the deck: the first card, its reason line, the verdict row | `/lantern/` with `lantern.suggestions.view` set to `deck` in `localStorage` before the page loads | iPhone 14 (390×664 @3x) | same | 2026-12-06 |
+| title-phone.webp | A title rated meh: the facts, the verdict panel and the start of the plot | `/lantern/title/tt9100023` | iPhone 14 (390×664 @3x) | same | 2026-12-06 |
 
 ## Capture method
 
@@ -44,7 +45,10 @@ test("hero", async ({ page }) => {
 It ran from `web/` with `npx playwright test -c <config>`, where the config sets `testDir` to the
 spec's folder, `browserName: "chromium"`, `timezoneId: "Europe/Bucharest"` and `baseURL` to the page,
 and the environment sets `LANTERN_DEMO_USER=demo`, `LANTERN_DEMO_PASSWORD="$DEMO_PASS"` and
-`SHOTS_DIR` outside the repo. Each PNG became WebP with
+`SHOTS_DIR` outside the repo. On 2026-12-06 the spec sat in a folder inside `web/` that was deleted
+afterwards (a spec outside the repo loads a second copy of `@playwright/test`), and the config set
+`launchOptions.executablePath` to the machine's own Chromium. Before each shot the pointer moved to
+the corner, so no control shows its hover state. Each PNG became WebP with
 `ffmpeg -i <shot>.png -c:v libwebp -quality 82 <name>.webp`.
 
 For comparing a build with a design, `web/e2e/shots.spec.ts` writes every screen at 1280 and 390 px

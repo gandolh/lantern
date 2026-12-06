@@ -4,11 +4,12 @@ Rate the films and series you have watched, and get suggestions for what to watc
 the title you liked that put it there. A one-person take on taste.io, self-hosted.
 
 <p align="center">
-  <img src="docs/images/hero.webp" width="100%" alt="Lantern's suggestions page on a desktop: a ranked column of cards, each with a poster tile, the year, kind, genres and IMDb rating, a line reading 'Because you liked' and a title, a four-step rating bar from Awful to Amazing, and Want to watch and Not interested buttons">
+  <img src="docs/images/hero.webp" width="100%" alt="Lantern's suggestions page on a desktop: All titles, Only films and Only series links, a Grid and Deck switch, and a grid of poster tiles, each with Not interested and Want to watch icons, the year and kind, a line reading 'Because you liked' and a title, and a four-step rating bar running from red to green">
 </p>
 
 **Status:** Personal tool. The first version was built on 2026-11-04 and redesigned ("Lamplight") on
 2026-11-13. Not deployed yet; putting it on a VPS is in [docs/owner-setup.md](docs/owner-setup.md).
+The images show `main` on 2026-12-06.
 
 The magic lantern was the projector before cinema.
 
@@ -24,7 +25,8 @@ The magic lantern was the projector before cinema.
   Tomatoes and Metacritic scores.
 - **Suggestions** on the home page: titles ranked by the genres, directors and writers of what you
   rated, likes and dislikes both, each with "Because you liked X". Plain arithmetic, no model, no
-  match percentage.
+  match percentage. Shown as a grid of posters, or as a deck to rate one at a time like the cards;
+  the device remembers which. Films and series each have their own page.
 - **Lists**: the watchlist, and the ratings by step with not interested beside them.
 
 It is built for a phone first: a bottom tab bar there, a top bar from 760 px, and a Light, Dark or
@@ -34,9 +36,9 @@ scores and where to stream.
 
 ## Screenshots
 
-| Rating cards on a phone | A title you rated meh |
-|---|---|
-| ![The rate page on a phone: the card for Amber Border with its year, runtime, genres, IMDb rating and plot, the swipe hint, the four rating steps, and Not interested, Skip and Want to watch buttons above the tab bar](docs/images/rate-phone.webp) | ![A title page on a phone: Distant Harbour, a series from 2017 to 2020 with three seasons, its genres and IMDb rating, the Your verdict panel with Meh chosen, and the start of the plot](docs/images/title-phone.webp) |
+| Rating cards on a phone | Suggestions as a deck | A title you rated meh |
+|---|---|---|
+| ![The rate page on a phone: the All, Films and Series switch, the card for Amber Border with its year, runtime, genres, IMDb rating and plot, the swipe hint, the four rating steps from red to green, and Not interested, Skip and Want to watch buttons above the tab bar](docs/images/rate-phone.webp) | ![Suggestions on a phone in the deck view: the Grid and Deck switch with Deck chosen, an Undo button, the card for Copper Kitchen with "Because you liked Quiet Tide" and its plot, then Not interested and Want to watch icons beside "Seen it? Rate it." and the four rating steps](docs/images/deck-phone.webp) | ![A title page on a phone: Distant Harbour, a series from 2017 to 2020 with three seasons, its genres and IMDb rating, the Your verdict panel with Meh chosen and the Want to watch and Not interested icons, and the start of the plot](docs/images/title-phone.webp) |
 
 The titles, plots and scores in these shots are invented stand-ins. The poster tiles are what Lantern
 draws for a title with no poster, which is every title when there is no OMDb key. How each image was
