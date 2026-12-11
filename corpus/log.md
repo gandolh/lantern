@@ -439,3 +439,7 @@ on the owner's call.
 ## [2026-12-05] done | Brief 31: Unslop Lantern's UI text
 
 The owner approved the unslop pass on 2026-12-05, each owner call at its recommendation (all four kept). A running series reads "2019 to now", a missing score "none", the Rate card's count "(704K votes)" (in `CardFace.tsx` since brief 29), the undo error "Couldn’t undo. Try again.", the list "Lantern’s list", and the search hint names the thousand-vote floor. `docs/design.md`'s copy note follows. Web build only. See [briefs/done/31-unslop-the-ui.md](briefs/done/31-unslop-the-ui.md).
+
+## [2026-12-11] done | Brief 32: dependency install scripts run only when approved
+
+c0e9690. house-style 1.7.0: `npm ci` fails on an install script `package.json` has not reviewed. root: denied `better-sqlite3`, `esbuild`. See [the brief](briefs/done/32-house-style-1-7-0-install-scripts-run-only-when-approved.md).
