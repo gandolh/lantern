@@ -447,3 +447,7 @@ c0e9690. house-style 1.7.0: `npm ci` fails on an install script `package.json` h
 ## [2026-12-12] todo | Brief 33 filed: security updates: Node 24.24.0, SQLite and the static files plugin
 
 The owner asked for an audit of every dependency, not only npm's, with upgrades where there is a known fault, the end of support or a fix we need. Lantern's image runs a Node two security releases old, and `npm audit` reports 11 findings. [Brief 33](briefs/todo/33-security-updates-node-24-24-0-sqlite-and-the-static-files-plugin.md) has the versions, the reasons and the checks. The new versions were only resolved in a copy of the lockfile; nothing was installed or changed here.
+
+## [2026-12-12] todo | Brief 34 filed: Node 26.15.0 and npm 11.21.3
+
+The owner asked to move every repo to Node 26, and npm with it. [Brief 34](briefs/todo/34-node-26-15-0-and-npm-11-21-3-in-the-image-and-locally.md) has the files and the versions; it comes after Brief 33. npm 11.21.3 comes with Node 26, and npm 12 waits for Node 27. In a trial run in a container, 32 web tests failed over Node's own `localStorage`; the brief has the cure. No code or version changed here.
