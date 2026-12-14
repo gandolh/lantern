@@ -79,3 +79,12 @@ All settled. None is open.
 - The controller's image build passes, the container answers its health check, and `node --version` in it says v26.15.0.
 - The outcome names the owner step: deploy `lantern`, once for this and Brief 33 together.
 - `bash corpus/lint.sh` is clean.
+
+## Outcome (2026-12-14)
+
+Built in cff2e04 and 64096eb. `.nvmrc` says 26.15.0; `engines` is `node >=26` and `npm >=11.21.3`; `@types/node` is 26.6.12; the image's three stages run `node:26.15.0-alpine`. `execArgv: ["--no-experimental-webstorage"]` is under `test` in the root `vitest.config.ts`, the one config that runs the web tests; the five test files are unchanged and pass. No app source changed. README, `docs/getting-started.md` and `corpus/wiki/architecture.md` say Node 26; the dated lines in `decisions.md`, `research.md` and `status.md` stay.
+
+- `npm ci` and `npm run check` exit 0 on Node 26.15.0: 36 test files, 326 tests, the same as Brief 33's run. `nvm exec npm --version` at the root runs node v26.15.0 with npm v11.21.3. `npm audit` 0.
+- Not run here: the image build, its health check and `node --version` in it (the controller's step).
+
+**Owner steps:** from the vps-deploy checkout, `node cli.ts lantern server`, once for Brief 33 and this brief together.

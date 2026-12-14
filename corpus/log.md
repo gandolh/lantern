@@ -450,8 +450,12 @@ The owner asked for an audit of every dependency, not only npm's, with upgrades 
 
 ## [2026-12-12] todo | Brief 34 filed: Node 26.15.0 and npm 11.21.3
 
-The owner asked to move every repo to Node 26, and npm with it. [Brief 34](briefs/todo/34-node-26-15-0-and-npm-11-21-3-in-the-image-and-locally.md) has the files and the versions; it comes after Brief 33. npm 11.21.3 comes with Node 26, and npm 12 waits for Node 27. In a trial run in a container, 32 web tests failed over Node's own `localStorage`; the brief has the cure. No code or version changed here.
+The owner asked to move every repo to Node 26, and npm with it. [Brief 34](briefs/done/34-node-26-15-0-and-npm-11-21-3-in-the-image-and-locally.md) has the files and the versions; it comes after Brief 33. npm 11.21.3 comes with Node 26, and npm 12 waits for Node 27. In a trial run in a container, 32 web tests failed over Node's own `localStorage`; the brief has the cure. No code or version changed here.
 
 ## [2026-12-14] done | Brief 33: security updates
 
 87d5140, f03633f, 633d412. house-style 1.9.0, `@fastify/static` 10.1.10, `better-sqlite3` 13.2.0, image on Node 24.24.0; `npm audit` 0, 326 tests pass. See [the brief](briefs/done/33-security-updates-node-24-24-0-sqlite-and-the-static-files-plugin.md).
+
+## [2026-12-14] done | Brief 34: Node 26.15.0 and npm 11.21.3
+
+cff2e04, 64096eb. `.nvmrc`, `engines`, `@types/node` 26.6.12 and the image on Node 26.15.0; Node's own `localStorage` switched off in the Vitest config. 326 tests pass, as before. See [the brief](briefs/done/34-node-26-15-0-and-npm-11-21-3-in-the-image-and-locally.md).
