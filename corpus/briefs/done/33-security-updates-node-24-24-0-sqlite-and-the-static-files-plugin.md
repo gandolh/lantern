@@ -71,3 +71,13 @@ All settled. None is open.
 - The controller's image build passes, its container answers its health check, and `node --version` in it says v24.24.0.
 - The outcome names the owner step: deploy `lantern`.
 - `bash corpus/lint.sh` is clean.
+
+## Outcome (2026-12-14)
+
+Built in 87d5140, f03633f and 633d412. `vendor/house-style/` is at 1.9.0, with `eslint` 10.17.0 and `typescript-eslint` 8.75.0; lint found no new error. `@fastify/static` is 10.1.10 and `better-sqlite3` 13.2.0; the lockfile holds `glob` 14.0.9, `minimatch` 11.0.13 and `cross-spawn` 7.1.2. The image's three stages run `node:24.24.0-alpine`. No app source changed.
+
+- `npm audit`: 0 (root). `npm ci` passes with `strict-allow-scripts=true`; `better-sqlite3` was already `false` in `allowScripts`, so `npm install-scripts deny` had nothing to change.
+- `npm run check` exit 0: 36 test files, 326 tests.
+- Not run here: the image build, its health check and `node --version` in it (the controller's step).
+
+**Owner steps:** from the vps-deploy checkout, `node cli.ts lantern server`, once for this brief and Brief 34 together.
