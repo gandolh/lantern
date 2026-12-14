@@ -59,7 +59,7 @@ request path, step by step: [docs/architecture.md](docs/architecture.md).
 
 ## Run it locally
 
-Requires Node 24 or later.
+Requires Node 26 or later.
 
 ```bash
 npm ci

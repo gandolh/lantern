@@ -5,7 +5,7 @@ production Ward are in [owner-setup.md](owner-setup.md).
 
 ## Prerequisites
 
-- Node 24 or later (`engines` in `package.json`) and its npm.
+- Node 26 or later (`engines` in `package.json`) and its npm.
 - Optional: an OMDb key, free by email (<https://www.omdbapi.com/apikey.aspx>, 1,000 requests a
   day). Without one there are no posters, plots, people or scores, and that is normal in development.
 - Optional: a local Ward, for "Sign in with Ward". Local accounts work without it.
