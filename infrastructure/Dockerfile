@@ -1,4 +1,4 @@
-FROM node:24.24.0-alpine AS deps
+FROM node:26.15.0-alpine AS deps
 # better-sqlite3 13 ships Node-API prebuilds including linuxmusl-x64, so this is
 # a fallback rather than the normal path.
 RUN apk add --no-cache python3 make g++
@@ -14,7 +14,7 @@ COPY shared ./shared
 COPY server ./server
 RUN npx tsc -b server
 
-FROM node:24.24.0-alpine AS proddeps
+FROM node:26.15.0-alpine AS proddeps
 RUN apk add --no-cache python3 make g++
 WORKDIR /app
 COPY package.json package-lock.json .npmrc ./
@@ -34,7 +34,7 @@ RUN cd node_modules \
  && find . -type d -name prebuilds -exec sh -c \
       'rm -f "$1"/darwin-*.node "$1"/win32-*.node "$1"/android-*.node' _ {} \;
 
-FROM node:24.24.0-alpine AS prod
+FROM node:26.15.0-alpine AS prod
 LABEL org.opencontainers.image.title="lantern" \
       org.opencontainers.image.description="Lantern API: rate films and series, get suggestions"
 WORKDIR /app
