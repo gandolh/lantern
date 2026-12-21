@@ -1,7 +1,13 @@
 import type { ErrorBody } from "@lantern/shared";
 import type { FastifyRequest } from "fastify";
 import fp from "fastify-plugin";
-import { createWardClient, wardAuth, type Accounts, type WardClientOptions } from "../../../vendor/ward/ward-auth.js";
+import {
+  createWardClient,
+  sameOrigin,
+  wardAuth,
+  type Accounts,
+  type WardClientOptions,
+} from "../../../vendor/ward/ward-auth.js";
 import { AUTH_ROUTE_PREFIX } from "../../config.js";
 import { fail } from "../errors.js";
 import { USER_ROLE } from "./accounts.js";
@@ -18,20 +24,6 @@ export function isUnder(path: string, prefix: string): boolean {
 
 export function pathOf(url: string): string {
   return url.split("?")[0] ?? url;
-}
-
-export function sameOrigin(request: FastifyRequest, publicOrigin: string): boolean {
-  const fetchSite = request.headers["sec-fetch-site"];
-  if (typeof fetchSite === "string" && fetchSite !== "" && fetchSite !== "same-origin") return false;
-  const origin = request.headers.origin;
-  if (typeof origin === "string" && origin !== "") {
-    try {
-      return new URL(origin).origin === publicOrigin;
-    } catch {
-      return false;
-    }
-  }
-  return true;
 }
 
 export function currentUserId(request: FastifyRequest): string {

@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { useLogin, useSession, useWardSignIn } from "../vendor/ward/ward-auth-react.js";
+import { useEffect } from "react";
+import { useLogin, useSession, useSignInForm, useWardSignIn } from "../vendor/ward/ward-auth-react.js";
 import { appBase } from "./base";
 import { Button } from "./components/ui/Button";
 import { cn } from "./lib/cn";
@@ -12,11 +12,11 @@ export function LoginPage() {
   const session = useSession();
   const { login, pending, error } = useLogin();
   const ward = useWardSignIn();
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [missing, setMissing] = useState<"username" | "password" | null>(null);
-  const usernameRef = useRef<HTMLInputElement>(null);
-  const passwordRef = useRef<HTMLInputElement>(null);
+  const { username, password, setUsername, setPassword, missing, usernameRef, passwordRef, submit } = useSignInForm({
+    pending,
+    login,
+    onSignedIn: ward.reset,
+  });
 
   useEffect(() => {
     document.title = "Sign in · Lantern";
@@ -24,26 +24,6 @@ export function LoginPage() {
 
   const signedOut = session.status === "signed_out" ? session : null;
   const notice = sessionReasonMessage(signedOut?.reason);
-
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    if (pending) return;
-    const name = username.trim();
-    const empty = name === "" ? "username" : password === "" ? "password" : null;
-    setMissing(empty);
-    if (empty !== null) {
-      (empty === "username" ? usernameRef : passwordRef).current?.focus();
-      return;
-    }
-    void login(name, password).then((signedIn) => {
-      if (signedIn) {
-        ward.reset();
-        return;
-      }
-      setPassword("");
-      passwordRef.current?.focus();
-    });
-  };
 
   return (
     <main className="grid min-h-dvh place-items-center px-4 py-6" aria-busy={pending || ward.pending || undefined}>
@@ -73,10 +53,7 @@ export function LoginPage() {
               autoFocus
               value={username}
               aria-invalid={missing === "username" || undefined}
-              onChange={(event) => {
-                setUsername(event.target.value);
-                if (missing === "username") setMissing(null);
-              }}
+              onChange={(event) => setUsername(event.target.value)}
             />
             {missing === "username" && (
               <span className="text-small font-semibold text-danger">Enter your username.</span>
@@ -92,10 +69,7 @@ export function LoginPage() {
               autoComplete="current-password"
               value={password}
               aria-invalid={missing === "password" || undefined}
-              onChange={(event) => {
-                setPassword(event.target.value);
-                if (missing === "password") setMissing(null);
-              }}
+              onChange={(event) => setPassword(event.target.value)}
             />
             {missing === "password" && (
               <span className="text-small font-semibold text-danger">Enter your password.</span>
