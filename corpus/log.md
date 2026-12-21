@@ -463,3 +463,7 @@ cff2e04, 64096eb. `.nvmrc`, `engines`, `@types/node` 26.6.12 and the image on No
 ## [2026-12-21] done | Brief 35: the sign-in words, the sign-in form and the origin check come from Ward 1.3.0
 
 a69e6a1. ward-auth 1.3.0 vendored; `messages.ts` on `authMessages`, the login page on `useSignInForm`, the origin check on Ward's `sameOrigin`. One test sentence changed. `npm run check` and `npm run build` exit 0. See [the brief](briefs/done/35-the-sign-in-words-the-sign-in-form-and-the-origin-check-come-from-ward-1-3-0.md).
+
+## [2026-12-21] done | Brief 36: house-style 1.10.0, the vendored check and fast check
+
+cd61f25. house-style synced to 1.10.0; `check` and `check:fast` use the vendored scripts, the repo's own copies are gone. `npm run check` exits 0. See [the brief](briefs/done/36-house-style-1-10-0-the-vendored-check-and-fast-check.md).
