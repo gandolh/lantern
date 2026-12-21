@@ -86,3 +86,11 @@ All settled. None is open.
 
 - 2026-12-21, owner: one set of sign-in words for every app, with the app's name in them; a sign-in cancelled
   at Ward reads "Sign-in cancelled.". The form hook and the origin check are task 15's technical calls.
+
+## Outcome (2026-12-21)
+
+Built in a69e6a1. ward-auth 1.3.0 is vendored in `server/vendor/ward/` and `web/vendor/ward/` (both READMEs name 1.3.0). `web/src/messages.ts` is one `authMessages("Lantern")` destructuring; `LoginPage.tsx` takes its form from `useSignInForm` (destructured at the call, because the hook holds refs); `server/src/plugins/auth/index.ts` imports Ward's `sameOrigin` and no longer reads `sec-fetch-site`. One test sentence changed: `LinkWard.test.tsx` now expects "That isn't your current password." There is no `e2e/` folder. `npm run check` and `npm run build` exit 0; 326 tests as before.
+
+- Not run here: the image build and its health check (the controller's step).
+
+**Owner steps:** from the vps-deploy checkout, `node cli.ts lantern all`.

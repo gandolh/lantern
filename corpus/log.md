@@ -459,3 +459,7 @@ The owner asked to move every repo to Node 26, and npm with it. [Brief 34](brief
 ## [2026-12-14] done | Brief 34: Node 26.15.0 and npm 11.21.3
 
 cff2e04, 64096eb. `.nvmrc`, `engines`, `@types/node` 26.6.12 and the image on Node 26.15.0; Node's own `localStorage` switched off in the Vitest config. 326 tests pass, as before. See [the brief](briefs/done/34-node-26-15-0-and-npm-11-21-3-in-the-image-and-locally.md).
+
+## [2026-12-21] done | Brief 35: the sign-in words, the sign-in form and the origin check come from Ward 1.3.0
+
+a69e6a1. ward-auth 1.3.0 vendored; `messages.ts` on `authMessages`, the login page on `useSignInForm`, the origin check on Ward's `sameOrigin`. One test sentence changed. `npm run check` and `npm run build` exit 0. See [the brief](briefs/done/35-the-sign-in-words-the-sign-in-form-and-the-origin-check-come-from-ward-1-3-0.md).
