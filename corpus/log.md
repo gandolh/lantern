@@ -485,3 +485,7 @@ before it became a brief. Nothing was built.
   lines of the swipe deck exist twice.
 - [Brief 40](briefs/todo/40-the-search-tab-clears-the-search.md), The Search tab clears the search: the tab jumped
   back to the old words, and a failed "Show more" was silent.
+
+## [2026-12-22] maintenance | The guard reads the matched route
+
+`guardedPath` in `server/src/plugins/auth/index.ts` answers with the route the server matched when that route is under `/v1` or `/auth`, and with the request's own path otherwise. The session guard, the origin check on writes and the 401 in the API's shape all ask it. 330 tests, up from 326. Owner step: `node cli.ts lantern all` from vps-deploy; `all` because the page of 2026-12-21 waits for a deploy too.

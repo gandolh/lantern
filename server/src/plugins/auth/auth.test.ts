@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -114,6 +114,102 @@ describe("the guard", () => {
   it("says Ward is off when it isn't set up", async () => {
     const session = await app.inject({ url: "/lantern-api/auth/session" });
     expect(JSON.stringify(session.json())).toMatch(/"enabled":false/);
+  });
+});
+
+describe("the guard follows the matched route", () => {
+  const encoded = (path: string) => path.replace(/[^/]/g, (char) => `%${char.charCodeAt(0).toString(16)}`);
+  const upperHex = (path: string) => encoded(path).replace(/%../g, (hex) => hex.toUpperCase());
+  const firstLetter = (path: string) => `/${encoded(path.slice(1, 2))}${path.slice(2)}`;
+
+  const GUARDED = [
+    ["GET", "/v1/states"],
+    ["HEAD", "/v1/states"],
+    ["GET", "/v1/states/counts"],
+    ["GET", "/v1/titles/tt1375666"],
+    ["GET", "/v1/titles/tt1375666/record"],
+    ["HEAD", "/v1/titles/tt1375666/record"],
+    ["GET", "/v1/titles/tt1375666/state"],
+    ["PUT", "/v1/titles/tt1375666/state"],
+    ["DELETE", "/v1/titles/tt1375666/state"],
+    ["POST", "/v1/titles/tt1375666/skip"],
+    ["DELETE", "/v1/titles/tt1375666/skip"],
+    ["GET", "/v1/posters/tt1375666"],
+    ["GET", "/v1/sources"],
+    ["GET", "/v1/pool"],
+    ["GET", "/v1/search"],
+    ["GET", "/v1/cards"],
+    ["GET", "/v1/suggestions"],
+    ["GET", "/v1/lists/watchlist"],
+  ] as const;
+
+  it("answers a guarded route's own 401 however its path is written", async () => {
+    for (const [method, path] of GUARDED) {
+      const plain = await app.inject({ method, url: path });
+      expect(plain.statusCode, `${method} ${path}`).toBe(401);
+      for (const written of [firstLetter(path), encoded(path), upperHex(path), `${firstLetter(path)}?x=1`]) {
+        for (const url of [written, `/lantern-api${written}`]) {
+          const res = await app.inject({ method, url });
+          expect(res.statusCode, `${method} ${url}`).toBe(401);
+          expect(res.body, `${method} ${url}`).toBe(plain.body);
+        }
+      }
+    }
+  });
+
+  it("opens nothing for a path that is only close to a route's", async () => {
+    for (const [method, path] of GUARDED) {
+      const last = path.lastIndexOf("/");
+      const letter = firstLetter(path);
+      for (const url of [
+        `${path.slice(0, last)}%2f${path.slice(last + 1)}`,
+        `${firstLetter(path.slice(0, last))}%2F${path.slice(last + 1)}`,
+        letter.replace("%", "%25"),
+        `${letter}/`,
+        `/${letter}`,
+        `${letter.slice(0, last + 2)}/${letter.slice(last + 2)}`,
+      ]) {
+        const res = await app.inject({ method, url });
+        expect([401, 404], `${method} ${url} answered ${res.statusCode}`).toContain(res.statusCode);
+      }
+      const options = await app.inject({ method: "OPTIONS", url: letter });
+      expect([401, 404], `OPTIONS ${letter} answered ${options.statusCode}`).toContain(options.statusCode);
+    }
+  });
+
+  it("refuses another site's write however its path is written, and takes this one's", async () => {
+    const cookie = await signIn();
+    const write = (origin: string) =>
+      app.inject({
+        method: "PUT",
+        url: encoded("/v1/titles/tt1375666/state"),
+        headers: { cookie, origin },
+        payload: { state: "good" },
+      });
+    const state = async () =>
+      (await app.inject({ url: "/v1/titles/tt1375666/state", headers: { cookie } })).json<{ row: unknown }>().row;
+    const other = await write("https://elsewhere.example");
+    expect(other.statusCode).toBe(403);
+    expect(other.json<ErrorBody>().code).toBe("cross_site");
+    expect(await state()).toBeNull();
+    expect((await write(ORIGIN)).statusCode).toBe(200);
+    expect(await state()).toMatchObject({ imdbId: "tt1375666", state: "good" });
+  });
+
+  it("keeps health and the page open, and an unknown API path closed", async () => {
+    const webDist = mkdtempSync(join(tmpdir(), "lantern-guard-"));
+    writeFileSync(join(webDist, "index.html"), "<!doctype html><title>Lantern</title>");
+    const served = (await buildTestApp({ webDist })).app;
+    try {
+      for (const url of ["/v1/health", encoded("/v1/health"), "/lantern/", "/lantern/login"]) {
+        expect((await served.inject({ url })).statusCode, url).toBe(200);
+      }
+      expect((await served.inject({ url: "/v1/nothing-here" })).statusCode).toBe(401);
+      expect((await served.inject({ method: "DELETE", url: "/v1/states" })).statusCode).toBe(401);
+    } finally {
+      await served.close();
+      rmSync(webDist, { recursive: true, force: true });
+    }
   });
 });
 

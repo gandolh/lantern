@@ -26,6 +26,14 @@ export function pathOf(url: string): string {
   return url.split("?")[0] ?? url;
 }
 
+const GUARDED_PREFIXES: readonly string[] = ["/v1", AUTH_ROUTE_PREFIX];
+
+function guardedPath(request: FastifyRequest): string {
+  const route = request.routeOptions.url;
+  if (route !== undefined && GUARDED_PREFIXES.some((prefix) => isUnder(route, prefix))) return route;
+  return pathOf(request.url);
+}
+
 export function currentUserId(request: FastifyRequest): string {
   const auth = request.auth;
   if (auth === null) throw new Error("a route ran without a session");
@@ -54,7 +62,7 @@ export const authPlugin = fp<AuthOptions>(
       publicRoutes: ["GET /v1/health"],
       allowRename: false,
       isPublic: (request) => {
-        const path = pathOf(request.url);
+        const path = guardedPath(request);
         if (isUnder(path, "/v1") || isUnder(path, AUTH_ROUTE_PREFIX)) return false;
         return true;
       },
@@ -71,7 +79,7 @@ export const authPlugin = fp<AuthOptions>(
     });
 
     app.addHook("onSend", async (request, reply, payload) => {
-      if (reply.statusCode !== 401 || typeof payload !== "string" || !isUnder(pathOf(request.url), "/v1")) {
+      if (reply.statusCode !== 401 || typeof payload !== "string" || !isUnder(guardedPath(request), "/v1")) {
         return payload;
       }
       let body: unknown;
@@ -86,7 +94,7 @@ export const authPlugin = fp<AuthOptions>(
     });
 
     app.addHook("onRequest", async (request, reply) => {
-      if (!WRITES.has(request.method) || !isUnder(pathOf(request.url), "/v1")) return;
+      if (!WRITES.has(request.method) || !isUnder(guardedPath(request), "/v1")) return;
       if (sameOrigin(request, publicOrigin)) return;
       return fail(reply, 403, { code: "cross_site", message: "open Lantern from its own address" });
     });
