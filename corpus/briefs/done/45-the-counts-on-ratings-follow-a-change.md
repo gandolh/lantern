@@ -47,3 +47,22 @@ All settled. None is open.
   last change.
 - Opening the page asks for the ratings list once.
 - `npm run check` exits 0. Deploy step: web only, the owner's.
+
+## Outcome (2026-12-22)
+
+Built in the commit ending in "(brief 45)". The page holds the counts, and the list reports them through `onCounts`, with
+each answer and after each saved change. `useCounts` and its request are gone.
+
+- **One difference from "What to do":** the list reports the new numbers, not the change. They are worked out from its
+  answer and the verdicts saved since, so a title that is rated twice, cleared or put back is counted once.
+- **A change that failed to save** moves nothing. The row says "That didn’t save", and the tabs stay as they were. The same
+  goes for an Undo that failed.
+- **Undo of a change made on another tab:** the Undo line goes away with its tab, as before, so there is none to press. If
+  a change or an Undo is still being saved when the next tab opens, the list is read once more after the save, and the
+  tabs and the rows show what the server has. Before, the row went missing from the new tab.
+- **While another tab loads, or fails to,** the last known numbers stay.
+
+`ListPages.test.tsx` is new: the brief's two changes and Undo, one request on opening, failed saves, and saves that end
+after the tab changed. In a browser at 390 and 1280 px the tabs matched the server's own counts after each step.
+
+**Owner step:** `node cli.ts lantern deploy` from the vps-deploy checkout (web only).

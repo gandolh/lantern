@@ -1,9 +1,10 @@
-import { RATINGS, type Rating } from "@lantern/shared";
+import { RATINGS, type ListResponse, type Rating } from "@lantern/shared";
+import { useState } from "react";
 import { Tab, Tabs, TabsList } from "./components/ui/Tabs";
 import { cn } from "./lib/cn";
 import { Link } from "./Link";
 import { PAGE_TITLE } from "./looks";
-import { TitleList, useCounts, usePages, usePageTitle, type ListChoice } from "./ListPage";
+import { TitleList, usePages, usePageTitle, type ListChoice } from "./ListPage";
 import { STATE_LABELS } from "./StatePicker";
 import { useEntry } from "./useEntry";
 
@@ -41,7 +42,8 @@ export function RatingsPage() {
     tab === "not-interested"
       ? { list: "not-interested" }
       : { list: "ratings", rating: tab === "all" ? undefined : tab };
-  const counts = useCounts(choice);
+  // Kept here, so the last known numbers stay while another tab loads.
+  const [counts, setCounts] = useState<ListResponse["counts"]>();
   const count = (t: Tab): number | undefined =>
     !counts
       ? undefined
@@ -68,6 +70,7 @@ export function RatingsPage() {
       >
         <TitleList
           choice={choice}
+          onCounts={setCounts}
           tabs={
             <TabsList label="Which ratings">
               {tabs.map((option) => (

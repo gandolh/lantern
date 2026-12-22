@@ -54,6 +54,17 @@ the scrolling rests and before a link is followed. An entry holds only such smal
   away, since the server knows it. A title skipped in the deck comes round again, as on any new visit, because a skip is
   saved nowhere and an entry holds no titles. After a new rating the server may also rank the titles in another order.
 
+## The numbers on the Ratings tabs
+
+They come with the list's own answer: `TitleList` reports them to the page through `onCounts`, with each answer and after
+each saved change. They are the answer's counts, moved by the changes saved since, so Undo moves them back. The page holds
+them, so they stay while another tab loads or fails to.
+
+- **A change that failed to save** moves nothing, and neither does an Undo that failed.
+- **The Undo line goes away with its tab.** A change or an Undo that is still on its way when the list is read again (another
+  tab or kind) may or may not be in the new answer, so once it is saved the list is read once more. The tabs then show
+  what the server has.
+
 ## Which widget is made of what
 
 | Widget | Where | Wrapper | Keys |

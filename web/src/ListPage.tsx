@@ -7,7 +7,7 @@ import {
   type TitleKind,
   type TitleState,
 } from "@lantern/shared";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Button } from "./components/ui/Button";
 import { cn } from "./lib/cn";
 import { CheckIcon } from "./Icons";
@@ -37,6 +37,18 @@ const NO_EDITS: Edits = { states: new Map(), last: null };
 function stateNow(states: Edits["states"], row: ListRow): TitleState | null {
   const saved = states.get(row.title.imdbId);
   return saved === undefined ? row.state : saved;
+}
+
+/** The counts of an answer, moved by the changes saved since. */
+function countsNow(answer: ListResponse, more: readonly ListRow[], states: Edits["states"]): ListResponse["counts"] {
+  const counts = { ...answer.counts };
+  for (const row of [...answer.rows, ...more]) {
+    const state = stateNow(states, row);
+    if (state === row.state) continue;
+    counts[row.state] -= 1;
+    if (state !== null) counts[state] += 1;
+  }
+  return counts;
 }
 
 function belongs(choice: ListChoice, state: TitleState | null): boolean {
@@ -86,7 +98,18 @@ const asPages = (value: unknown): number =>
 /** How many pages of rows the list shows. A new tab or kind starts from one again. */
 export const usePages = () => useEntry("pages", asPages);
 
-export function TitleList({ choice, empty, tabs }: { choice: ListChoice; empty: ReactNode; tabs?: ReactNode }) {
+export function TitleList({
+  choice,
+  empty,
+  tabs,
+  onCounts,
+}: {
+  choice: ListChoice;
+  empty: ReactNode;
+  tabs?: ReactNode;
+  /** Gets the counts with each answer and after each saved change. */
+  onCounts?: (counts: ListResponse["counts"]) => void;
+}) {
   const [kind, setKind] = useKind();
   const [pages, setPages] = usePages();
   const visit = useVisit();
@@ -101,20 +124,35 @@ export function TitleList({ choice, empty, tabs }: { choice: ListChoice; empty: 
   const [undoFailed, setUndoFailed] = useState(false);
   const [failedMoreKey, setFailedMoreKey] = useState<string | null>(null);
 
-  const [shownKey, setShownKey] = useState(key);
-  if (shownKey !== key) {
-    setShownKey(key);
+  // The extra rows and the changes belong to one answer, and start over with the next.
+  const answer = first.status === "ok" ? first.data : null;
+  const [shownAnswer, setShownAnswer] = useState(answer);
+  if (shownAnswer !== answer) {
+    setShownAnswer(answer);
     setMore(null);
     setGone(new Set());
     setEdits(NO_EDITS);
     setLoadingMore(false);
   }
 
-  // A page asked for under another tab or kind must not land in this list.
+  // A page asked for after another answer must not land in this list.
   const loading = useRef<AbortController | null>(null);
-  useEffect(() => () => loading.current?.abort(), [key]);
+  useEffect(() => () => loading.current?.abort(), [answer]);
 
   const extra = more?.key === key ? more : null;
+  const counts = useMemo(() => answer && countsNow(answer, extra?.rows ?? [], states), [answer, extra, states]);
+  // Before the paint, so the numbers and the rows change together.
+  useLayoutEffect(() => {
+    if (counts) onCounts?.(counts);
+  }, [counts, onCounts]);
+
+  // The list was read again while a save was on its way, so the answer may have the change or not: ask once more.
+  const onScreen = useRef(answer);
+  useEffect(() => {
+    onScreen.current = answer;
+  }, [answer]);
+  const readSince = () => answer === null || answer !== onScreen.current;
+
   const rows = [...(first.data?.rows ?? []), ...(extra?.rows ?? [])].filter((row) => !gone.has(row.title.imdbId));
   // While another list loads, `first` still holds the one before, whose cursor is not for this one.
   const next = extra ? extra.next : first.status === "ok" ? first.data.next : null;
@@ -141,6 +179,10 @@ export function TitleList({ choice, empty, tabs }: { choice: ListChoice; empty: 
   };
 
   const changed = (row: ListRow, state: TitleState | null) => {
+    if (readSince()) {
+      first.refresh();
+      return;
+    }
     const leaves = !belongs(choice, state);
     setEdits((before) => ({
       states: new Map(before.states).set(row.title.imdbId, state),
@@ -156,6 +198,10 @@ export function TitleList({ choice, empty, tabs }: { choice: ListChoice; empty: 
     const { row, from } = last;
     saveState(row.title.imdbId, from).then(
       () => {
+        if (readSince()) {
+          first.refresh();
+          return;
+        }
         setGone((all) => {
           const kept = new Set(all);
           kept.delete(row.title.imdbId);
@@ -236,13 +282,6 @@ export function TitleList({ choice, empty, tabs }: { choice: ListChoice; empty: 
       )}
     </>
   );
-}
-
-export function useCounts(choice: ListChoice): ListResponse["counts"] | undefined {
-  const counts = useQuery(`counts:${choice.list}:${choice.rating ?? "all"}`, (signal) =>
-    fetchList(choice, undefined, undefined, signal),
-  );
-  return counts.data?.counts;
 }
 
 export function usePageTitle(title: string): void {

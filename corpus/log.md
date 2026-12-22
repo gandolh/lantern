@@ -503,7 +503,7 @@ brief. Nothing was built.
   it: "spiderman", "schindlers list" and "dune 2021" now find their films.
 - [Brief 44](briefs/done/44-back-returns-to-your-place-in-the-list.md), Back returns to your place in the list: Back
   from a title opens the list where you left it.
-- [Brief 45](briefs/todo/45-the-counts-on-ratings-follow-a-change.md), The counts on Ratings follow a change: the
+- [Brief 45](briefs/done/45-the-counts-on-ratings-follow-a-change.md), The counts on Ratings follow a change: the
   numbers on the Ratings tabs change with the ratings, and the page asks for its list once.
 - [Brief 46](briefs/done/46-an-import-keeps-the-titles-you-gave-a-verdict.md), An import keeps the titles you gave a
   verdict: a rated title that falls under the vote limit keeps its page and still counts for suggestions.
@@ -589,3 +589,8 @@ deploy.
 
 Ratings, Watchlist, Search and Suggestions open at the tab, kind, rows and scroll position they were left at, kept in the
 history entry. A tap on a tab of the navigation starts fresh. Web only deploy.
+
+## [2026-12-22] done | Brief 45: the counts on Ratings follow a change
+
+The numbers on the tabs come with the list's own answer and move with each saved change and with Undo. The page asks for the
+list once. Web only deploy.
