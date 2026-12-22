@@ -1,5 +1,5 @@
 ---
-summary: Where Lantern stands, per area, as of 2026-11-11. The first version is built (briefs 01-14), on OMDb plus IMDb's files after the owner dropped TMDB the same day; live. Each area as built, the Lamplight redesign (2026-11-13), the house-style harness (2026-11-11), the checks, the todo (bump @fastify/static), and the owner's next steps in order (push, deploy the static client, Ward registration, two secrets, the vps-deploy stack, the title import, the account).
+summary: Where Lantern stands, per area, as of 2026-12-22. The first version is built (briefs 01-14), on OMDb plus IMDb's files after the owner dropped TMDB the same day; live. Each area as built, the Lamplight redesign (2026-11-13), the house-style harness (2026-11-11), the checks, the open briefs, the todo (bump @fastify/static), and the owner's next steps (push, deploy, the monthly title import).
 updated: 2026-12-22
 ---
 
@@ -74,8 +74,9 @@ that ([overview.md](overview.md)). **It is live.** 104 tests; typecheck and lint
 
 ## Open briefs
 
-38 to 40, filed 2026-12-22 by an improvements sweep, not built: the verdict on a title page, one
-deck for Rate and Suggestions, and the Search tab. Brief 19 (the redesign) is built and on the board as ready for deploy.
+38 to 45, filed 2026-12-22 by two improvements sweeps, not built: the verdict on a title page, one deck for Rate and
+Suggestions, the Search tab, Suggestions after thirty, Undo on the cards, how Search matches, Back to your place in a
+list, and the counts on Ratings. 48 (a card on a short screen) waits [blocked](../briefs/blocked/48-on-a-short-screen-the-card-scrolls-under-a-finger.md) for the owner’s yes.
 
 ## Todos
 
@@ -85,27 +86,10 @@ deck for Rate and Suggestions, and the Search tab. Brief 19 (the redesign) is bu
 
 ## Next (owner)
 
-In this order; the details are in `docs/owner-setup.md`.
+Lantern is deployed. What is left:
 
-1. Push this repo (local `main` is ahead of GitHub), then deploy the static client
-   (`node cli.ts lantern deploy` from the vps-deploy checkout) to ship the redesign.
-2. Locally, "Sign in with Ward" once Ward's local seed has run (it needs your Ward login and
-   writes the five `WARD_OIDC_*` lines into `.env`); only local sign-in was walked.
-3. Register Lantern in production Ward (slug `lantern`) and grant your account (step 1).
-4. Put the two secrets in vps-deploy: `OMDB_API_KEY` and `WARD_OIDC_CLIENT_KEY` (step 2).
-5. Have the `lantern` stack written from the table in step 3, and deploy (step 5). Optionally
-   check the container locally first (step 4).
-6. In the container: import the titles (`node server/dist/features/pool/cli.js`, step 6), then seed your
-   account and link Ward (step 7). Repeat the import about monthly.
-7. Choose a licence for the public repo, if any (none is set).
-8. For brief 21 (2026-11-24): `node cli.ts lantern server`. The image's build stage installs only the
-   server, on `node:24.22.1-alpine`; the image that runs is the same within a few megabytes.
-9. For the colour-mode key (2026-11-26): `node cli.ts lantern deploy` (the web build only; no server restart). On
-   the first load after it, Lantern takes the mode last picked in any app, once; from then on it keeps its own.
-10. For the stored posters (2026-12-02): `node cli.ts lantern all`. Then open Ratings once; `/data/posters/` fills
-    with about 45 KB per rated title shown. Look at a Rate card and a rated title's page on the phone (now the
-    400 px copy).
-11. For the Suggestions grid and deck (2026-12-02): look at the shots in `corpus/verify/2026-12-02-suggestions-grid/`,
-    try the deck on the Android phone, then `node cli.ts lantern deploy` (web only; ships with briefs 25, 27 and 28).
-12. For the theme library (brief 30, 2026-12-05): from the libraries checkout, `npm run vendor -- theme lantern/web`,
-    then `git diff --stat web/vendor/theme` here should be empty; then `node cli.ts lantern deploy` (web only).
+1. Push, then `node cli.ts lantern all` from the vps-deploy checkout: briefs 37, 46 and 47 are built and not yet
+   deployed (37 is the web page, 46 and 47 the server).
+2. About monthly, import the titles again in the container (`node server/dist/features/pool/cli.js`,
+   `docs/owner-setup.md`).
+3. Choose a licence for the public repo, if any (none is set).

@@ -527,3 +527,10 @@ An unexpected fault is logged whole, with the method and the path but not the qu
 ## [2026-12-22] done | Brief 37: Undo on the Ratings page brings back the last rating
 
 Rate from good to amazing, take the title off the list, press Undo: it comes back as amazing. Web only deploy.
+
+## [2026-12-22] maintenance | The import and the pages agree about titles that were kept
+
+From a review of brief 46. A ratings line with no readable vote count is skipped for every title, so a title with a
+verdict keeps its old row and the import goes on. The Search and Account pages no longer say every title has a thousand
+votes. [wiki/status.md](wiki/status.md) reads as a deployed app again, and a
+[todo](todos/the-request-line-logs-the-search-text.md) holds the search text in the request log.

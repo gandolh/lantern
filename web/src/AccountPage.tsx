@@ -103,7 +103,11 @@ function PoolSection() {
       {pool.data && pool.data.titles > 0 && (
         <p className="m-0">
           {NUMBER.format(pool.data.movies)} films and {NUMBER.format(pool.data.series)} series from IMDb
-          {pool.data.minVotes !== null && <>, each with at least {NUMBER.format(pool.data.minVotes)} votes</>}
+          {pool.data.minVotes !== null && (
+            <>
+              , each with at least {NUMBER.format(pool.data.minVotes)} votes or kept because someone rated or listed it
+            </>
+          )}
           {pool.data.importedAt !== null && <>, imported {DATE.format(pool.data.importedAt)}</>}.
         </p>
       )}

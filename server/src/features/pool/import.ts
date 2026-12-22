@@ -115,6 +115,7 @@ export async function importPool({
 
   const ratings = new Map<string, { rating: number; votes: number }>();
   for await (const [id, rating, votes] of rows(datasets, "title.ratings")) {
+    if (votes === undefined || !/^\d+$/.test(votes)) continue;
     const n = Number(votes);
     if (id !== undefined && /^tt\d{7,10}$/.test(id) && (n >= floor || stated.has(id)))
       ratings.set(own(id), { rating: Number(rating), votes: n });

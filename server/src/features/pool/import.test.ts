@@ -124,6 +124,24 @@ describe("the import", () => {
     ]);
   });
 
+  it("skips a ratings line with no readable vote count, for a title with a state too", async () => {
+    await importPool({ db, datasets: fixtures, minVotes: 1000 });
+    const pool = createPool(db);
+    const before = pool.get("tt0111161");
+    createStatesStore(db).set("user-1", "tt0111161", "good");
+
+    const next = changed({
+      "title.ratings": (line) => {
+        if (line.startsWith("tt0111161\t")) return "tt0111161\t9.0\t\\N";
+        return line.startsWith("tt1375666\t") ? "tt1375666\t8.8\t" : line;
+      },
+    });
+    await importPool({ db, datasets: next, minVotes: 1000 });
+
+    expect(pool.get("tt0111161")).toEqual(before);
+    expect(pool.get("tt1375666")).toBeUndefined();
+  });
+
   it("keeps the old pool whole when a write fails halfway", async () => {
     await importPool({ db, datasets: fixtures, minVotes: 1000, now: () => 42 });
     createStatesStore(db).set("user-1", "tt0111161", "good");

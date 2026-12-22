@@ -59,7 +59,8 @@ export function SearchPage({ query }: { query: string }) {
 
       {query === "" && (
         <p className="m-0 text-small text-ink-muted">
-          Type a title. Lantern searches its own list of films and series with a thousand IMDb votes or more.
+          Type a title. Lantern searches its own list: films and series with a thousand IMDb votes or more, and any
+          you’ve rated or listed.
         </p>
       )}
       {results.status === "error" && (
@@ -70,7 +71,8 @@ export function SearchPage({ query }: { query: string }) {
       )}
       {query !== "" && results.data && results.data.results.length === 0 && results.status === "ok" && (
         <p className="m-0 text-small text-ink-muted">
-          Nothing in Lantern’s list matches "{query}". Titles with fewer than a thousand IMDb votes aren’t in it.
+          Nothing in Lantern’s list matches "{query}". A title with fewer than a thousand IMDb votes is only in it if
+          someone rated or listed it.
         </p>
       )}
       {query !== "" && results.data && (
