@@ -45,3 +45,14 @@ All settled. None is open.
 
 - After a tap on the tab the field is empty and stays empty. The browser's Back button brings `dune` back.
 - `npm run check` exits 0. Deploy step: web only, the owner's.
+
+## Outcome (2026-12-22)
+
+Built as written, in the commit ending in "(brief 40)".
+
+- `SearchPage.tsx` compares the address's words with the last ones it showed, and takes the new ones while it renders, so
+  the timer never sees the old words. While someone types, the field keeps what was typed, trailing spaces included.
+- `ListPage.tsx` shows "Couldn’t load more. Try again." above "Show more", only on the list it failed on.
+- `SearchPage.test.tsx` is new and `ListPage.test.tsx` has one more test. The three tests for the two faults failed
+  before the repair.
+- Not walked in a browser. Web only deploy.

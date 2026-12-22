@@ -73,6 +73,7 @@ export function TitleList({ choice, empty, tabs }: { choice: ListChoice; empty: 
   const { states, last } = edits;
   const [loadingMore, setLoadingMore] = useState(false);
   const [undoFailed, setUndoFailed] = useState(false);
+  const [failedMoreKey, setFailedMoreKey] = useState<string | null>(null);
 
   const [shownKey, setShownKey] = useState(key);
   if (shownKey !== key) {
@@ -89,12 +90,16 @@ export function TitleList({ choice, empty, tabs }: { choice: ListChoice; empty: 
   const showMore = () => {
     if (!next) return;
     setLoadingMore(true);
+    setFailedMoreKey(null);
     fetchList(choice, kind, next).then(
       (page) => {
         setMore({ key, rows: [...(extra?.rows ?? []), ...page.rows], next: page.next });
         setLoadingMore(false);
       },
-      () => setLoadingMore(false),
+      () => {
+        setFailedMoreKey(key);
+        setLoadingMore(false);
+      },
     );
   };
 
@@ -179,11 +184,12 @@ export function TitleList({ choice, empty, tabs }: { choice: ListChoice; empty: 
         </ul>
       )}
       {next && (
-        <p className="mt-4 mb-0">
+        <div className="mt-4 grid justify-items-start gap-2">
+          {failedMoreKey === key && <ErrorLine>Couldn’t load more. Try again.</ErrorLine>}
           <Button onClick={showMore} disabled={loadingMore}>
             {loadingMore ? "Loading…" : "Show more"}
           </Button>
-        </p>
+        </div>
       )}
     </>
   );

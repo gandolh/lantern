@@ -483,7 +483,7 @@ before it became a brief. Nothing was built.
   opening a rated title showed no verdict.
 - [Brief 39](briefs/todo/39-the-rate-page-uses-the-shared-deck.md), The Rate page uses the shared deck: about 120
   lines of the swipe deck exist twice.
-- [Brief 40](briefs/todo/40-the-search-tab-clears-the-search.md), The Search tab clears the search: the tab jumped
+- [Brief 40](briefs/done/40-the-search-tab-clears-the-search.md), The Search tab clears the search: the tab jumped
   back to the old words, and a failed "Show more" was silent.
 
 ## [2026-12-22] maintenance | The guard reads the matched route
@@ -534,3 +534,7 @@ From a review of brief 46. A ratings line with no readable vote count is skipped
 verdict keeps its old row and the import goes on. The Search and Account pages no longer say every title has a thousand
 votes. [wiki/status.md](wiki/status.md) reads as a deployed app again, and a
 [todo](todos/the-request-line-logs-the-search-text.md) holds the search text in the request log.
+
+## [2026-12-22] done | Brief 40: the Search tab clears the search
+
+A tap on the Search tab opens an empty search, and Back brings the words back. A failed "Show more" says so. Web only deploy.

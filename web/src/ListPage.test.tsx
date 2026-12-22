@@ -60,3 +60,28 @@ describe("Undo on a list", () => {
     expect(save).toHaveBeenLastCalledWith("tt0000001", "amazing");
   });
 });
+
+describe("Show more on a list", () => {
+  it("says when it failed, and the button tries again", async () => {
+    const second = RATED.rows.map((row) => ({
+      ...row,
+      title: { ...row.title, imdbId: "tt0000002", title: "Another film" },
+    }));
+    let tries = 0;
+    vi.stubGlobal("fetch", (url: string) => {
+      if (!url.includes("cursor=")) return Promise.resolve(Response.json({ ...RATED, next: "page2" }));
+      tries += 1;
+      if (tries === 1) return Promise.reject(new TypeError("Failed to fetch"));
+      return Promise.resolve(Response.json({ ...RATED, rows: second }));
+    });
+    const user = userEvent.setup();
+    render(<TitleList choice={{ list: "ratings" }} empty="Nothing here." />);
+
+    await user.click(await screen.findByRole("button", { name: "Show more" }));
+    expect(await screen.findByText("Couldn’t load more. Try again.")).toBeDefined();
+    await user.click(screen.getByRole("button", { name: "Show more" }));
+
+    expect(await screen.findAllByText("Another film")).not.toHaveLength(0);
+    expect(screen.queryByText("Couldn’t load more. Try again.")).toBeNull();
+  });
+});

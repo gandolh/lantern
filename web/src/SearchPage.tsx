@@ -15,6 +15,13 @@ export function SearchPage({ query }: { query: string }) {
   const [kind, setKind] = useState<TitleKind | undefined>(undefined);
   const input = useRef<HTMLInputElement>(null);
 
+  // The address can change from outside (the Search tab, Back): the field takes its words before the timer sees them.
+  const [shownQuery, setShownQuery] = useState(query);
+  if (shownQuery !== query) {
+    setShownQuery(query);
+    if (text.trim() !== query) setText(query);
+  }
+
   useEffect(() => {
     document.title = query ? `${query} · Search · Lantern` : "Search · Lantern";
   }, [query]);
