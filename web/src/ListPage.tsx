@@ -90,7 +90,8 @@ export function TitleList({ choice, empty, tabs }: { choice: ListChoice; empty: 
 
   const extra = more?.key === key ? more : null;
   const rows = [...(first.data?.rows ?? []), ...(extra?.rows ?? [])].filter((row) => !gone.has(row.title.imdbId));
-  const next = extra ? extra.next : (first.data?.next ?? null);
+  // While another list loads, `first` still holds the one before, whose cursor is not for this one.
+  const next = extra ? extra.next : first.status === "ok" ? first.data.next : null;
 
   const showMore = () => {
     if (!next) return;

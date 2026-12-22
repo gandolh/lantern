@@ -114,4 +114,27 @@ describe("Show more on a list", () => {
     expect(screen.queryAllByText("A later series")).not.toHaveLength(0);
     expect(screen.queryByText("A later film")).toBeNull();
   });
+
+  it("never asks for more of the new list with the old list's cursor", async () => {
+    const asked: string[] = [];
+    let answerSeries: () => void = () => undefined;
+    vi.stubGlobal("fetch", (url: string) => {
+      const { searchParams } = new URL(url, "http://lantern.test");
+      const kind = searchParams.get("kind") ?? "all";
+      const cursor = searchParams.get("cursor");
+      if (cursor !== null) asked.push(`${kind} ${cursor}`);
+      const page = () => Response.json({ ...RATED, next: cursor === null ? `after-${kind}` : null });
+      if (kind !== "series" || cursor !== null) return Promise.resolve(page());
+      return new Promise((resolve) => (answerSeries = () => resolve(page())));
+    });
+    const user = userEvent.setup();
+    render(<TitleList choice={{ list: "ratings" }} empty="Nothing here." />);
+    await screen.findByRole("button", { name: "Show more" });
+
+    await user.click(screen.getByRole("radio", { name: "Series" }));
+    for (const button of screen.queryAllByRole("button", { name: "Show more" })) await user.click(button);
+    answerSeries();
+    await user.click(await screen.findByRole("button", { name: "Show more" }));
+    await waitFor(() => expect(asked).toEqual(["series after-series"]));
+  });
 });

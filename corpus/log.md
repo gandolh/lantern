@@ -558,3 +558,14 @@ One hook for both decks (`useDeck.ts`) and one for OMDb's details (`useRecords.t
 ## [2026-12-22] done | Brief 42: Undo takes back the card it names
 
 A failed Undo can be tried again on the same card, Undo waits for a slow save, and a card whose save is on its way isn't dealt again. Web only deploy.
+
+## [2026-12-22] maintenance | A skip after a failed Undo, Show more, and the import's vote counts
+
+- A skip takes the title's state away, in one transaction. Before, a rating whose Undo had failed stayed on the server
+  beside the skip. This changes a rule of brief 04 ("a skip never touches a state"): the last thing said about a card
+  holds.
+- "Show more" waits for the new list after a change of kind or tab. Before, it could ask for the new list with the old
+  list's cursor.
+- The import names a line whose vote count can't be read, and stops with the old pool whole after more than 100 lines it
+  can't read, ratings and vote counts together. Before, a file without readable counts emptied the pool.
+- [wiki/status.md](wiki/status.md) no longer lists the `@fastify/static` update as due: 10.1.10 is in since 2026-12-14.

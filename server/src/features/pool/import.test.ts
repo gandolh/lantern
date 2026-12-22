@@ -124,7 +124,7 @@ describe("the import", () => {
     ]);
   });
 
-  it("skips a ratings line with no readable vote count, for a title with a state too", async () => {
+  it("names and skips a line whose vote count can't be read, for a title with a state too", async () => {
     await importPool({ db, datasets: fixtures, minVotes: 1000 });
     const pool = createPool(db);
     const before = pool.get("tt0111161");
@@ -133,13 +133,21 @@ describe("the import", () => {
     const next = changed({
       "title.ratings": (line) => {
         if (line.startsWith("tt0111161\t")) return "tt0111161\t9.0\t\\N";
-        return line.startsWith("tt1375666\t") ? "tt1375666\t8.8\t" : line;
+        if (line.startsWith("tt0000003\t")) return "tt0000003\t6.1";
+        return line.startsWith("tt1375666\t") ? "tt1375666\t8.8\t2,600,000" : line;
       },
     });
-    await importPool({ db, datasets: next, minVotes: 1000 });
+    const lines: string[] = [];
+    await importPool({ db, datasets: next, minVotes: 1000, log: (line) => lines.push(line) });
 
     expect(pool.get("tt0111161")).toEqual(before);
     expect(pool.get("tt1375666")).toBeUndefined();
+    expect(pool.get("tt0944947")).toBeDefined();
+    const named = lines.filter((line) => line.includes("skipped"));
+    expect(named).toHaveLength(3);
+    expect(named.find((line) => line.includes("tt1375666"))).toContain('(votes "2,600,000")');
+    expect(named.some((line) => line.includes("tt0111161"))).toBe(true);
+    expect(named.some((line) => line.includes("tt0000003"))).toBe(true);
   });
 
   it("names and skips a line whose rating can't be read, and imports the rest", async () => {
@@ -167,18 +175,39 @@ describe("the import", () => {
     expect(named[1]).toContain('tt1375666 (rating "8,8")');
   });
 
-  it("stops, with the old pool whole, when the ratings are unreadable all through the file", async () => {
-    await importPool({ db, datasets: fixtures, minVotes: 1000 });
-    const broken: DatasetSource = async (name) =>
-      name === "title.ratings"
-        ? (async function* () {
-            yield "tconst\taverageRating\tnumVotes";
-            for (let n = 0; n < 200; n++) yield `tt${String(n).padStart(7, "0")}\t8,8\t5000`;
-          })()
-        : fixtures(name);
+  /** The fixtures' ratings, with this many more lines after them. */
+  function withLines(count: number, line: (id: string) => string): DatasetSource {
+    return async (name) => {
+      const source = await fixtures(name);
+      if (name !== "title.ratings") return source;
+      return (async function* () {
+        yield* source;
+        for (let n = 0; n < count; n++) yield line(`tt${String(5_000_000 + n)}`);
+      })();
+    };
+  }
 
-    await expect(importPool({ db, datasets: broken, minVotes: 1000 })).rejects.toBeInstanceOf(DatasetFormatError);
+  it.each([
+    ["ratings", (id: string) => `${id}\t8,8\t5000`],
+    ["vote counts", (id: string) => `${id}\t8.8\t5,000`],
+  ])("puts up with 100 unreadable %s and stops at the next, with the old pool whole", async (_, line) => {
+    await importPool({ db, datasets: fixtures, minVotes: 1000 });
+    await importPool({ db, datasets: withLines(100, line), minVotes: 2000 });
+    expect(createPool(db).info()).toMatchObject({ titles: 4, minVotes: 2000 });
+
+    const stopped = importPool({ db, datasets: withLines(101, line), minVotes: 5000 });
+    await expect(stopped).rejects.toBeInstanceOf(DatasetFormatError);
+    expect(createPool(db).info()).toMatchObject({ titles: 4, minVotes: 2000 });
+  });
+
+  it.each([
+    ["under the vote limit", (id: string) => `${id}\t8,8\t499`],
+    ["without an IMDb id", (id: string) => `${id.replace("tt", "nm")}\t8.8\t5,000`],
+  ])("neither names nor counts unreadable lines %s", async (_, line) => {
+    const lines: string[] = [];
+    await importPool({ db, datasets: withLines(200, line), minVotes: 1000, log: (text) => lines.push(text) });
     expect(createPool(db).info().titles).toBe(5);
+    expect(lines.filter((text) => text.includes("skipped"))).toEqual([]);
   });
 
   it("keeps the old pool whole when a write fails halfway", async () => {

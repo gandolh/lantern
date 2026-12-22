@@ -1,5 +1,5 @@
 ---
-summary: Where Lantern stands, per area, as of 2026-12-22. The first version is built (briefs 01-14), on OMDb plus IMDb's files after the owner dropped TMDB the same day; live. Each area as built, the Lamplight redesign (2026-11-13), the house-style harness (2026-11-11), the checks, the open briefs, the todo (bump @fastify/static), and the owner's next steps (push, deploy, the monthly title import).
+summary: Where Lantern stands, per area, as of 2026-12-22. The first version is built (briefs 01-14), on OMDb plus IMDb's files after the owner dropped TMDB the same day; live. Each area as built, the Lamplight redesign (2026-11-13), the house-style harness (2026-11-11), the checks, the open briefs, the todos, and the owner's next steps (push, deploy, the monthly title import).
 updated: 2026-12-22
 ---
 
@@ -80,8 +80,6 @@ for the owner’s yes.
 
 ## Todos
 
-- Move `@fastify/static` to 10.1.9 or later once it is two weeks old (about 2026-11-18): it
-  clears the moderate `glob` and `minimatch` advisories `npm audit` reports.
 - Unslop the UI text and look: researched 2026-12-01 ([ai-tells](ai-tells.md)); the six Change rows built 2026-12-05 as [brief 31](../briefs/done/31-unslop-the-ui.md), all four owner calls kept; web-only deploy.
 
 ## Next (owner)
