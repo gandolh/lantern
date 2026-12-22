@@ -467,3 +467,7 @@ a69e6a1. ward-auth 1.3.0 vendored; `messages.ts` on `authMessages`, the login pa
 ## [2026-12-21] done | Brief 36: house-style 1.10.0, the vendored check and fast check
 
 cd61f25. house-style synced to 1.10.0; `check` and `check:fast` use the vendored scripts, the repo's own copies are gone. `npm run check` exits 0. See [the brief](briefs/done/36-house-style-1-10-0-the-vendored-check-and-fast-check.md).
+
+## [2026-12-22] security | Vite 8.3.8
+
+From . GHSA-p4f5-76q4-ffq7 (critical): a dev server reachable from the network could be made to run code. Only the dev server and the build use Vite, so nothing needs a deploy. `npm run check` and the build pass.
