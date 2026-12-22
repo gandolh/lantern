@@ -107,13 +107,14 @@ describe("skips", () => {
   });
 
   it("take the title's state away: the last thing said about a card holds", async () => {
+    const me = firstUserId();
     const other = await signIn(t, "other");
     await setState(tt(11), "good", other);
     for (const state of ["good", "want_to_watch"]) {
       await setState(tt(11), state);
       expect((await call({ method: "POST", url: `/lantern-api/v1/titles/${tt(11)}/skip` })).statusCode).toBe(200);
       expect(await getState(tt(11))).toBeNull();
-      expect([...t.states.skipped(firstUserId())]).toEqual([tt(11)]);
+      expect([...t.states.skipped(me)]).toEqual([tt(11)]);
     }
     expect((await getState(tt(11), other))?.state).toBe("good");
   });
