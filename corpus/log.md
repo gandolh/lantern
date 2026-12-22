@@ -505,7 +505,7 @@ brief. Nothing was built.
   from a title opens the list where you left it.
 - [Brief 45](briefs/todo/45-the-counts-on-ratings-follow-a-change.md), The counts on Ratings follow a change: the
   numbers on the Ratings tabs change with the ratings, and the page asks for its list once.
-- [Brief 46](briefs/todo/46-an-import-keeps-the-titles-you-gave-a-verdict.md), An import keeps the titles you gave a
+- [Brief 46](briefs/done/46-an-import-keeps-the-titles-you-gave-a-verdict.md), An import keeps the titles you gave a
   verdict: a rated title that falls under the vote limit keeps its page and still counts for suggestions.
 - [Brief 47](briefs/todo/47-the-log-says-what-went-wrong.md), The log says what went wrong: an unexpected fault is
   logged with its message and its stack.
@@ -515,3 +515,7 @@ brief. Nothing was built.
 
 Brief 38 was corrected the same day: a title outside the list can have a verdict, and the page asks for it. Brief 48
 changes a gesture the owner's swipe decision names, so it waits in `blocked/` for the owner's yes.
+
+## [2026-12-22] done | Brief 46: an import keeps the titles you gave a verdict
+
+A title with a rating, not interested or want to watch from any account stays in the pool, with the new numbers, or with its old row when IMDb no longer has it. Server only deploy.

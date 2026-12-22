@@ -62,3 +62,9 @@ All settled. None is open.
   with 900 votes isn't.
 - After the failed write the list is the same as before.
 - `npm run check` exits 0. Deploy step: server only, the owner's. It works from the next import on.
+
+## Outcome (2026-12-22)
+
+Built in the commit ending in (brief 46). The import reads the ids with a state at its start and keeps them whatever their votes. The delete spares every title with a state and the insert replaces what the files still have, so a title the files drop keeps its old row. The counts come from the table. New tests cover the kept titles and a write that fails halfway (the second fails with the transaction removed). A trial of two imports on a small database gave: rated and refused titles at their new 900 votes, the waiting one with its old row, the skipped one and the one with no state gone.
+
+**Owner steps:** `node cli.ts lantern server` from the vps-deploy checkout; it works from the next import on.

@@ -49,7 +49,7 @@ on the shared machine. 104 tests; typecheck and lint clean. The owner pushes.
   clear) and a title page from the pool's facts. No outside call.
 - **Title pool** (2026-11-04). `npm run titles:import -w @lantern/server` (in the container:
   `node server/dist/features/pool/cli.js`) streams IMDb's files into `titles`; 65,732 titles at 1,000
-  votes on 2026-11-04 ([titles.md](titles.md)). IMDb's credit line in the footer and on the
+  votes on 2026-11-04 ([titles.md](titles.md)). Since 2026-12-22 an import keeps every title with a state. IMDb's credit line in the footer and on the
   account page.
 - **Base UI** (2026-11-11). The kind filter, the state picker and the ratings tabs are Base UI
   wrappers under `web/src/components/ui/`; `/rate` keeps its keys ([web-app.md](web-app.md)).

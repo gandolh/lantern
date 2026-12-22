@@ -1,6 +1,6 @@
 ---
 summary: What Lantern keeps in its one SQLite file, as built from 2026-11-04. The owner's own data (title_states: one state per user and IMDb id; card_skips) holds no outside facts; OMDb's records (omdb_records, found kept for good); the posters folder beside the file (two small JPEGs per rated title); the title pool (titles, pool_imports); ward-auth's own tables; the migrations under PRAGMA user_version (the third rebuilt the states on IMDb ids when TMDB was dropped); the states routes and the rules they follow (one state at a time, a state drops a skip, every query scoped to the user, paging by a cursor).
-updated: 2026-12-02
+updated: 2026-12-22
 ---
 
 # Data model
@@ -45,7 +45,7 @@ capped at 150 MB. Files of titles no longer in `omdb_records` are ignored.
 
 ## The title pool
 
-Written only by the import ([titles.md](titles.md)), replaced whole by each run.
+Written only by the import ([titles.md](titles.md)), replaced by each run; titles with a state stay.
 
 | Table | Key | Columns |
 |---|---|---|

@@ -20,6 +20,20 @@ afterEach(() => {
   db.close();
 });
 
+/** The fixtures with each line of a file rewritten, or left out where the edit answers undefined. */
+function changed(edits: Partial<Record<DatasetName, (line: string) => string | undefined>>): DatasetSource {
+  return async (name) => {
+    const source = await fixtures(name);
+    const edit = edits[name] ?? ((line: string) => line);
+    return (async function* () {
+      for await (const line of source) {
+        const edited = edit(line);
+        if (edited !== undefined) yield edited;
+      }
+    })();
+  };
+}
+
 describe("the import", () => {
   it("keeps films and series, not adult, with enough votes, and joins their crew", async () => {
     const report = await importPool({ db, datasets: fixtures, minVotes: 1000, now: () => 42 });
@@ -75,6 +89,54 @@ describe("the import", () => {
     expect(createPool(db).info()).toMatchObject({ titles: 4, movies: 2, series: 2, minVotes: 5000 });
     expect(createPool(db).get("tt0000003")).toBeUndefined();
     expect(Object.fromEntries(states.allStated("user-1"))).toEqual({ tt1375666: "amazing", tt9999999: "good" });
+  });
+
+  it("keeps a title with a state, with the new numbers, or its old row when the files drop it", async () => {
+    await importPool({ db, datasets: fixtures, minVotes: 1000 });
+    const pool = createPool(db);
+    const dropped = pool.get("tt0000005");
+    const states = createStatesStore(db);
+    states.set("user-1", "tt0111161", "good");
+    states.set("user-2", "tt0000005", "not_interested");
+    states.set("user-1", "tt0000003", "want_to_watch");
+    states.skip("user-1", "tt1375666");
+
+    const next = changed({
+      "title.ratings": (line) => {
+        if (line.startsWith("tt0111161\t")) return "tt0111161\t9.0\t900";
+        if (line.startsWith("tt1375666\t")) return "tt1375666\t8.8\t900";
+        if (line.startsWith("tt0000003\t")) return "tt0000003\t6.1\t90";
+        return line.startsWith("tt0000005\t") ? undefined : line;
+      },
+      "title.basics": (line) => (line.startsWith("tt0000005\t") ? undefined : line),
+    });
+    const report = await importPool({ db, datasets: next, minVotes: 2000, now: () => 43 });
+
+    expect(pool.get("tt0111161")).toMatchObject({ rating: 9.0, votes: 900, directors: "nm0001104" });
+    expect(pool.get("tt0000005")).toEqual(dropped);
+    expect(pool.get("tt0000003")).toMatchObject({ votes: 90 });
+    expect(pool.get("tt1375666")).toBeUndefined();
+    expect(report).toMatchObject({ movies: 2, series: 2 });
+    expect(pool.info()).toEqual({ titles: 4, movies: 2, series: 2, importedAt: 43, minVotes: 2000 });
+    expect(report.atThreshold.slice(0, 2)).toEqual([
+      { minVotes: 500, movies: 3, series: 1 },
+      { minVotes: 1000, movies: 0, series: 1 },
+    ]);
+  });
+
+  it("keeps the old pool whole when a write fails halfway", async () => {
+    await importPool({ db, datasets: fixtures, minVotes: 1000, now: () => 42 });
+    createStatesStore(db).set("user-1", "tt0111161", "good");
+    const all = () => db.prepare("SELECT * FROM titles ORDER BY imdb_id").all();
+    const before = all();
+    db.exec(`
+      CREATE TRIGGER full_disk BEFORE INSERT ON titles WHEN NEW.imdb_id = 'tt1375666'
+      BEGIN SELECT RAISE(ABORT, 'the disk is full'); END`);
+
+    await expect(importPool({ db, datasets: fixtures, minVotes: 5000 })).rejects.toThrow("the disk is full");
+
+    expect(all()).toEqual(before);
+    expect(createPool(db).info()).toMatchObject({ titles: 5, importedAt: 42, minVotes: 1000 });
   });
 
   it("leaves the old pool whole when a file is wrong", async () => {

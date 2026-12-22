@@ -1,6 +1,6 @@
 ---
 summary: The title pool, Lantern's own list of films and series built from IMDb's non-commercial files, as built 2026-11-04. What it keeps per title; the types (tvMovie counted as a film) and the 1,000-vote threshold; the first real import (65,732 titles, 32 s, 14.5 MiB, counts at 500/1,000/2,000/5,000 votes); how the import streams the files without keeping them, and the memory fix (sliced strings); how a re-run replaces the pool in one transaction without touching the states; and the credit line IMDb's terms require.
-updated: 2026-11-04
+updated: 2026-12-22
 ---
 
 # The title pool
@@ -53,7 +53,10 @@ It streams `title.ratings` (kept from 500 votes, for the report), then `title.ba
 the download), and keeps only what passes; nothing is written to disk but the database. A file
 whose header isn't the expected one stops the import. The new pool replaces the old one in one
 transaction, with a line in `pool_imports`; a failed import leaves the old pool whole, and the
-states, the skips and OMDb's records are never touched. `--from` reads `<name>.tsv.gz` or
+states, the skips and OMDb's records are never touched. A title with a state from any account (a
+rating, not interested, want to watch; a skipped card doesn't count) stays in the pool: under the
+vote limit it takes the new numbers, and if the files no longer have it as a film or a series its
+old row stays. The printed and stored counts include these; the table per threshold doesn't. `--from` reads `<name>.tsv.gz` or
 `<name>.tsv` from a folder instead (tests, offline runs). It prints the counts above, the time,
 peak memory and the pool's size.
 

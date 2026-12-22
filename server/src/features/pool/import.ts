@@ -105,11 +105,18 @@ export async function importPool({
 }: ImportOptions): Promise<ImportReport> {
   const started = performance.now();
   const floor = Math.min(minVotes, ...REPORT_THRESHOLDS);
+  // A rating, "not interested" or "want to watch" from any account keeps a title in the pool.
+  // A skipped card is not among them.
+  const stated = new Set(
+    (db.prepare("SELECT DISTINCT imdb_id AS imdbId FROM title_states").all() as { imdbId: string }[]).map(
+      (row) => row.imdbId,
+    ),
+  );
 
   const ratings = new Map<string, { rating: number; votes: number }>();
   for await (const [id, rating, votes] of rows(datasets, "title.ratings")) {
     const n = Number(votes);
-    if (n >= floor && id !== undefined && /^tt\d{7,10}$/.test(id))
+    if (id !== undefined && /^tt\d{7,10}$/.test(id) && (n >= floor || stated.has(id)))
       ratings.set(own(id), { rating: Number(rating), votes: n });
   }
   log(`title.ratings: ${ratings.size} titles with ${floor} votes or more`);
@@ -122,7 +129,7 @@ export async function importPool({
     const kind = KINDS[type];
     if (!rated || !kind || isAdult !== "0" || !title) continue;
     for (const count of atThreshold) if (rated.votes >= count.minVotes) count[kind === "movie" ? "movies" : "series"]++;
-    if (rated.votes < minVotes) continue;
+    if (rated.votes < minVotes && !stated.has(id)) continue;
     const minutes = value(runtime);
     const imdbId = own(id);
     kept.set(imdbId, {
@@ -151,22 +158,28 @@ export async function importPool({
   }
   log("title.crew: directors and writers joined");
 
-  const movies = [...kept.values()].filter((title) => title.kind === "movie").length;
-  const series = kept.size - movies;
   const tookMs = Math.round(performance.now() - started);
+  // A title with a state that the files no longer carry as a film or a series is not in `kept`, and
+  // the delete spares it: its row stays as the last import left it.
   const insert = db.prepare(`
-    INSERT INTO titles (imdb_id, kind, imdb_type, title, search_title, start_year, end_year, runtime, genres, rating, votes, directors, writers)
+    INSERT OR REPLACE INTO titles (imdb_id, kind, imdb_type, title, search_title, start_year, end_year, runtime, genres, rating, votes, directors, writers)
     VALUES (@imdbId, @kind, @imdbType, @title, @searchTitle, @startYear, @endYear, @runtime, @genres, @rating, @votes, @directors, @writers)`);
-  db.transaction(() => {
-    db.exec("DELETE FROM titles");
+  const { movies, series } = db.transaction(() => {
+    db.exec("DELETE FROM titles WHERE imdb_id NOT IN (SELECT imdb_id FROM title_states)");
     for (const title of kept.values()) insert.run({ ...title, searchTitle: normaliseTitle(title.title) });
+    const counts = db
+      .prepare(
+        "SELECT count(*) FILTER (WHERE kind = 'movie') AS movies, count(*) FILTER (WHERE kind = 'series') AS series FROM titles",
+      )
+      .get() as { movies: number; series: number };
     db.prepare("INSERT INTO pool_imports (imported_at, min_votes, movies, series, took_ms) VALUES (?, ?, ?, ?, ?)").run(
       now(),
       minVotes,
-      movies,
-      series,
+      counts.movies,
+      counts.series,
       tookMs,
     );
+    return counts;
   })();
   return { minVotes, movies, series, atThreshold, tookMs };
 }
