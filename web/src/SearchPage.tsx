@@ -1,4 +1,3 @@
-import type { TitleKind } from "@lantern/shared";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "./components/ui/Button";
 import { cn } from "./lib/cn";
@@ -7,12 +6,13 @@ import { ErrorLine } from "./States";
 import { hrefOf, navigate } from "./route";
 import { searchTitles } from "./titlesApi";
 import { TitleRow } from "./TitleRow";
+import { useKind, useScrollBack } from "./useEntry";
 import { useQuery } from "./useQuery";
 import { KindFilter } from "./KindFilter";
 
 export function SearchPage({ query }: { query: string }) {
   const [text, setText] = useState(query);
-  const [kind, setKind] = useState<TitleKind | undefined>(undefined);
+  const [kind, setKind] = useKind();
   const input = useRef<HTMLInputElement>(null);
 
   // The address can change from outside (the Search tab, Back): the field takes its words before the timer sees them.
@@ -35,6 +35,7 @@ export function SearchPage({ query }: { query: string }) {
   const results = useQuery(query === "" ? null : `${kind ?? "all"}:${query}`, (signal) =>
     searchTitles(query, kind, signal),
   );
+  useScrollBack(query === "" || results.status === "ok");
 
   return (
     <section className="mx-auto max-w-[880px]">

@@ -62,3 +62,24 @@ All settled. None is open.
 - The browser test passes on the phone size and the desktop size.
 - A tap on the Ratings tab from a title page opens "All" at the top.
 - `npm run check` exits 0. Deploy step: web only, the owner's.
+
+## Outcome (2026-12-22)
+
+Built as written, in the commit ending in "(brief 44)". The hook is `useEntry` in the new `web/src/useEntry.ts`; how it
+works is in [the web app page](../../wiki/web-app.md), "Going back to a list".
+
+- **What an entry holds:** `tab`, `kind`, `pages` and `y`. Never titles or ratings.
+- **An entry written by an older version** holds nothing, so it opens as a fresh page: All, the first rows, the top. The
+  same goes for each value the page doesn't know.
+- **A list that has become shorter** shows all it has, and the page stops at its bottom when the place is past the end.
+- **Suggestions** asks for a new list, without the `exclude` of the visit before. A title with a verdict stays away. A title
+  skipped in the deck comes round again: a skip is saved nowhere, and an entry holds no titles.
+- A reload keeps the place too. So does a jump over two entries with the same address (Ratings, a title, Ratings).
+- If one of the pages can't be loaded again, the list says so, and "Try again" loads them all and then scrolls.
+- `/rate`, the account page and a title page have no hook. They are scrolled on the next frame, and land where
+  the browser put them before (measured on a title page and on `/rate`).
+
+`web/e2e/back.spec.ts` has the five cases and three more, at 390 and 1280 px: all 16 failed on the page before and pass
+now. `useEntry.test.tsx` covers the same in the gate. The browser stand-in in `web/e2e/fixtures.ts` honours `exclude`.
+
+**Owner step:** `node cli.ts lantern deploy` from the vps-deploy checkout (web only).

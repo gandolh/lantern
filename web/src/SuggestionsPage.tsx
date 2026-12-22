@@ -8,6 +8,7 @@ import { ErrorLine, Loading } from "./States";
 import { SuggestionDeck } from "./SuggestionDeck";
 import { GridLoading, SuggestionGrid } from "./SuggestionGrid";
 import type { DeckAction, NotUndone } from "./useDeck";
+import { useScrollBack } from "./useEntry";
 import { useQuery } from "./useQuery";
 import { SuggestionKinds } from "./SuggestionKinds";
 import { savedView, ViewToggle, type SuggestionView } from "./ViewToggle";
@@ -20,6 +21,7 @@ export function SuggestionsPage({ kind }: { kind?: TitleKind }) {
   const [skipped, setSkipped] = useState<Set<string>>(new Set());
   const [notUndone] = useState<NotUndone<Suggestion>>(() => new Map());
   const list = useQuery(`suggestions:${kind ?? "all"}`, (signal) => suggestionsFor(kind, newestFirst(gone), signal));
+  useScrollBack(list.status === "ok");
 
   useEffect(() => {
     document.title = `${TITLES[kind ?? "all"]} · Lantern`;

@@ -1,11 +1,11 @@
 import { RATINGS, type Rating } from "@lantern/shared";
-import { useState } from "react";
 import { Tab, Tabs, TabsList } from "./components/ui/Tabs";
 import { cn } from "./lib/cn";
 import { Link } from "./Link";
 import { PAGE_TITLE } from "./looks";
-import { TitleList, useCounts, usePageTitle, type ListChoice } from "./ListPage";
+import { TitleList, useCounts, usePages, usePageTitle, type ListChoice } from "./ListPage";
 import { STATE_LABELS } from "./StatePicker";
+import { useEntry } from "./useEntry";
 
 export function WatchlistPage() {
   usePageTitle("Watchlist");
@@ -30,9 +30,13 @@ export function WatchlistPage() {
 
 type Tab = Rating | "all" | "not-interested";
 
+const TABS: readonly Tab[] = ["all", ...RATINGS, "not-interested"];
+const asTab = (value: unknown): Tab => TABS.find((tab) => tab === value) ?? "all";
+
 export function RatingsPage() {
   usePageTitle("Ratings");
-  const [tab, setTab] = useState<Tab>("all");
+  const [tab, setTab] = useEntry("tab", asTab);
+  const [, setPages] = usePages();
   const choice: ListChoice =
     tab === "not-interested"
       ? { list: "not-interested" }
@@ -55,7 +59,13 @@ export function RatingsPage() {
   return (
     <section className="mx-auto max-w-[880px]">
       <h1 className={cn(PAGE_TITLE, "mb-5")}>Ratings</h1>
-      <Tabs value={tab} onValueChange={(value: Tab) => setTab(value)}>
+      <Tabs
+        value={tab}
+        onValueChange={(value: Tab) => {
+          setTab(value);
+          setPages(1);
+        }}
+      >
         <TitleList
           choice={choice}
           tabs={

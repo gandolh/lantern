@@ -33,7 +33,7 @@ that ([overview.md](overview.md)). **It is live.** 104 tests; typecheck and lint
   stack's brief. The compose file parses; the image was not built on the shared machine.
 - **Watchlist and ratings pages** (2026-11-04). `GET /v1/lists/:list`; the watchlist, and the
   ratings by step with not interested as a tab, counts on each; change in place, a title that
-  leaves the list can be undone.
+  leaves the list can be undone. Since 2026-12-22 Back opens a list where it was left ([web-app.md](web-app.md)).
 - **Suggestions** (2026-11-04). The home page: the pool ranked by a taste profile of genres,
   directors and writers, each with "Because you liked X"; about 40 ms on the real pool
   ([suggestions.md](suggestions.md)). Since 2026-12-02 `/`, `/films` and `/series`, shown as a poster grid or,
@@ -76,8 +76,7 @@ that ([overview.md](overview.md)). **It is live.** 104 tests; typecheck and lint
 
 ## Open briefs
 
-44 and 45, filed 2026-12-22 by two improvements sweeps, not built: Back to your place in a list, and the counts on
-Ratings. 48 (a card on a short screen) is [blocked](../briefs/blocked/48-on-a-short-screen-the-card-scrolls-under-a-finger.md)
+45, filed 2026-12-22 by the second improvements sweep, not built: the counts on Ratings. 48 (a card on a short screen) is [blocked](../briefs/blocked/48-on-a-short-screen-the-card-scrolls-under-a-finger.md)
 for the owner’s yes.
 
 ## Todos
@@ -88,7 +87,7 @@ for the owner’s yes.
 
 Lantern is deployed. What is left:
 
-1. Push, then `node cli.ts lantern all` from the vps-deploy checkout: briefs 37 to 43, 46 and 47 are built and not
+1. Push, then `node cli.ts lantern all` from the vps-deploy checkout: briefs 37 to 44, 46 and 47 are built and not
    yet deployed (43, 46 and 47 are the server, 41 both, the others the web page).
 2. About monthly, import the titles again in the container (`node server/dist/features/pool/cli.js`,
    `docs/owner-setup.md`).

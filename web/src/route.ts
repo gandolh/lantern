@@ -61,25 +61,106 @@ export function hrefOf(route: Route, base: string = appBase()): string {
 
 const listeners = new Set<() => void>();
 
-function subscribe(listener: () => void): () => void {
+const announce = () => {
+  for (const listener of listeners) listener();
+};
+
+export function subscribe(listener: () => void): () => void {
+  listen();
   listeners.add(listener);
-  window.addEventListener("popstate", listener);
   return () => {
     listeners.delete(listener);
-    window.removeEventListener("popstate", listener);
   };
 }
 
 const snapshot = () => `${window.location.pathname}${window.location.search}`;
 
+/** What the history entry remembers of its page: small values, never titles or ratings. `y` is the scroll position. */
+export function entryNow(): Record<string, unknown> {
+  const state: unknown = window.history.state;
+  return typeof state === "object" && state !== null ? { ...state } : {};
+}
+
+export function remember(name: string, value: string | number | undefined): void {
+  place = null;
+  window.history.replaceState({ ...entryNow(), y: window.scrollY, [name]: value }, "");
+  announce();
+}
+
+// Goes up when another entry comes on screen. Two entries can have the same address.
+let visit = 0;
+export const visitNow = () => visit;
+
+// Where the page has to scroll to once it is drawn. Until then the entry keeps its position.
+let place: number | null = null;
+let lists = 0;
+
+/** For a page that calls `goToPlace` itself, when its rows are there. The others are scrolled on the next frame. */
+export function holdPlace(): () => void {
+  lists += 1;
+  return () => {
+    lists -= 1;
+  };
+}
+
+export function goToPlace(): void {
+  if (place === null) return;
+  window.scrollTo(0, place);
+  place = null;
+}
+
+const goToPlaceSoon = () => requestAnimationFrame(() => lists === 0 && goToPlace());
+
+function keepPlace(): void {
+  if (place === null) window.history.replaceState({ ...entryNow(), y: window.scrollY }, "");
+}
+
+const SCROLL_REST_MS = 100;
+
+let listening = false;
+function listen(): void {
+  if (listening) return;
+  listening = true;
+  window.history.scrollRestoration = "manual";
+
+  let resting: ReturnType<typeof setTimeout> | undefined;
+  window.addEventListener(
+    "scroll",
+    () => {
+      clearTimeout(resting);
+      resting = setTimeout(keepPlace, SCROLL_REST_MS);
+    },
+    { passive: true },
+  );
+
+  const { y } = entryNow();
+  if (typeof y === "number") {
+    place = y;
+    goToPlaceSoon();
+  }
+  window.addEventListener("popstate", () => {
+    const { y: left } = entryNow();
+    place = typeof left === "number" ? left : 0;
+    visit += 1;
+    announce();
+    goToPlaceSoon();
+  });
+}
+
 export function navigate(href: string, { replace = false }: { replace?: boolean } = {}): void {
   if (snapshot() === href) return;
-  if (replace) window.history.replaceState(null, "", href);
-  else {
+  if (replace) {
+    place = null;
+    const samePage = new URL(href, window.location.href).pathname === window.location.pathname;
+    window.history.replaceState(samePage ? window.history.state : null, "", href);
+  } else {
+    keepPlace();
+    place = null;
+    visit += 1;
     window.history.pushState(null, "", href);
     window.scrollTo(0, 0);
   }
-  for (const listener of listeners) listener();
+  announce();
 }
 
 export function useRoute(): Route {

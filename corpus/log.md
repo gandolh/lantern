@@ -501,7 +501,7 @@ brief. Nothing was built.
   can be tried again, and Undo no longer loses to a slow save.
 - [Brief 43](briefs/done/43-search-finds-a-title-the-way-people-type-it.md), Search finds a title the way people type
   it: "spiderman", "schindlers list" and "dune 2021" now find their films.
-- [Brief 44](briefs/todo/44-back-returns-to-your-place-in-the-list.md), Back returns to your place in the list: Back
+- [Brief 44](briefs/done/44-back-returns-to-your-place-in-the-list.md), Back returns to your place in the list: Back
   from a title opens the list where you left it.
 - [Brief 45](briefs/todo/45-the-counts-on-ratings-follow-a-change.md), The counts on Ratings follow a change: the
   numbers on the Ratings tabs change with the ratings, and the page asks for its list once.
@@ -584,3 +584,8 @@ This takes back the first change of the entry "A skip after a failed Undo" above
 could skip a card that was rated on the phone in the meantime, and that deleted the rating. Now the page whose own Undo
 failed remembers it, and sends the delete again before the card's next action, on `/rate` and in Suggestions. Server and web
 deploy.
+
+## [2026-12-22] done | Brief 44: Back returns to your place in the list
+
+Ratings, Watchlist, Search and Suggestions open at the tab, kind, rows and scroll position they were left at, kept in the
+history entry. A tap on a tab of the navigation starts fresh. Web only deploy.

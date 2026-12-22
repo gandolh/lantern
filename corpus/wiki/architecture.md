@@ -37,7 +37,8 @@ Vitest (one project at the root, `forks` pool for the native SQLite addon), ESLi
     `openapi-types` as required peers, so both are pinned in `server/package.json` though no API
     docs are served.
 - `web` (`@lantern/web`): Vite and React 19. `route.ts` is a small hand-written router over
-  `history`; `Shell.tsx` is the frame; each section is a page component.
+  `history`, which also keeps a page's place in its history entry ([web-app.md](web-app.md)); `Shell.tsx` is the
+  frame; each section is a page component.
 
 ## Request path
 

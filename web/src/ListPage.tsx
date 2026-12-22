@@ -17,6 +17,7 @@ import { request } from "./api";
 import { STATE_LABELS } from "./StatePicker";
 import { saveState } from "./titlesApi";
 import { TitleRow } from "./TitleRow";
+import { useEntry, useKind, useScrollBack, useVisit } from "./useEntry";
 import { useQuery } from "./useQuery";
 import { KindFilter } from "./KindFilter";
 
@@ -63,10 +64,35 @@ function fetchList(
   });
 }
 
+/** The first pages of a list in one answer: this many, or as many as there still are. */
+async function fetchPages(
+  choice: ListChoice,
+  kind: TitleKind | undefined,
+  pages: number,
+  signal: AbortSignal,
+): Promise<ListResponse> {
+  const list = await fetchList(choice, kind, undefined, signal);
+  for (let loaded = 1; loaded < pages && list.next !== null; loaded += 1) {
+    const page = await fetchList(choice, kind, list.next, signal);
+    list.rows.push(...page.rows);
+    list.next = page.next;
+  }
+  return list;
+}
+
+const asPages = (value: unknown): number =>
+  typeof value === "number" && Number.isInteger(value) && value > 1 ? value : 1;
+
+/** How many pages of rows the list shows. A new tab or kind starts from one again. */
+export const usePages = () => useEntry("pages", asPages);
+
 export function TitleList({ choice, empty, tabs }: { choice: ListChoice; empty: ReactNode; tabs?: ReactNode }) {
-  const [kind, setKind] = useState<TitleKind | undefined>(undefined);
-  const key = `${choice.list}:${choice.rating ?? "all"}:${kind ?? "all"}`;
-  const first = useQuery(key, (signal) => fetchList(choice, kind, undefined, signal));
+  const [kind, setKind] = useKind();
+  const [pages, setPages] = usePages();
+  const visit = useVisit();
+  const key = `${choice.list}:${choice.rating ?? "all"}:${kind ?? "all"}#${visit}`;
+  const first = useQuery(key, (signal) => fetchPages(choice, kind, pages, signal));
+  useScrollBack(first.status === "ok");
   const [more, setMore] = useState<{ key: string; rows: ListRow[]; next: string | null } | null>(null);
   const [gone, setGone] = useState<Set<string>>(new Set());
   const [edits, setEdits] = useState<Edits>(NO_EDITS);
@@ -104,6 +130,7 @@ export function TitleList({ choice, empty, tabs }: { choice: ListChoice; empty: 
         if (controller.signal.aborted) return;
         setMore({ key, rows: [...(extra?.rows ?? []), ...page.rows], next: page.next });
         setLoadingMore(false);
+        setPages(pages + 1);
       },
       () => {
         if (controller.signal.aborted) return;
@@ -144,7 +171,13 @@ export function TitleList({ choice, empty, tabs }: { choice: ListChoice; empty: 
     <>
       {tabs}
       <div className="mb-5">
-        <KindFilter kind={kind} onChange={setKind} />
+        <KindFilter
+          kind={kind}
+          onChange={(value) => {
+            setKind(value);
+            setPages(1);
+          }}
+        />
       </div>
 
       {last && (

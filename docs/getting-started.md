@@ -80,9 +80,10 @@ The API listens on `127.0.0.1:8810` and the page is at <http://localhost:5180/la
 | `npm run format` | Prettier over every file it covers; Markdown stays out |
 
 The browser specs in `web/e2e/` (Playwright 1.63.0, headless Chromium) check a focus ring on every
-Tab stop, no motion under reduced motion, no sideways scroll at 390 px, the theme switch and the swipe
-card. They run against a running page with a seeded local account, and stub the data routes with
-invented titles, so they need no title pool and no OMDb key. With `npm run dev` up, from `web/`:
+Tab stop, no motion under reduced motion, no sideways scroll at 390 px, the theme switch, the swipe
+card and the way back to a list. They run against a running page with a seeded local account, and stub
+the data routes with invented titles, so they need no title pool and no OMDb key. With `npm run dev` up,
+from `web/`:
 
 ```bash
 LANTERN_DEMO_USER=<account> LANTERN_DEMO_PASSWORD=<its password> npx playwright test --workers=2

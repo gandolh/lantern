@@ -37,6 +37,23 @@ The server still has a rating whose Undo failed, so the deck keeps it in `notUnd
 the card's next action, a skip included. If that fails too, the action isn't saved: the card comes back with "Couldn’t
 undo", and the next action tries once more. `SuggestionsPage` holds the map, so a look at the grid doesn't lose it.
 
+## Going back to a list
+
+`route.ts` keeps the place of a page in its history entry (`history.state`), and `useEntry.ts` reads and writes one value
+of it: the tab, the kind and the number of pages from "Show more". `route.ts` adds the scroll position `y` itself, when
+the scrolling rests and before a link is followed. An entry holds only such small values, never titles or ratings.
+
+- **Back, Forward and a reload** read the list again, with as many pages, and `useScrollBack(drawn)` scrolls once the rows
+  are drawn. The browser's own attempt is off (`scrollRestoration`). A page without that hook is scrolled on the next frame.
+- **A new entry starts empty**, so a tap on a tab of the navigation opens All at the top. Replacing the address of the same
+  page (typing in Search) keeps what the entry remembers.
+- **An entry from an older version**, or with a value the page doesn't know, opens as a fresh page: All, the first rows,
+  the top. Each value has its own reader that falls back.
+- **A list that has become shorter** shows all it has. If the place is past its end, the page stops at the bottom.
+- **Suggestions** asks for a new list on the way back, without the `exclude` of the visit before. A title with a verdict stays
+  away, since the server knows it. A title skipped in the deck comes round again, as on any new visit, because a skip is
+  saved nowhere and an entry holds no titles. After a new rating the server may also rank the titles in another order.
+
 ## Which widget is made of what
 
 | Widget | Where | Wrapper | Keys |
@@ -129,10 +146,12 @@ running page with a seeded local account): a focus ring on every Tab stop of eac
 or transition under reduced motion (the swipe card included: it leaves with no transition), no sideways scroll at 390 px, the theme switch,
 the swipe card, the number keys, the arrows and Z on `/rate`, and on Suggestions the grid's tiles, the stored
 view, the deck's keys, a mouse drag and a touch swipe (`suggestions.spec.ts`, the touch through CDP). They stub the data routes with stand-in titles,
-so they need no title pool and make no outside call; `shots.spec.ts` writes screenshots when `SHOTS_DIR` is set.
+so they need no title pool and make no outside call; `back.spec.ts` opens a title from each list and goes back, at 390 and
+1280 px; `shots.spec.ts` writes screenshots when `SHOTS_DIR` is set.
 
 jsdom (per file, `// @vitest-environment jsdom`) for the guarded wrapper, the picker, the key guard, the view
-switch's storage fallback, the grid's tile saves, the deck's act, undo and keys, Suggestions past its first thirty titles, and `/rate` against a stand-in server (dealing, a kind change, skip, and Undo with slow and failing requests);
+switch's storage fallback, the grid's tile saves, the deck's act, undo and keys, Suggestions past its first thirty titles, and `/rate` against a stand-in server (dealing, a kind change, skip, and Undo with slow and failing requests),
+and the way back to a list (`useEntry.test.tsx`, the whole page over a stand-in server);
 static markup for the kind filter's roles and `aria-checked`. Tabs and the radio group's keyboard
 behaviour was checked in a browser run, not in a test. The stylesheet test (`web/src/styles/stylesheet.test.ts`)
 imports `index.css?inline` through the Tailwind plugin in the root vitest config and checks that the

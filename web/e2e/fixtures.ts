@@ -27,12 +27,13 @@ async function stubApi(page: Page) {
     const path = url.pathname.replace(/^.*\/lantern-api\/v1/, "");
     const kind = url.searchParams.get("kind");
     const byKind = <T extends { title: PoolTitle }>(rows: T[]) => rows.filter((r) => !kind || r.title.kind === kind);
+    const exclude = new Set((url.searchParams.get("exclude") ?? "").split(","));
 
     if (path === "/suggestions") {
-      return json(route, { suggestions: byKind(SUGGESTIONS), rated: 11, liked: 6 });
+      const suggestions = byKind(SUGGESTIONS).filter((s) => !exclude.has(s.title.imdbId));
+      return json(route, { suggestions, rated: 11, liked: 6 });
     }
     if (path === "/cards") {
-      const exclude = new Set((url.searchParams.get("exclude") ?? "").split(","));
       return json(route, {
         cards: byKind(CARDS).filter((c) => !exclude.has(c.title.imdbId) && !marked.has(c.title.imdbId)),
       });
