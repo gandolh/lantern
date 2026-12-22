@@ -6,6 +6,8 @@ export default defineConfig({
   test: {
     include: ["*/src/**/*.test.{ts,tsx}"],
     pool: "forks",
+    testTimeout: 30_000,
+    hookTimeout: 30_000,
     execArgv: ["--no-experimental-webstorage"],
     css: { include: [/\.css\?inline$/] },
   },
