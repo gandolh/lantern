@@ -317,21 +317,26 @@ describe("Undo on the Rate page while the network is slow or fails", () => {
 
   it("neither skips nor rates a card while its old rating can't be taken back, and says so", async () => {
     const user = userEvent.setup();
-    let lost = 3;
+    const undos: (() => void)[] = [];
     server.before = ({ method, path }) =>
-      method === "DELETE" && path.endsWith("/state") && lost-- > 0
-        ? Promise.reject(new TypeError("Failed to fetch"))
+      method === "DELETE" && path.endsWith("/state") && undos.length < 3
+        ? new Promise((_, reject) => undos.push(() => reject(new TypeError("Failed to fetch"))))
         : undefined;
-    await rateTwo(user);
-    await user.keyboard("z");
-    for (const key of ["{ArrowUp}", "1"]) {
+    const loseUndo = async (count: number) => {
+      await waitFor(() => expect(undos).toHaveLength(count));
+      undos.at(-1)?.();
       expect((await screen.findByRole("alert")).textContent).toBe('Couldn’t undo "Silver Echo". Try again.');
       await showing("Silver Echo");
-      await user.keyboard(key);
-      await showing("Little Clock");
-    }
-    expect((await screen.findByRole("alert")).textContent).toBe('Couldn’t undo "Silver Echo". Try again.');
-    await showing("Silver Echo");
+    };
+    await rateTwo(user);
+    await user.keyboard("z");
+    await loseUndo(1);
+    await user.keyboard("{ArrowUp}");
+    await showing("Little Clock");
+    await loseUndo(2);
+    await user.keyboard("1");
+    await showing("Little Clock");
+    await loseUndo(3);
     expect(server.skips.size).toBe(0);
     expect(server.states.get("tt0000002")).toBe("amazing");
 
