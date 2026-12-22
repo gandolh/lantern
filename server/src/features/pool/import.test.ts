@@ -142,6 +142,45 @@ describe("the import", () => {
     expect(pool.get("tt1375666")).toBeUndefined();
   });
 
+  it("names and skips a line whose rating can't be read, and imports the rest", async () => {
+    await importPool({ db, datasets: fixtures, minVotes: 1000 });
+    const pool = createPool(db);
+    const before = pool.get("tt0111161");
+    createStatesStore(db).set("user-1", "tt0111161", "good");
+
+    const next = changed({
+      "title.ratings": (line) => {
+        if (line.startsWith("tt0111161\t")) return "tt0111161\t\\N\t3000001";
+        if (line.startsWith("tt1375666\t")) return "tt1375666\t8,8\t2600000";
+        return line.startsWith("tt0944947\t") ? "tt0944947\t9.4\t2500000" : line;
+      },
+    });
+    const lines: string[] = [];
+    await importPool({ db, datasets: next, minVotes: 1000, log: (line) => lines.push(line) });
+
+    expect(pool.get("tt0944947")).toMatchObject({ rating: 9.4, votes: 2500000 });
+    expect(pool.get("tt0111161")).toEqual(before);
+    expect(pool.get("tt1375666")).toBeUndefined();
+    const named = lines.filter((line) => line.includes("skipped"));
+    expect(named).toHaveLength(2);
+    expect(named[0]).toContain("tt0111161");
+    expect(named[1]).toContain('tt1375666 (rating "8,8")');
+  });
+
+  it("stops, with the old pool whole, when the ratings are unreadable all through the file", async () => {
+    await importPool({ db, datasets: fixtures, minVotes: 1000 });
+    const broken: DatasetSource = async (name) =>
+      name === "title.ratings"
+        ? (async function* () {
+            yield "tconst\taverageRating\tnumVotes";
+            for (let n = 0; n < 200; n++) yield `tt${String(n).padStart(7, "0")}\t8,8\t5000`;
+          })()
+        : fixtures(name);
+
+    await expect(importPool({ db, datasets: broken, minVotes: 1000 })).rejects.toBeInstanceOf(DatasetFormatError);
+    expect(createPool(db).info().titles).toBe(5);
+  });
+
   it("keeps the old pool whole when a write fails halfway", async () => {
     await importPool({ db, datasets: fixtures, minVotes: 1000, now: () => 42 });
     createStatesStore(db).set("user-1", "tt0111161", "good");

@@ -51,7 +51,8 @@ node server/dist/features/pool/cli.js [--min-votes 1000]          (built; in the
 It streams `title.ratings` (kept from 500 votes, for the report), then `title.basics`, then
 `title.crew` over HTTPS, gunzips and splits them as they arrive (pulled, so a slow parse slows
 the download), and keeps only what passes; nothing is written to disk but the database. A file
-whose header isn't the expected one stops the import. The new pool replaces the old one in one
+whose header isn't the expected one stops the import. A line whose rating can't be read is named in
+the output and skipped; more than 100 of them stop the import. The new pool replaces the old one in one
 transaction, with a line in `pool_imports`; a failed import leaves the old pool whole, and the
 states, the skips and OMDb's records are never touched. A title with a state from any account (a
 rating, not interested, want to watch; a skipped card doesn't count) stays in the pool: under the

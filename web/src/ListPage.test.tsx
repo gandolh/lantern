@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import type { ListResponse } from "@lantern/shared";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TitleList } from "./ListPage";
@@ -83,5 +83,35 @@ describe("Show more on a list", () => {
 
     expect(await screen.findAllByText("Another film")).not.toHaveLength(0);
     expect(screen.queryByText("Couldn’t load more. Try again.")).toBeNull();
+  });
+
+  it("starts fresh when the kind changes while more titles are loading", async () => {
+    const row = (n: number, title: string) => ({
+      ...RATED,
+      rows: RATED.rows.map((first) => ({ ...first, title: { ...first.title, imdbId: `tt000000${n}`, title } })),
+    });
+    let answerFilms: (res: Response) => void = () => undefined;
+    vi.stubGlobal("fetch", (url: string) => {
+      const series = url.includes("kind=series");
+      if (!url.includes("cursor="))
+        return Promise.resolve(Response.json({ ...row(series ? 3 : 1, "First page"), next: "page2" }));
+      if (series) return Promise.resolve(Response.json(row(4, "A later series")));
+      return new Promise((resolve) => (answerFilms = resolve));
+    });
+    const user = userEvent.setup();
+    render(<TitleList choice={{ list: "ratings" }} empty="Nothing here." />);
+
+    await user.click(await screen.findByRole("button", { name: "Show more" }));
+    expect(screen.getByRole("button", { name: "Loading…" })).toBeDefined();
+    await user.click(screen.getByRole("radio", { name: "Series" }));
+    await user.click(await screen.findByRole("button", { name: "Show more" }));
+    expect(await screen.findAllByText("A later series")).not.toHaveLength(0);
+
+    await act(async () => {
+      answerFilms(Response.json(row(2, "A later film")));
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    });
+    expect(screen.queryAllByText("A later series")).not.toHaveLength(0);
+    expect(screen.queryByText("A later film")).toBeNull();
   });
 });

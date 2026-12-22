@@ -11,6 +11,7 @@ import { Facts } from "./Facts";
 import { ExternalIcon } from "./Icons";
 import { PAGE_TITLE, SECTION_CARD, SECTION_TITLE } from "./looks";
 import { ErrorLine, Skel } from "./States";
+import { cn } from "./lib/cn";
 import { ApiError, request } from "./api";
 import { kindLabel, runtime, votes, years } from "./format";
 import { Link } from "./Link";
@@ -44,7 +45,7 @@ export function TitlePage({ id }: { id: string }) {
       </section>
     );
   }
-  if (missing && record.status !== "loading" && !found) {
+  if (missing && record.status !== "loading" && !found && stored.status !== "loading") {
     return (
       <section>
         <h1 className={PAGE_TITLE}>Not in Lantern’s list</h1>
@@ -52,6 +53,14 @@ export function TitlePage({ id }: { id: string }) {
           This title isn’t among the films and series Lantern imported from IMDb.{" "}
           <Link to={{ page: "search", query: "" }}>Search instead</Link>
         </p>
+        {(stored.status === "error" || stored.data.row) && (
+          <section className={cn(SECTION_CARD, "mt-6 max-w-160")} aria-labelledby="verdict-heading">
+            <h2 id="verdict-heading" className={SECTION_TITLE}>
+              Your verdict
+            </h2>
+            <Verdict id={id} name={id} listed={undefined} stored={stored} />
+          </section>
+        )}
       </section>
     );
   }

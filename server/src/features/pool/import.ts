@@ -6,6 +6,9 @@ import { normaliseTitle } from "./normalise.js";
 export const DEFAULT_MIN_VOTES = 1000;
 export const REPORT_THRESHOLDS = [500, 1000, 2000, 5000] as const;
 
+/** A few unreadable ratings are stray lines. More than this many mean the file has changed. */
+const MAX_UNREADABLE_RATINGS = 100;
+
 export const KINDS: Readonly<Record<string, TitleKind>> = {
   movie: "movie",
   tvMovie: "movie",
@@ -114,11 +117,20 @@ export async function importPool({
   );
 
   const ratings = new Map<string, { rating: number; votes: number }>();
+  let unreadable = 0;
   for await (const [id, rating, votes] of rows(datasets, "title.ratings")) {
     if (votes === undefined || !/^\d+$/.test(votes)) continue;
     const n = Number(votes);
-    if (id !== undefined && /^tt\d{7,10}$/.test(id) && (n >= floor || stated.has(id)))
-      ratings.set(own(id), { rating: Number(rating), votes: n });
+    if (id === undefined || !/^tt\d{7,10}$/.test(id) || (n < floor && !stated.has(id))) continue;
+    if (rating === undefined || !/^\d+(\.\d+)?$/.test(rating)) {
+      if (++unreadable > MAX_UNREADABLE_RATINGS)
+        throw new DatasetFormatError(
+          `title.ratings has more than ${MAX_UNREADABLE_RATINGS} ratings that can't be read; IMDb may have changed its layout`,
+        );
+      log(`title.ratings: skipped ${id} (rating "${rating}")`);
+      continue;
+    }
+    ratings.set(own(id), { rating: Number(rating), votes: n });
   }
   log(`title.ratings: ${ratings.size} titles with ${floor} votes or more`);
 

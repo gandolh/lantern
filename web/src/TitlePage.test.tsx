@@ -52,10 +52,12 @@ const notListed = () => Response.json({ code: "not_found", message: "No such tit
 
 let title: () => Promise<Response>;
 let state: () => Promise<Response>;
+let record: OmdbRecord | null;
 
 beforeEach(() => {
+  record = RECORD;
   vi.stubGlobal("fetch", (url: string) => {
-    if (url.endsWith("/record")) return Promise.resolve(Response.json({ record: RECORD }));
+    if (url.endsWith("/record")) return Promise.resolve(Response.json({ record }));
     return url.endsWith("/state") ? state() : title();
   });
   state = () => Promise.reject(new Error("not asked for in this test"));
@@ -106,5 +108,25 @@ describe("the verdict on a title page", () => {
     await userEvent.setup().click(screen.getByRole("button", { name: "Try again" }));
 
     expect(await screen.findByRole("button", { name: "Amazing", pressed: true })).toBeDefined();
+  });
+
+  it("shows the stored verdict of a title that left the list and has no OMDb record", async () => {
+    record = null;
+    title = () => Promise.resolve(notListed());
+    state = () => Promise.resolve(stored("amazing"));
+    render(<TitlePage id={ID} />);
+
+    expect(await screen.findByRole("button", { name: "Amazing", pressed: true })).toBeDefined();
+    expect(screen.getByRole("heading", { level: 1, name: "Not in Lantern’s list" })).toBeDefined();
+  });
+
+  it("offers no picker for a title with no place in the list, no record and no verdict", async () => {
+    record = null;
+    title = () => Promise.resolve(notListed());
+    state = () => Promise.resolve(Response.json({ row: null }));
+    render(<TitlePage id={ID} />);
+
+    expect(await screen.findByRole("heading", { level: 1, name: "Not in Lantern’s list" })).toBeDefined();
+    expect(amazing()).toBeNull();
   });
 });

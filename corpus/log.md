@@ -542,3 +542,11 @@ A tap on the Search tab opens an empty search, and Back brings the words back. A
 ## [2026-12-22] done | Brief 38: a title page shows the rating you gave
 
 The verdict picker waits for the verdict, and a title that left the list shows its stored one. Web only deploy.
+
+## [2026-12-22] maintenance | Three loose ends from briefs 38, 40 and 46
+
+- A title that is out of the list and has no OMDb record shows its verdict under "Not in Lantern’s list".
+- The import names a line whose rating can't be read, skips it and goes on. More than 100 such lines stop it, with the
+  old pool whole, since then the file itself has changed.
+- Changing the kind or the tab of a list while "Show more" is loading drops that request, so the button works at once
+  and the late titles don't land in the new list.

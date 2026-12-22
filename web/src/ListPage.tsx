@@ -7,7 +7,7 @@ import {
   type TitleKind,
   type TitleState,
 } from "@lantern/shared";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "./components/ui/Button";
 import { cn } from "./lib/cn";
 import { CheckIcon } from "./Icons";
@@ -81,7 +81,12 @@ export function TitleList({ choice, empty, tabs }: { choice: ListChoice; empty: 
     setMore(null);
     setGone(new Set());
     setEdits(NO_EDITS);
+    setLoadingMore(false);
   }
+
+  // A page asked for under another tab or kind must not land in this list.
+  const loading = useRef<AbortController | null>(null);
+  useEffect(() => () => loading.current?.abort(), [key]);
 
   const extra = more?.key === key ? more : null;
   const rows = [...(first.data?.rows ?? []), ...(extra?.rows ?? [])].filter((row) => !gone.has(row.title.imdbId));
@@ -89,14 +94,18 @@ export function TitleList({ choice, empty, tabs }: { choice: ListChoice; empty: 
 
   const showMore = () => {
     if (!next) return;
+    const controller = new AbortController();
+    loading.current = controller;
     setLoadingMore(true);
     setFailedMoreKey(null);
-    fetchList(choice, kind, next).then(
+    fetchList(choice, kind, next, controller.signal).then(
       (page) => {
+        if (controller.signal.aborted) return;
         setMore({ key, rows: [...(extra?.rows ?? []), ...page.rows], next: page.next });
         setLoadingMore(false);
       },
       () => {
+        if (controller.signal.aborted) return;
         setFailedMoreKey(key);
         setLoadingMore(false);
       },
