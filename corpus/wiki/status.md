@@ -75,7 +75,8 @@ on the shared machine. 104 tests; typecheck and lint clean. The owner pushes.
 
 ## Open briefs
 
-None. Brief 19 (the redesign) is built and on the board as ready for deploy.
+37 to 40, filed 2026-12-22 by an improvements sweep, none built: Undo on Ratings, the verdict on a title page, one
+deck for Rate and Suggestions, and the Search tab. Brief 19 (the redesign) is built and on the board as ready for deploy.
 
 ## Todos
 

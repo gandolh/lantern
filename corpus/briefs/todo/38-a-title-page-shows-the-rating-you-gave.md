@@ -1,0 +1,45 @@
+# Brief 38: A title page shows the rating you gave
+
+**Depends on:** none.
+
+**Builder:** Sonnet: the picker follows its input.
+
+**Before you start:** run `brief-board guide`.
+
+Filed 2026-12-22 by an improvements sweep over the estate's repos. The code was read again before filing. Line numbers
+are from that day.
+
+## Context
+
+A title's page shows your verdict on it, however you got there.
+
+`web/src/TitlePage.tsx:48-62` draws the page as soon as either the title or its OMDb record is there. When the record
+comes first, the state is still unknown and `StatePicker` starts with `null`. It keeps its first value in `useState`
+(`web/src/StatePicker.tsx:62`) and never takes the real one, so a rated film looks unrated. A tap on another rating
+then replaces the old one without the person knowing there was one.
+
+## Decisions
+
+All settled. None is open.
+
+- **The picker isn't drawn until the state is known.** Its place shows a skeleton of the same size, so nothing jumps.
+- **If the title isn't in the list Lantern imported**, the state is known to be empty and the picker shows.
+- **If loading the state failed**, the page says so where the picker would be, with a retry.
+
+## Files you OWN
+
+- `web/src/TitlePage.tsx` and its test
+
+## Files you must NOT touch
+
+- `web/src/StatePicker.tsx`, the server
+
+## What to do
+
+1. Write the test: the record answers first, the title with a rating answers second.
+2. Pass on whether the state is known, and draw the picker only then.
+
+## Acceptance
+
+- In that test the rating is selected, and the picker never appears without it first.
+- `npm run check` exits 0. Deploy step: web only, the owner's.
