@@ -61,3 +61,21 @@ All settled. None is open.
 - In the second test the delete is sent after the save has answered.
 - In the third test no card shows twice.
 - `npm run check` exits 0. Deploy step: web only, the owner's.
+
+## Outcome (2026-12-22)
+
+Built as written, in the commit ending in "(brief 42)". The repair is in `web/src/useDeck.ts` alone, so the
+Suggestions deck has it too.
+
+- Each entry in the Undo list holds the promise of its save. Undo sends the delete after that save, and sends nothing
+  if it failed; the page then doesn't say "didn’t save" either, since the person had already taken the verdict back.
+- A failed Undo goes back on top of the list. It is forgotten when the card has a new verdict, given before or after
+  the failure.
+- Beyond the brief's three cases: a new verdict given while an Undo waits is sent after it. Otherwise the late delete
+  would take the new verdict away.
+- A deal names the held cards and those with a save on its way.
+- `RatePage.test.tsx` has seven more tests. The three the brief asks for and two of the others failed on the old hook.
+
+Left as it is: a skip after a failed Undo of a rating. The card then has both on the server, the rating and the skip.
+
+**Owner step:** `node cli.ts lantern deploy` from the vps-deploy checkout (web only).

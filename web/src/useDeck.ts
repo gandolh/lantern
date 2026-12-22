@@ -22,6 +22,7 @@ export interface DeckOptions<T> {
   nameOf: (item: T) => string;
   /** Asks for more once this many cards, or fewer, are left. */
   lowWater?: number;
+  /** Gets the ids not to deal: the cards held here, and those whose save is still on its way. */
   deal: (held: string[]) => Promise<T[]>;
   save: (item: T, action: DeckAction) => Promise<void>;
   revert: (item: T, action: DeckAction) => Promise<void>;
@@ -48,7 +49,15 @@ export interface Deck<T> {
 interface Done<T> {
   item: T;
   action: DeckAction;
+  /** Ends with the save: true once the server has it. */
+  saved: Promise<boolean>;
 }
+
+const succeeds = (request: Promise<void>): Promise<boolean> =>
+  request.then(
+    () => true,
+    () => false,
+  );
 
 export function useDeck<T>(options: DeckOptions<T>): Deck<T> {
   const { idOf, nameOf, lowWater = 0 } = options;
@@ -62,11 +71,25 @@ export function useDeck<T>(options: DeckOptions<T>): Deck<T> {
   // The deal on its way. An answer to any other one is from before a reset and is dropped.
   const dealing = useRef<object | null>(null);
 
+  // The last request of each card that has one on its way. A card's next request waits for it.
+  const onTheWay = useRef(new Map<string, Promise<boolean>>());
+
+  /** False when the card has a newer request, which then decides what the deck shows. */
+  const ended = (id: string, request: Promise<boolean>): boolean => {
+    if (onTheWay.current.get(id) !== request) return false;
+    onTheWay.current.delete(id);
+    return true;
+  };
+
+  /** A card is in the list once, with its latest verdict. */
+  const remember = (entry: Done<T>) =>
+    setDone((all) => [...all.filter((other) => idOf(other.item) !== idOf(entry.item)).slice(-(UNDO_DEPTH - 1)), entry]);
+
   const dealMore = useEffectEvent(() => {
     if (dealing.current || exhausted || loadError !== null) return;
     const deal = {};
     dealing.current = deal;
-    options.deal(queue.map(idOf)).then(
+    options.deal([...new Set([...queue.map(idOf), ...onTheWay.current.keys()])]).then(
       (items) => {
         if (dealing.current !== deal) return;
         dealing.current = null;
@@ -101,16 +124,25 @@ export function useDeck<T>(options: DeckOptions<T>): Deck<T> {
     if (current === undefined || leaving) return;
     const item = current;
     const id = idOf(item);
+    const before = onTheWay.current.get(id);
+    const save = () => options.save(item, action);
+    const saved = succeeds(before ? before.then(save) : save());
+    onTheWay.current.set(id, saved);
     setSaveError(null);
     setLeaving(direction);
     setTimeout(() => {
       setLeaving(null);
       setQueue((all) => all.filter((other) => idOf(other) !== id));
-      setDone((all) => [...all.slice(-(UNDO_DEPTH - 1)), { item, action }]);
+      remember({ item, action, saved });
       options.leave?.(item, action);
     }, LEAVE_MS);
-    options.save(item, action).catch(() => {
+    void saved.then((ok) => {
+      if (ok) {
+        ended(id, saved);
+        return;
+      }
       setTimeout(() => {
+        if (!ended(id, saved)) return;
         setDone((all) => all.filter((entry) => idOf(entry.item) !== id));
         setQueue((all) => (all.some((other) => idOf(other) === id) ? all : [item, ...all]));
         options.back?.(item, action);
@@ -122,14 +154,19 @@ export function useDeck<T>(options: DeckOptions<T>): Deck<T> {
   const undo = () => {
     const last = done[done.length - 1];
     if (!last || leaving) return;
-    const id = idOf(last.item);
+    const { item, action, saved } = last;
+    const id = idOf(item);
     setDone((all) => all.slice(0, -1));
-    setQueue((all) => [last.item, ...all.filter((other) => idOf(other) !== id)]);
+    setQueue((all) => [item, ...all.filter((other) => idOf(other) !== id)]);
     setSaveError(null);
-    options.back?.(last.item, last.action);
-    options
-      .revert(last.item, last.action)
-      .catch(() => setSaveError(`Couldn’t undo "${nameOf(last.item)}". Try again.`));
+    options.back?.(item, action);
+    const undone = succeeds(saved.then((ok) => (ok ? options.revert(item, action) : undefined)));
+    onTheWay.current.set(id, undone);
+    void undone.then((ok) => {
+      if (!ended(id, undone) || ok) return;
+      remember(last);
+      setSaveError(`Couldn’t undo "${nameOf(item)}". Try again.`);
+    });
   };
 
   const rate = (state: TitleState) =>

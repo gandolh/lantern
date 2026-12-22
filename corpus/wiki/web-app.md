@@ -26,6 +26,11 @@ the window keys), `useRecords.ts` (OMDb's details for the card on screen and the
 while two cards are left, names the cards it holds, saves a skip, and starts a new deck when the kind changes (answers
 from before the change are dropped, and Undo keeps its list).
 
+The requests of one card go out one at a time. Undo shows the card at once and sends its delete after the save has
+answered, or nothing if that save failed. An Undo that fails goes back on top of the list, so the next press tries the
+same card, unless the card has a new verdict by then. A deal names the cards the deck holds and those whose save is
+still on its way.
+
 ## Which widget is made of what
 
 | Widget | Where | Wrapper | Keys |
@@ -121,7 +126,7 @@ view, the deck's keys, a mouse drag and a touch swipe (`suggestions.spec.ts`, th
 so they need no title pool and make no outside call; `shots.spec.ts` writes screenshots when `SHOTS_DIR` is set.
 
 jsdom (per file, `// @vitest-environment jsdom`) for the guarded wrapper, the picker, the key guard, the view
-switch's storage fallback, the grid's tile saves, the deck's act, undo and keys, and `/rate` against a stand-in server (dealing, a kind change, skip and undo);
+switch's storage fallback, the grid's tile saves, the deck's act, undo and keys, and `/rate` against a stand-in server (dealing, a kind change, skip, and Undo with slow and failing requests);
 static markup for the kind filter's roles and `aria-checked`. Tabs and the radio group's keyboard
 behaviour was checked in a browser run, not in a test. The stylesheet test (`web/src/styles/stylesheet.test.ts`)
 imports `index.css?inline` through the Tailwind plugin in the root vitest config and checks that the

@@ -497,7 +497,7 @@ brief. Nothing was built.
 
 - [Brief 41](briefs/todo/41-suggestions-dont-run-dry-after-thirty.md), Suggestions don't run dry after thirty:
   Suggestions keep coming after thirty skips or thirty verdicts.
-- [Brief 42](briefs/todo/42-undo-takes-back-the-card-it-names.md), Undo takes back the card it names: a failed Undo
+- [Brief 42](briefs/done/42-undo-takes-back-the-card-it-names.md), Undo takes back the card it names: a failed Undo
   can be tried again, and Undo no longer loses to a slow save.
 - [Brief 43](briefs/todo/43-search-finds-a-title-the-way-people-type-it.md), Search finds a title the way people type
   it: "spiderman", "schindlers list" and "dune 2021" now find their films.
@@ -554,3 +554,7 @@ The verdict picker waits for the verdict, and a title that left the list shows i
 ## [2026-12-22] done | Brief 39: the Rate page uses the shared deck
 
 One hook for both decks (`useDeck.ts`) and one for OMDb's details (`useRecords.ts`). Nothing changes on screen. Web only deploy.
+
+## [2026-12-22] done | Brief 42: Undo takes back the card it names
+
+A failed Undo can be tried again on the same card, Undo waits for a slow save, and a card whose save is on its way isn't dealt again. Web only deploy.
