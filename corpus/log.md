@@ -477,7 +477,7 @@ From 8.3.5. GHSA-p4f5-76q4-ffq7 (critical): a dev server reachable from the netw
 Agents read this repo on 2026-12-22 for faults, dead code and structure, and each finding was read again in the code
 before it became a brief. Nothing was built.
 
-- [Brief 37](briefs/todo/37-undo-on-the-ratings-page-brings-back-the-last-rating.md), Undo on the Ratings page brings
+- [Brief 37](briefs/done/37-undo-on-the-ratings-page-brings-back-the-last-rating.md), Undo on the Ratings page brings
   back the last rating: Undo restored an older rating.
 - [Brief 38](briefs/todo/38-a-title-page-shows-the-rating-you-gave.md), A title page shows the rating you gave:
   opening a rated title showed no verdict.
@@ -523,3 +523,7 @@ A title with a rating, not interested or want to watch from any account stays in
 ## [2026-12-22] done | Brief 47: the log says what went wrong
 
 An unexpected fault is logged whole, with the method and the path but not the query. The reply to the browser is unchanged. Server only deploy.
+
+## [2026-12-22] done | Brief 37: Undo on the Ratings page brings back the last rating
+
+Rate from good to amazing, take the title off the list, press Undo: it comes back as amazing. Web only deploy.

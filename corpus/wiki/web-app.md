@@ -1,6 +1,6 @@
 ---
 summary: What the Lantern page is made of as of 2026-11-13 - the Base UI wrappers under web/src/components/ui/ (RadioGroup, ToggleGroup, Tabs, Button), which widget uses which, the rating page's key guard, where Base UI stops, and the look (the Lamplight redesign of 2026-11-13) - Tailwind 4 in one stylesheet, the family's token names with Lantern's values, the six-size type scale in two faces, light-dark() colour tokens and the Light / Dark / System switch on data-theme - and the Playwright and contrast checks.
-updated: 2026-12-02
+updated: 2026-12-22
 ---
 
 # The web app: controls and look
@@ -59,7 +59,7 @@ listens the same way, through `useDeck.ts`, and only while the deck is shown; th
 - `SwipeCard.tsx`: a pointer-drag card with no Base UI part.
 - The rating actions on `/rate` and in the Suggestions deck: buttons that act, not toggles.
 - The undo notice on the lists: a sticky `role=status` line that stays until the next change. A Base UI
-  toast would time out.
+  toast would time out. The list keeps the verdict saved last for each row, and Undo restores that one.
 - Text inputs (search, sign in): native.
 - Buttons that only act are `Button`, a thin wrapper on Base UI's Button with a `default`, a `primary` and a `link` look.
 - `Shell.tsx`'s section links: navigation with `aria-current`.

@@ -41,3 +41,9 @@ All settled. None is open.
 
 - Undo saves "amazing" in that test, and the row shows it.
 - `npm run check` exits 0. Deploy step: web only, the owner's.
+
+## Outcome (2026-12-22)
+
+Built in the commit ending in (brief 37). The Ratings and Watchlist lists keep the verdict saved last for each row. Undo restores it, and a row that comes back shows it. The new test fails when Undo restores the loaded rating.
+
+**Owner steps:** `node cli.ts lantern deploy` from the vps-deploy checkout (web only).

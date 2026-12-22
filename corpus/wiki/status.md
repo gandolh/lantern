@@ -74,7 +74,7 @@ that ([overview.md](overview.md)). **It is live.** 104 tests; typecheck and lint
 
 ## Open briefs
 
-37 to 40, filed 2026-12-22 by an improvements sweep, none built: Undo on Ratings, the verdict on a title page, one
+38 to 40, filed 2026-12-22 by an improvements sweep, not built: the verdict on a title page, one
 deck for Rate and Suggestions, and the Search tab. Brief 19 (the redesign) is built and on the board as ready for deploy.
 
 ## Todos

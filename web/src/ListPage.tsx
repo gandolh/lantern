@@ -25,6 +25,19 @@ export interface ListChoice {
   rating?: Rating;
 }
 
+/** The ratings saved on this page, which the loaded rows don't have, and the change Undo would take back. */
+interface Edits {
+  states: ReadonlyMap<string, TitleState | null>;
+  last: { row: ListRow; from: TitleState | null; to: TitleState | null } | null;
+}
+
+const NO_EDITS: Edits = { states: new Map(), last: null };
+
+function stateNow(states: Edits["states"], row: ListRow): TitleState | null {
+  const saved = states.get(row.title.imdbId);
+  return saved === undefined ? row.state : saved;
+}
+
 function belongs(choice: ListChoice, state: TitleState | null): boolean {
   if (state === null) return false;
   if (choice.list === "watchlist") return state === "want_to_watch";
@@ -56,7 +69,8 @@ export function TitleList({ choice, empty, tabs }: { choice: ListChoice; empty: 
   const first = useQuery(key, (signal) => fetchList(choice, kind, undefined, signal));
   const [more, setMore] = useState<{ key: string; rows: ListRow[]; next: string | null } | null>(null);
   const [gone, setGone] = useState<Set<string>>(new Set());
-  const [last, setLast] = useState<{ row: ListRow; to: TitleState | null } | null>(null);
+  const [edits, setEdits] = useState<Edits>(NO_EDITS);
+  const { states, last } = edits;
   const [loadingMore, setLoadingMore] = useState(false);
   const [undoFailed, setUndoFailed] = useState(false);
 
@@ -65,7 +79,7 @@ export function TitleList({ choice, empty, tabs }: { choice: ListChoice; empty: 
     setShownKey(key);
     setMore(null);
     setGone(new Set());
-    setLast(null);
+    setEdits(NO_EDITS);
   }
 
   const extra = more?.key === key ? more : null;
@@ -85,23 +99,27 @@ export function TitleList({ choice, empty, tabs }: { choice: ListChoice; empty: 
   };
 
   const changed = (row: ListRow, state: TitleState | null) => {
-    if (belongs(choice, state)) return;
+    const leaves = !belongs(choice, state);
+    setEdits((before) => ({
+      states: new Map(before.states).set(row.title.imdbId, state),
+      last: leaves ? { row, from: stateNow(before.states, row), to: state } : before.last,
+    }));
+    if (!leaves) return;
     setGone((all) => new Set(all).add(row.title.imdbId));
-    setLast({ row, to: state });
     setUndoFailed(false);
   };
 
   const undo = () => {
     if (!last) return;
-    const { row } = last;
-    saveState(row.title.imdbId, row.state).then(
+    const { row, from } = last;
+    saveState(row.title.imdbId, from).then(
       () => {
         setGone((all) => {
           const kept = new Set(all);
           kept.delete(row.title.imdbId);
           return kept;
         });
-        setLast(null);
+        setEdits((before) => ({ states: new Map(before.states).set(row.title.imdbId, from), last: null }));
       },
       () => setUndoFailed(true),
     );
@@ -153,7 +171,7 @@ export function TitleList({ choice, empty, tabs }: { choice: ListChoice; empty: 
           {rows.map((row) => (
             <TitleRow
               key={row.title.imdbId}
-              item={row}
+              item={{ ...row, state: stateNow(states, row) }}
               note={row.inPool ? undefined : <span className="text-ink-muted">No longer in Lantern’s list</span>}
               onChange={(state) => changed(row, state)}
             />
