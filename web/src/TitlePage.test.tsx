@@ -81,15 +81,17 @@ describe("the verdict on a title page", () => {
   });
 
   it("asks for the stored verdict of a title that left the list", async () => {
-    let answer: (res: Response) => void = () => undefined;
-    title = () => Promise.resolve(notListed());
+    let answer: ((res: Response) => void) | undefined;
+    title = () => new Promise((resolve) => setTimeout(() => resolve(notListed()), 50));
     state = () => new Promise((resolve) => (answer = resolve));
     render(<TitlePage id={ID} />);
 
+    // The record can draw the heading before the page has asked for the verdict.
     await screen.findByRole("heading", { level: 1, name: "A film" });
+    await vi.waitFor(() => expect(answer).toBeDefined());
     expect(amazing()).toBeNull();
 
-    answer(stored("amazing"));
+    answer?.(stored("amazing"));
     expect(await screen.findByRole("button", { name: "Amazing", pressed: true })).toBeDefined();
   });
 
