@@ -48,3 +48,14 @@ All settled. None is open.
 
 - In both tests the rating is selected, and the picker never appears without it first.
 - `npm run check` exits 0. Deploy step: web only, the owner's.
+
+## Outcome (2026-12-22)
+
+Built as written, in the commit ending in "(brief 38)".
+
+- `TitlePage.tsx` draws the picker from the title's state, or, after a 404, from `/v1/titles/:id/state`. Until one of
+  them has answered, a skeleton of the picker's size stands in its place. A failed state request says "Couldn’t load your
+  verdict." with a retry.
+- `TitlePage.test.tsx` is new; its three tests failed before the repair.
+- A title that is out of the list and has no OMDb record still shows "Not in Lantern’s list", with no picker.
+- The skeleton's size was not looked at in a browser. Web only deploy.

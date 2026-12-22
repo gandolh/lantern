@@ -1,11 +1,17 @@
-import type { OmdbRecord, PoolTitle, Scores, TitleState } from "@lantern/shared";
+import {
+  titleStateResponseSchema,
+  type OmdbRecord,
+  type PoolTitle,
+  type Scores,
+  type TitleState,
+} from "@lantern/shared";
 import { useEffect, type ReactNode } from "react";
 import { Button } from "./components/ui/Button";
 import { Facts } from "./Facts";
 import { ExternalIcon } from "./Icons";
 import { PAGE_TITLE, SECTION_CARD, SECTION_TITLE } from "./looks";
-import { Skel } from "./States";
-import { ApiError } from "./api";
+import { ErrorLine, Skel } from "./States";
+import { ApiError, request } from "./api";
 import { kindLabel, runtime, votes, years } from "./format";
 import { Link } from "./Link";
 import { Poster } from "./Poster";
@@ -24,6 +30,10 @@ export function TitlePage({ id }: { id: string }) {
   }, [name]);
 
   const missing = item.status === "error" && item.error instanceof ApiError && item.error.status === 404;
+  // A title that left the list can still have a verdict, so it is asked for on its own.
+  const stored = useQuery(missing ? id : null, (signal) =>
+    request("GET", `/v1/titles/${id}/state`, (v) => titleStateResponseSchema.parse(v), { signal }),
+  );
   if (item.status === "error" && !missing) {
     return (
       <section>
@@ -58,7 +68,7 @@ export function TitlePage({ id }: { id: string }) {
     <TitleView
       id={id}
       pool={pool?.title}
-      state={pool?.state ?? null}
+      verdict={<Verdict id={id} name={name ?? id} listed={pool} stored={stored} />}
       poolPoster={pool?.poster ?? false}
       record={found}
       recordQuery={record}
@@ -66,17 +76,47 @@ export function TitlePage({ id }: { id: string }) {
   );
 }
 
+/** The picker keeps the first state it is given, so it is drawn only once the state is known. */
+function Verdict({
+  id,
+  name,
+  listed,
+  stored,
+}: {
+  id: string;
+  name: string;
+  listed: { state: TitleState | null } | undefined;
+  stored: Query<{ row: { state: TitleState } | null }>;
+}) {
+  const known = listed ?? (stored.status === "ok" ? { state: stored.data.row?.state ?? null } : undefined);
+  if (known) return <StatePicker key={id} imdbId={id} state={known.state} title={name} />;
+  if (stored.status === "error") {
+    return (
+      <div className="grid justify-items-start gap-2">
+        <ErrorLine>Couldn’t load your verdict.</ErrorLine>
+        <Button onClick={stored.refresh}>Try again</Button>
+      </div>
+    );
+  }
+  return (
+    <div className="grid gap-2" aria-busy="true">
+      <Skel className="h-6 w-full wide:h-9" />
+      <Skel className="h-12 w-full wide:h-13" />
+    </div>
+  );
+}
+
 function TitleView({
   id,
   pool,
-  state,
+  verdict,
   poolPoster,
   record,
   recordQuery,
 }: {
   id: string;
   pool: PoolTitle | undefined;
-  state: TitleState | null;
+  verdict: ReactNode;
   poolPoster: boolean;
   record: OmdbRecord | null;
   recordQuery: Query<{ record: OmdbRecord | null }>;
@@ -148,7 +188,7 @@ function TitleView({
           <h2 id="verdict-heading" className={SECTION_TITLE}>
             Your verdict
           </h2>
-          <StatePicker key={id} imdbId={id} state={state} title={title} />
+          {verdict}
         </section>
 
         {record?.plot && (

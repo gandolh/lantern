@@ -74,9 +74,10 @@ that ([overview.md](overview.md)). **It is live.** 104 tests; typecheck and lint
 
 ## Open briefs
 
-38, 39 and 41 to 45, filed 2026-12-22 by two improvements sweeps, not built: the verdict on a title page, one deck for Rate and
-Suggestions, Suggestions after thirty, Undo on the cards, how Search matches, Back to your place in a
-list, and the counts on Ratings. 48 (a card on a short screen) waits [blocked](../briefs/blocked/48-on-a-short-screen-the-card-scrolls-under-a-finger.md) for the owner’s yes.
+39 and 41 to 45, filed 2026-12-22 by two improvements sweeps, not built: one deck for Rate and Suggestions,
+Suggestions after thirty, Undo on the cards, how Search matches, Back to your place in a list, and the counts on
+Ratings. 48 (a card on a short screen) is [blocked](../briefs/blocked/48-on-a-short-screen-the-card-scrolls-under-a-finger.md)
+for the owner’s yes.
 
 ## Todos
 
@@ -88,8 +89,8 @@ list, and the counts on Ratings. 48 (a card on a short screen) waits [blocked](.
 
 Lantern is deployed. What is left:
 
-1. Push, then `node cli.ts lantern all` from the vps-deploy checkout: briefs 37, 40, 46 and 47 are built and not yet
-   deployed (37 and 40 are the web page, 46 and 47 the server).
+1. Push, then `node cli.ts lantern all` from the vps-deploy checkout: briefs 37, 38, 40, 46 and 47 are built and not yet
+   deployed (37, 38 and 40 are the web page, 46 and 47 the server).
 2. About monthly, import the titles again in the container (`node server/dist/features/pool/cli.js`,
    `docs/owner-setup.md`).
 3. Choose a licence for the public repo, if any (none is set).

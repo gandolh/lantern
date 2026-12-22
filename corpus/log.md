@@ -479,7 +479,7 @@ before it became a brief. Nothing was built.
 
 - [Brief 37](briefs/done/37-undo-on-the-ratings-page-brings-back-the-last-rating.md), Undo on the Ratings page brings
   back the last rating: Undo restored an older rating.
-- [Brief 38](briefs/todo/38-a-title-page-shows-the-rating-you-gave.md), A title page shows the rating you gave:
+- [Brief 38](briefs/done/38-a-title-page-shows-the-rating-you-gave.md), A title page shows the rating you gave:
   opening a rated title showed no verdict.
 - [Brief 39](briefs/todo/39-the-rate-page-uses-the-shared-deck.md), The Rate page uses the shared deck: about 120
   lines of the swipe deck exist twice.
@@ -538,3 +538,7 @@ votes. [wiki/status.md](wiki/status.md) reads as a deployed app again, and a
 ## [2026-12-22] done | Brief 40: the Search tab clears the search
 
 A tap on the Search tab opens an empty search, and Back brings the words back. A failed "Show more" says so. Web only deploy.
+
+## [2026-12-22] done | Brief 38: a title page shows the rating you gave
+
+The verdict picker waits for the verdict, and a title that left the list shows its stored one. Web only deploy.
