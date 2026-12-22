@@ -18,12 +18,16 @@ comes first, the state is still unknown and `StatePicker` starts with `null`. It
 (`web/src/StatePicker.tsx:62`) and never takes the real one, so a rated film looks unrated. A tap on another rating
 then replaces the old one without the person knowing there was one.
 
+A title that left the list Lantern imported can have a verdict too. `GET /v1/titles/:id` answers 404 for it, while
+`GET /v1/titles/:id/state` still says "amazing". The page shows it as unrated. Run on 2026-12-22.
+
 ## Decisions
 
 All settled. None is open.
 
 - **The picker isn't drawn until the state is known.** Its place shows a skeleton of the same size, so nothing jumps.
-- **If the title isn't in the list Lantern imported**, the state is known to be empty and the picker shows.
+- **If the title isn't in the list Lantern imported** (a 404), the page asks `/v1/titles/:id/state` and draws the picker
+  with that answer.
 - **If loading the state failed**, the page says so where the picker would be, with a retry.
 
 ## Files you OWN
@@ -36,10 +40,11 @@ All settled. None is open.
 
 ## What to do
 
-1. Write the test: the record answers first, the title with a rating answers second.
+1. Write the test: the record answers first, the title with a rating answers second. Then one with a 404 for the title
+   and a stored "amazing".
 2. Pass on whether the state is known, and draw the picker only then.
 
 ## Acceptance
 
-- In that test the rating is selected, and the picker never appears without it first.
+- In both tests the rating is selected, and the picker never appears without it first.
 - `npm run check` exits 0. Deploy step: web only, the owner's.

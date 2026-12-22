@@ -489,3 +489,29 @@ before it became a brief. Nothing was built.
 ## [2026-12-22] maintenance | The guard reads the matched route
 
 `guardedPath` in `server/src/plugins/auth/index.ts` answers with the route the server matched when that route is under `/v1` or `/auth`, and with the request's own path otherwise. The session guard, the origin check on writes and the 401 in the API's shape all ask it. 330 tests, up from 326. Owner step: `node cli.ts lantern all` from vps-deploy; `all` because the page of 2026-12-21 waits for a deploy too.
+
+## [2026-12-22] todo | Briefs 41 to 48 filed: a deeper improvements sweep
+
+An agent read this repo and ran it on made-up data, and each finding was checked again in the code before it became a
+brief. Nothing was built.
+
+- [Brief 41](briefs/todo/41-suggestions-dont-run-dry-after-thirty.md), Suggestions don't run dry after thirty:
+  Suggestions keep coming after thirty skips or thirty verdicts.
+- [Brief 42](briefs/todo/42-undo-takes-back-the-card-it-names.md), Undo takes back the card it names: a failed Undo
+  can be tried again, and Undo no longer loses to a slow save.
+- [Brief 43](briefs/todo/43-search-finds-a-title-the-way-people-type-it.md), Search finds a title the way people type
+  it: "spiderman", "schindlers list" and "dune 2021" now find their films.
+- [Brief 44](briefs/todo/44-back-returns-to-your-place-in-the-list.md), Back returns to your place in the list: Back
+  from a title opens the list where you left it.
+- [Brief 45](briefs/todo/45-the-counts-on-ratings-follow-a-change.md), The counts on Ratings follow a change: the
+  numbers on the Ratings tabs change with the ratings, and the page asks for its list once.
+- [Brief 46](briefs/todo/46-an-import-keeps-the-titles-you-gave-a-verdict.md), An import keeps the titles you gave a
+  verdict: a rated title that falls under the vote limit keeps its page and still counts for suggestions.
+- [Brief 47](briefs/todo/47-the-log-says-what-went-wrong.md), The log says what went wrong: an unexpected fault is
+  logged with its message and its stack.
+- [Brief 48](briefs/blocked/48-on-a-short-screen-the-card-scrolls-under-a-finger.md), On a short screen the card scrolls
+  under a finger: on short phones, dragging the card up scrolls to the rest of the plot and no longer skips it for
+  good.
+
+Brief 38 was corrected the same day: a title outside the list can have a verdict, and the page asks for it. Brief 48
+changes a gesture the owner's swipe decision names, so it waits in `blocked/` for the owner's yes.
