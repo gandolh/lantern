@@ -28,6 +28,8 @@ export interface DeckOptions<T> {
   revert: (item: T, action: DeckAction) => Promise<void>;
   leave?: (item: T, action: DeckAction) => void;
   back?: (item: T, action: DeckAction) => void;
+  /** The page's own, for a page that can take the deck off the screen and put it back. */
+  notUndone?: NotUndone<T>;
 }
 
 export interface Deck<T> {
@@ -53,6 +55,9 @@ interface Done<T> {
   saved: Promise<boolean>;
 }
 
+/** What this page took back and the server still has, because the Undo failed. By the card's id. */
+export type NotUndone<T> = Map<string, Done<T>>;
+
 const succeeds = (request: Promise<void>): Promise<boolean> =>
   request.then(
     () => true,
@@ -74,6 +79,9 @@ export function useDeck<T>(options: DeckOptions<T>): Deck<T> {
   // The last request of each card that has one on its way. A card's next request waits for it.
   const onTheWay = useRef(new Map<string, Promise<boolean>>());
 
+  const [ownNotUndone] = useState<NotUndone<T>>(() => new Map());
+  const notUndone = options.notUndone ?? ownNotUndone;
+
   /** False when the card has a newer request, which then decides what the deck shows. */
   const ended = (id: string, request: Promise<boolean>): boolean => {
     if (onTheWay.current.get(id) !== request) return false;
@@ -84,6 +92,19 @@ export function useDeck<T>(options: DeckOptions<T>): Deck<T> {
   /** A card is in the list once, with its latest verdict. */
   const remember = (entry: Done<T>) =>
     setDone((all) => [...all.filter((other) => idOf(other.item) !== idOf(entry.item)).slice(-(UNDO_DEPTH - 1)), entry]);
+
+  /** Sends an Undo. One that fails is sent again before the card's next action. */
+  const takeBack = async (entry: Done<T>): Promise<boolean> => {
+    const undone = await succeeds(options.revert(entry.item, entry.action));
+    if (undone) notUndone.delete(idOf(entry.item));
+    else notUndone.set(idOf(entry.item), entry);
+    return undone;
+  };
+
+  const sayNotUndone = (entry: Done<T>) => {
+    remember(entry);
+    setSaveError(`Couldn’t undo "${nameOf(entry.item)}". Try again.`);
+  };
 
   const dealMore = useEffectEvent(() => {
     if (dealing.current || exhausted || loadError !== null) return;
@@ -125,8 +146,12 @@ export function useDeck<T>(options: DeckOptions<T>): Deck<T> {
     const item = current;
     const id = idOf(item);
     const before = onTheWay.current.get(id);
-    const save = () => options.save(item, action);
-    const saved = succeeds(before ? before.then(save) : save());
+    const save = async (): Promise<boolean> => {
+      const left = notUndone.get(id);
+      if (left && !(await takeBack(left))) return false;
+      return succeeds(options.save(item, action));
+    };
+    const saved = before ? before.then(save) : save();
     onTheWay.current.set(id, saved);
     setSaveError(null);
     setLeaving(direction);
@@ -146,7 +171,9 @@ export function useDeck<T>(options: DeckOptions<T>): Deck<T> {
         setDone((all) => all.filter((entry) => idOf(entry.item) !== id));
         setQueue((all) => (all.some((other) => idOf(other) === id) ? all : [item, ...all]));
         options.back?.(item, action);
-        setSaveError(`"${nameOf(item)}" didn’t save. Try again.`);
+        const left = notUndone.get(id);
+        if (left) sayNotUndone(left);
+        else setSaveError(`"${nameOf(item)}" didn’t save. Try again.`);
       }, LEAVE_MS);
     });
   };
@@ -160,12 +187,15 @@ export function useDeck<T>(options: DeckOptions<T>): Deck<T> {
     setQueue((all) => [item, ...all.filter((other) => idOf(other) !== id)]);
     setSaveError(null);
     options.back?.(item, action);
-    const undone = succeeds(saved.then((ok) => (ok ? options.revert(item, action) : undefined)));
+    const undone = saved.then((ok) => {
+      const left = ok ? last : notUndone.get(id);
+      return left ? takeBack(left) : true;
+    });
     onTheWay.current.set(id, undone);
-    void undone.then((ok) => {
-      if (!ended(id, undone) || ok) return;
-      remember(last);
-      setSaveError(`Couldn’t undo "${nameOf(item)}". Try again.`);
+    void undone.then(() => {
+      if (!ended(id, undone)) return;
+      const left = notUndone.get(id);
+      if (left) sayNotUndone(left);
     });
   };
 

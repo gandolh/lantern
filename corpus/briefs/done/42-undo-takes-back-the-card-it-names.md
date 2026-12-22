@@ -76,6 +76,9 @@ Suggestions deck has it too.
 - A deal names the held cards and those with a save on its way.
 - `RatePage.test.tsx` has seven more tests. The three the brief asks for and two of the others failed on the old hook.
 
-Left as it is: a skip after a failed Undo of a rating. The card then has both on the server, the rating and the skip.
+Since 2026-12-22, later the same day: the deck remembers a rating whose Undo failed, and sends the delete again before
+the card's next action, a skip included. If that fails too, the action isn't saved, the card comes back with "Couldn’t
+undo", and the next action tries once more. This holds on `/rate` and in Suggestions. On the server a skip never touches
+a state, so a rating given on another device stays.
 
 **Owner step:** `node cli.ts lantern deploy` from the vps-deploy checkout (web only).

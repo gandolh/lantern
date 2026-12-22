@@ -7,7 +7,7 @@ import { Link } from "./Link";
 import { ErrorLine, Loading } from "./States";
 import { SuggestionDeck } from "./SuggestionDeck";
 import { GridLoading, SuggestionGrid } from "./SuggestionGrid";
-import type { DeckAction } from "./useDeck";
+import type { DeckAction, NotUndone } from "./useDeck";
 import { useQuery } from "./useQuery";
 import { SuggestionKinds } from "./SuggestionKinds";
 import { savedView, ViewToggle, type SuggestionView } from "./ViewToggle";
@@ -18,6 +18,7 @@ export function SuggestionsPage({ kind }: { kind?: TitleKind }) {
   const [view, setView] = useState<SuggestionView>(savedView);
   const [gone, setGone] = useState<Set<string>>(new Set());
   const [skipped, setSkipped] = useState<Set<string>>(new Set());
+  const [notUndone] = useState<NotUndone<Suggestion>>(() => new Map());
   const list = useQuery(`suggestions:${kind ?? "all"}`, (signal) => suggestionsFor(kind, newestFirst(gone), signal));
 
   useEffect(() => {
@@ -64,6 +65,7 @@ export function SuggestionsPage({ kind }: { kind?: TitleKind }) {
           deal={deal}
           onLeave={(item, action) => mark(item, action, true)}
           onBack={(item, action) => mark(item, action, false)}
+          notUndone={notUndone}
         />
       ) : (
         <div className="mb-6">{kinds}</div>

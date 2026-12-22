@@ -68,9 +68,7 @@ and `card_skips`:
 - A title has at most one state per user: `awful`, `meh`, `good`, `amazing`, `not_interested`
   or `want_to_watch`. Setting one replaces the one before, so rating a title on the watchlist
   takes it off. Clearing deletes the row.
-- Setting a state drops a skip of that title, and a skip takes the title's state away: the last thing said about a
-  card holds, and a title never has both. Each pair of writes is one transaction. A dealt card has no state, so this
-  only shows when the Undo of a rating failed, or when the title was rated on another device in the meantime.
+- Setting a state drops a skip of that title. A skip never touches a state.
 - Every query is scoped to the signed-in user. Two accounts never see each other's rows. The one
   exception answers only yes or no: whether any account rates a title (`ratedByAnyone`), which
   decides whether its poster is kept in the posters folder.

@@ -8,7 +8,7 @@ import { iconButtonClass, LEVEL, RATING_BAR, ratingStepClass, STATE_LABELS } fro
 import { ErrorLine, Loading } from "./States";
 import { SwipeCard } from "./SwipeCard";
 import { saveState } from "./titlesApi";
-import { useDeck, type DeckAction } from "./useDeck";
+import { useDeck, type DeckAction, type NotUndone } from "./useDeck";
 import { useRecords } from "./useRecords";
 
 const LABELS = { right: "Want to watch", left: "Not interested", up: "Skip" };
@@ -26,14 +26,16 @@ export function SuggestionDeck({
   deal,
   onLeave,
   onBack,
+  notUndone,
 }: {
   first: readonly Suggestion[];
   kinds: ReactNode;
   deal: (held: string[]) => Promise<Suggestion[]>;
   onLeave: (item: Suggestion, action: DeckAction) => void;
   onBack: (item: Suggestion, action: DeckAction) => void;
+  notUndone: NotUndone<Suggestion>;
 }) {
-  const deck = useDeck({ first, idOf, nameOf, deal, save, revert, leave: onLeave, back: onBack });
+  const deck = useDeck({ first, idOf, nameOf, deal, save, revert, leave: onLeave, back: onBack, notUndone });
   const { current, next } = deck;
   const record = useRecords(current, next);
 

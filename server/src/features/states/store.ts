@@ -24,7 +24,6 @@ export interface StatesStore {
   counts(userId: string): StateCountsResponse["counts"];
   statesOf(userId: string, imdbIds: readonly string[]): Map<string, TitleState>;
   allStated(userId: string): Map<string, TitleState>;
-  /** Takes the title's state away, and answers whether it had one. */
   skip(userId: string, imdbId: string): boolean;
   unskip(userId: string, imdbId: string): boolean;
   skipped(userId: string): Set<string>;
@@ -70,12 +69,6 @@ export function createStatesStore(db: Db, now: () => number = Date.now): StatesS
     upsert.run(userId, imdbId, state, updatedAt);
     deleteSkip.run(userId, imdbId);
     return { imdbId, state, updatedAt };
-  });
-
-  // A card can still have a state here: its Undo failed, or it was set on another device.
-  const skip = db.transaction((userId: string, imdbId: string): boolean => {
-    insertSkip.run(userId, imdbId, now());
-    return deleteOne.run(userId, imdbId).changes > 0;
   });
 
   return {
@@ -132,7 +125,7 @@ export function createStatesStore(db: Db, now: () => number = Date.now): StatesS
     },
 
     allStated: (userId) => new Map(selectAll.all(userId).map((row) => [row.imdbId, row.state])),
-    skip: (userId, imdbId) => skip(userId, imdbId),
+    skip: (userId, imdbId) => insertSkip.run(userId, imdbId, now()).changes > 0,
     unskip: (userId, imdbId) => deleteSkip.run(userId, imdbId).changes > 0,
     skipped: (userId) => new Set(selectSkipped.all(userId).map((row) => row.imdbId)),
     ratedByAnyone: (imdbId) => selectRated.get(imdbId, ...RATINGS) !== undefined,

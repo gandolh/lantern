@@ -287,20 +287,6 @@ describe("posters of rated titles", () => {
     expect((await setState(null, other)).json()).toEqual({ cleared: false });
   });
 
-  it("removes both files when a skip ends the last rating", async () => {
-    const { poster, setState, files, app: started, cookie } = await startKept(amazonOnly());
-    await setState("good");
-    await poster("?size=thumb");
-    expect(files()).toHaveLength(2);
-    const skipped = await started.inject({
-      method: "POST",
-      url: "/lantern-api/v1/titles/tt1375666/skip",
-      headers: { cookie, origin: TEST_ORIGIN },
-    });
-    expect(skipped.statusCode).toBe(200);
-    expect(files()).toEqual([]);
-  });
-
   it("keeps the state change when the files can't be removed", async () => {
     const { setState } = await startKept(amazonOnly(), {
       posterStore: {

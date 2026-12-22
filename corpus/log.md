@@ -577,3 +577,10 @@ The deck and the grid both go on with the next thirty titles, and "Nothing left 
 ## [2026-12-22] done | Brief 43: search finds a title the way people type it
 
 A typed word also matches the title with its spaces taken out, and a last word that is a year also matches the first year. What was found before keeps its order. Server only deploy.
+
+## [2026-12-22] maintenance | A skip leaves the title's state alone again
+
+This takes back the first change of the entry "A skip after a failed Undo" above. A tab that had been open for two days
+could skip a card that was rated on the phone in the meantime, and that deleted the rating. Now the page whose own Undo
+failed remembers it, and sends the delete again before the card's next action, on `/rate` and in Suggestions. Server and web
+deploy.

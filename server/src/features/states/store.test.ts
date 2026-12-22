@@ -106,29 +106,13 @@ describe("skips", () => {
     expect(skippedNow()).toEqual([]);
   });
 
-  it("take the title's state away: the last thing said about a card holds", async () => {
-    const me = firstUserId();
-    const other = await signIn(t, "other");
-    await setState(tt(11), "good", other);
+  it("leave a verdict that was given elsewhere as it is", async () => {
     for (const state of ["good", "want_to_watch"]) {
       await setState(tt(11), state);
       expect((await call({ method: "POST", url: `/lantern-api/v1/titles/${tt(11)}/skip` })).statusCode).toBe(200);
-      expect(await getState(tt(11))).toBeNull();
-      expect([...t.states.skipped(me)]).toEqual([tt(11)]);
+      expect(await getState(tt(11))).toEqual({ imdbId: tt(11), state, updatedAt: clock });
     }
-    expect((await getState(tt(11), other))?.state).toBe("good");
   });
-
-  it.each(["INSERT ON card_skips", "DELETE ON title_states"])(
-    "change nothing when one of the two writes fails: %s",
-    async (write) => {
-      await setState(tt(11), "good");
-      t.db.exec(`CREATE TRIGGER full_disk BEFORE ${write} BEGIN SELECT RAISE(ABORT, 'the disk is full'); END`);
-      expect((await call({ method: "POST", url: `/lantern-api/v1/titles/${tt(11)}/skip` })).statusCode).toBe(500);
-      expect((await getState(tt(11)))?.state).toBe("good");
-      expect(t.states.skipped(firstUserId()).size).toBe(0);
-    },
-  );
 });
 
 describe("the list", () => {

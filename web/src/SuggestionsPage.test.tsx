@@ -27,6 +27,8 @@ const suggestion = (n: number): Suggestion => ({
 class FakeServer {
   readonly states = new Map<string, TitleState>();
   failing = false;
+  /** This many of the next Undos get no answer. */
+  lostUndos = 0;
   private readonly count: number;
 
   constructor(count: number) {
@@ -46,7 +48,13 @@ class FakeServer {
       return Response.json({ suggestions, rated: 6, liked: 3 });
     }
     const id = pathname.split("/").at(-2) ?? "";
-    if (init.method === "DELETE") return Response.json({ cleared: this.states.delete(id) });
+    if (init.method === "DELETE") {
+      if (this.lostUndos > 0) {
+        this.lostUndos -= 1;
+        throw new TypeError("Failed to fetch");
+      }
+      return Response.json({ cleared: this.states.delete(id) });
+    }
     const { state } = JSON.parse(init.body as string) as { state: TitleState };
     this.states.set(id, state);
     return Response.json({ imdbId: id, state, updatedAt: 1 });
@@ -123,6 +131,60 @@ describe("the deck, once its thirty titles are skipped", { timeout: 30_000 }, ()
     await skip(211, 230);
     await showing(11);
     expect(screen.queryByText(NOTHING_LEFT)).toBeNull();
+  });
+});
+
+describe("a rating in the deck whose Undo failed", { timeout: 30_000 }, () => {
+  const NOT_UNDONE = 'Couldn’t undo "Film 1". Try again.';
+
+  async function rateAndLoseUndos(lost: number) {
+    open("deck", 5);
+    await showing(1);
+    await press("3");
+    await showing(2);
+    expect([...server.states]).toEqual([[idOf(1), "good"]]);
+    server.lostUndos = lost;
+    await press("z");
+    await showing(1);
+    expect((await screen.findByRole("alert")).textContent).toBe(NOT_UNDONE);
+  }
+
+  it("is taken back before a skip", async () => {
+    await rateAndLoseUndos(1);
+    await press("ArrowUp");
+    await showing(2);
+    expect(server.states.size).toBe(0);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("gives way to the next verdict", async () => {
+    await rateAndLoseUndos(1);
+    await press("1");
+    await showing(2);
+    expect([...server.states]).toEqual([[idOf(1), "awful"]]);
+  });
+
+  it("says so again when a skip can't take it back, and the next skip does", async () => {
+    await rateAndLoseUndos(2);
+    await press("ArrowUp");
+    await act(() => vi.advanceTimersByTimeAsync(200));
+    await showing(1);
+    expect(screen.getByRole("alert").textContent).toBe(NOT_UNDONE);
+    expect(server.states.size).toBe(1);
+
+    await press("ArrowUp");
+    await showing(2);
+    expect(server.states.size).toBe(0);
+  });
+
+  it("is still taken back after a look at the grid", async () => {
+    await rateAndLoseUndos(1);
+    fireEvent.click(screen.getByRole("radio", { name: "Grid" }));
+    fireEvent.click(await screen.findByRole("radio", { name: "Deck" }));
+    await showing(1);
+    await press("ArrowUp");
+    await showing(2);
+    expect(server.states.size).toBe(0);
   });
 });
 

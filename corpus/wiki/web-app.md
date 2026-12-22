@@ -33,6 +33,10 @@ answered, or nothing if that save failed. An Undo that fails goes back on top of
 same card, unless the card has a new verdict by then. A deal names the cards the deck holds and those whose save is
 still on its way.
 
+The server still has a rating whose Undo failed, so the deck keeps it in `notUndone` and sends the delete again before
+the card's next action, a skip included. If that fails too, the action isn't saved: the card comes back with "Couldn’t
+undo", and the next action tries once more. `SuggestionsPage` holds the map, so a look at the grid doesn't lose it.
+
 ## Which widget is made of what
 
 | Widget | Where | Wrapper | Keys |

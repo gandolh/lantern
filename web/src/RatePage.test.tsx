@@ -294,6 +294,79 @@ describe("Undo on the Rate page while the network is slow or fails", () => {
     expect(screen.getByRole("button", { name: /Undo/ }).hasAttribute("disabled")).toBe(true);
   });
 
+  it.each(["before", "after"])("takes the rating back when its Undo fails %s the card is skipped", async (when) => {
+    const user = userEvent.setup();
+    const held = holdFirst("DELETE");
+    await rateTwo(user);
+    await user.keyboard("z");
+    await showing("Silver Echo");
+    await waitFor(() => expect(saves()).toContain(undoFor(2)));
+    if (when === "before") {
+      held.lose();
+      await screen.findByRole("alert");
+    }
+    await user.keyboard("{ArrowUp}");
+    await showing("Little Clock");
+    held.lose();
+    await waitFor(() => expect([...server.skips]).toEqual(["tt0000002"]));
+    expect([...server.states]).toEqual([["tt0000001", "good"]]);
+    expect(saves()).toEqual(["PUT tt0000001", "PUT tt0000002", undoFor(2), undoFor(2)]);
+    await settle();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("neither skips nor rates a card while its old rating can't be taken back, and says so", async () => {
+    const user = userEvent.setup();
+    let lost = 3;
+    server.before = ({ method, path }) =>
+      method === "DELETE" && path.endsWith("/state") && lost-- > 0
+        ? Promise.reject(new TypeError("Failed to fetch"))
+        : undefined;
+    await rateTwo(user);
+    await user.keyboard("z");
+    for (const key of ["{ArrowUp}", "1"]) {
+      expect((await screen.findByRole("alert")).textContent).toBe('Couldn’t undo "Silver Echo". Try again.');
+      await showing("Silver Echo");
+      await user.keyboard(key);
+      await showing("Little Clock");
+    }
+    expect((await screen.findByRole("alert")).textContent).toBe('Couldn’t undo "Silver Echo". Try again.');
+    await showing("Silver Echo");
+    expect(server.skips.size).toBe(0);
+    expect(server.states.get("tt0000002")).toBe("amazing");
+
+    await user.keyboard("1");
+    await showing("Little Clock");
+    await waitFor(() => expect(server.states.get("tt0000002")).toBe("awful"));
+    await settle();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("takes the rating back when Undo is pressed on the skip that couldn't", async () => {
+    const user = userEvent.setup();
+    let undos = 0;
+    let loseSecond: () => void = () => undefined;
+    server.before = ({ method, path }) => {
+      if (method !== "DELETE" || !path.endsWith("/state")) return undefined;
+      undos += 1;
+      if (undos === 1) return Promise.reject(new TypeError("Failed to fetch"));
+      if (undos === 2) return new Promise((_, reject) => (loseSecond = () => reject(new TypeError("Failed to fetch"))));
+      return undefined;
+    };
+    await rateTwo(user);
+    await user.keyboard("z");
+    await screen.findByRole("alert");
+    await user.keyboard("{ArrowUp}");
+    await showing("Little Clock");
+    await user.keyboard("z");
+    await showing("Silver Echo");
+    loseSecond();
+    await waitFor(() => expect([...server.states]).toEqual([["tt0000001", "good"]]));
+    await settle();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(server.skips.size).toBe(0);
+  });
+
   it("sends the Undo after the save it takes back has answered", async () => {
     const user = userEvent.setup();
     const held = holdFirst("PUT");

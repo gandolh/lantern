@@ -63,8 +63,7 @@ export const stateRoutes: FastifyPluginAsyncZod<StateRoutesOptions> = async (app
     "/v1/titles/:id/skip",
     { schema: { params: titleParamsSchema, response: { 200: skipResponseSchema } } },
     async (request) => {
-      const cleared = states.skip(currentUserId(request), request.params.id);
-      if (cleared) afterLastRating(request.params.id, request.log);
+      states.skip(currentUserId(request), request.params.id);
       return { skipped: true };
     },
   );
