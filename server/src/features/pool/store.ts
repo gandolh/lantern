@@ -44,6 +44,10 @@ export interface Pool {
 
 const BATCH = 300;
 
+/** "schindler s list" as "schindlerslist", which holds every word of the title and "schindlers" too. */
+const WITHOUT_SPACES = "replace(search_title, ' ', '')";
+const YEAR = /^(1[89]|20)\d\d$/;
+
 export function createPool(db: Db): Pool {
   const counts = db.prepare<[], { kind: TitleKind; n: number }>("SELECT kind, count(*) AS n FROM titles GROUP BY kind");
   const last = db.prepare<[], { importedAt: number; minVotes: number }>(
@@ -69,18 +73,24 @@ export function createPool(db: Db): Pool {
       const normalised = normaliseTitle(query);
       const words = normalised.split(" ").filter((word) => word !== "");
       if (words.length === 0) return [];
-      const where = words.map(() => "search_title LIKE ?");
-      const params: (string | number)[] = words.map((word) => `%${word}%`);
+      // The words are letters and digits only, so nothing in them is a wildcard to LIKE.
+      const patterns = words.map((word) => `%${word}%`);
+      const lastWord = words.at(-1) ?? "";
+      const year = words.length > 1 && YEAR.test(lastWord) ? Number(lastWord) : null;
+      const holdsWord = `${WITHOUT_SPACES} LIKE ?`;
+      const where = [...words.slice(1).map(() => holdsWord), `(${holdsWord} OR start_year = ?)`];
+      const params: (string | number | null)[] = [...patterns, year];
       if (kind !== undefined) {
         where.push("kind = ?");
         params.push(kind);
       }
+      const wholeWords = words.map(() => "search_title LIKE ?").join(" AND ");
       return db
-        .prepare<(string | number)[], PoolRow>(
+        .prepare<(string | number | null)[], PoolRow>(
           `SELECT ${POOL_COLUMNS} FROM titles WHERE ${where.join(" AND ")}
-           ORDER BY search_title = ? DESC, search_title LIKE ? DESC, votes DESC LIMIT ?`,
+           ORDER BY search_title = ? DESC, search_title LIKE ? DESC, (${wholeWords}) DESC, votes DESC LIMIT ?`,
         )
-        .all(...params, normalised, `${normalised}%`, limit);
+        .all(...params, normalised, `${normalised}%`, ...patterns, limit);
     },
     getMany(imdbIds) {
       const found = new Map<string, PoolRow>();

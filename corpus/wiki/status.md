@@ -44,7 +44,8 @@ that ([overview.md](overview.md)). **It is live.** 104 tests; typecheck and lint
   right want to watch, left not interested, up skip; ratings are taps; Undo and keys (1-4,
   arrows, Z) ([decisions.md](decisions.md)).
 - **Search and the title page** (2026-11-04). `GET /v1/search` over the pool (exact title first,
-  then prefix, then the rest, most-voted first; accents and case ignored), `GET /v1/titles/:id`;
+  then prefix, then the rest, most-voted first; accents and case ignored; since 2026-12-22 also without the
+  title's spaces and by year, [titles.md](titles.md)), `GET /v1/titles/:id`;
   the search page, the state picker (four ratings, want to watch, not interested; tap again to
   clear) and a title page from the pool's facts. No outside call.
 - **Title pool** (2026-11-04). `npm run titles:import -w @lantern/server` (in the container:
@@ -75,8 +76,8 @@ that ([overview.md](overview.md)). **It is live.** 104 tests; typecheck and lint
 
 ## Open briefs
 
-43, 44 and 45, filed 2026-12-22 by two improvements sweeps, not built: how Search matches, Back to your place in a
-list, and the counts on Ratings. 48 (a card on a short screen) is [blocked](../briefs/blocked/48-on-a-short-screen-the-card-scrolls-under-a-finger.md)
+44 and 45, filed 2026-12-22 by two improvements sweeps, not built: Back to your place in a list, and the counts on
+Ratings. 48 (a card on a short screen) is [blocked](../briefs/blocked/48-on-a-short-screen-the-card-scrolls-under-a-finger.md)
 for the owner’s yes.
 
 ## Todos
@@ -87,8 +88,8 @@ for the owner’s yes.
 
 Lantern is deployed. What is left:
 
-1. Push, then `node cli.ts lantern all` from the vps-deploy checkout: briefs 37 to 42, 46 and 47 are built and not
-   yet deployed (46 and 47 are the server, 41 both, the others the web page).
+1. Push, then `node cli.ts lantern all` from the vps-deploy checkout: briefs 37 to 43, 46 and 47 are built and not
+   yet deployed (43, 46 and 47 are the server, 41 both, the others the web page).
 2. About monthly, import the titles again in the container (`node server/dist/features/pool/cli.js`,
    `docs/owner-setup.md`).
 3. Choose a licence for the public repo, if any (none is set).

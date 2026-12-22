@@ -69,6 +69,16 @@ of the same shape (3 million lines) the peak fell from 565 MiB to 246 MiB, and t
 finishes inside a 128 MiB heap. The real import was not run a second time (one heavy run was
 the rule); the next one prints its own peak.
 
+## Search
+
+`GET /v1/search?q=&kind=` (`search` in [store.ts](../../server/src/features/pool/store.ts)) reads the normalised copy, at
+most thirty titles. Every typed word must be in the title, and a word also matches the title with its spaces taken out:
+"Schindler's List" is stored as `schindler s list`, and `schindlers` is in `schindlerslist`. A last word from 1800 to
+2099, with another word before it, also matches the first year, so `dune 2021` finds one of the two. The order is the
+exact title, titles that start with the words, titles that hold them all, then the ones found only without spaces or by
+year, each most-voted first, so "hero" inside "the rose" comes after every real one. There is no index: on 65,732 made-up
+titles a search took 32 ms (median, on a busy machine) against 16 ms with the plain match before 2026-12-22.
+
 ## Credit
 
 IMDb's terms ask for this line, word for word, which Lantern shows in the footer and on the

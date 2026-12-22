@@ -499,7 +499,7 @@ brief. Nothing was built.
   Suggestions keep coming after thirty skips or thirty verdicts.
 - [Brief 42](briefs/done/42-undo-takes-back-the-card-it-names.md), Undo takes back the card it names: a failed Undo
   can be tried again, and Undo no longer loses to a slow save.
-- [Brief 43](briefs/todo/43-search-finds-a-title-the-way-people-type-it.md), Search finds a title the way people type
+- [Brief 43](briefs/done/43-search-finds-a-title-the-way-people-type-it.md), Search finds a title the way people type
   it: "spiderman", "schindlers list" and "dune 2021" now find their films.
 - [Brief 44](briefs/todo/44-back-returns-to-your-place-in-the-list.md), Back returns to your place in the list: Back
   from a title opens the list where you left it.
@@ -573,3 +573,7 @@ A failed Undo can be tried again on the same card, Undo waits for a slow save, a
 ## [2026-12-22] done | Brief 41: suggestions don't run dry after thirty
 
 The deck and the grid both go on with the next thirty titles, and "Nothing left to suggest" shows only when the server has none. `GET /v1/suggestions` takes `exclude`. Server and web deploy, together.
+
+## [2026-12-22] done | Brief 43: search finds a title the way people type it
+
+A typed word also matches the title with its spaces taken out, and a last word that is a year also matches the first year. What was found before keeps its order. Server only deploy.

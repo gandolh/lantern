@@ -51,3 +51,22 @@ All settled. None is open.
 - Every case finds its title, and what is found today is still found in the same order.
 - `hero` gives "Hero" before "The Rose".
 - `npm run check` exits 0. Deploy step: server only, the owner's.
+
+## Outcome (2026-12-22)
+
+Built as written, in the commit ending in "(brief 43)", in `search` of `server/src/features/pool/store.ts` alone. How a
+search matches now is in [titles.md](../../wiki/titles.md), "Search".
+
+- The query looks for each word in the title without its spaces only: a word found in the stored title is found there
+  too. The stored title with its spaces decides the order.
+- `%` and `_` never reach `LIKE`, since `normaliseTitle` keeps letters and digits only. Typed alone they find nothing, and the test
+  says so.
+- `routes.test.ts` holds the table of cases, one test for the order and one for a year together with a kind.
+
+A trial on 65,732 made-up titles: over 300 searches the median went from 16 to 32 ms and the 95th percentile from 25 to
+45 ms, on a busy machine. None of the 300 lost or reordered what it found before.
+
+Not tried on the real pool: a short word such as `mash` also sits inside other words ("Smash"), and those come first by
+the order above. If thirty or more titles hold it that way, "M*A*S*H" falls off the end.
+
+**Owner step:** `node cli.ts lantern server` from the vps-deploy checkout.
