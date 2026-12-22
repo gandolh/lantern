@@ -50,3 +50,9 @@ All settled. None is open.
 - The line has the message, a stack that names the file, the method and the path. The answer has none of them.
 - The key isn't in any log line of the second test.
 - `npm run check` exits 0. Deploy step: server only, the owner's.
+
+## Outcome (2026-12-22)
+
+Built in the commit ending in (brief 47). An unhandled error is logged with its message, stack and cause, the method and the path without its query. Two tests: a route that throws, and an OMDb call whose `fetch` fails with the address in its message, which keeps the key out of every log line. The README and the status page no longer say Lantern isn't deployed.
+
+**Owner steps:** `node cli.ts lantern server` from the vps-deploy checkout.

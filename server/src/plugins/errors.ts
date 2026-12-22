@@ -31,7 +31,9 @@ export const errorsPlugin: FastifyPluginAsync = fp(
       }
       const status = error.statusCode ?? 500;
       if (status >= 500) {
-        request.log.error({ err: { name: error.name, code: error.code } }, "unhandled error");
+        // The query stays out of the line: it holds what someone searched for.
+        const path = request.url.split("?", 1)[0];
+        request.log.error({ err: error, method: request.method, path }, "unhandled error");
         return fail(reply, 500, { code: "internal", message: "Lantern hit an error; see its log" });
       }
       const message =

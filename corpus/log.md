@@ -507,7 +507,7 @@ brief. Nothing was built.
   numbers on the Ratings tabs change with the ratings, and the page asks for its list once.
 - [Brief 46](briefs/done/46-an-import-keeps-the-titles-you-gave-a-verdict.md), An import keeps the titles you gave a
   verdict: a rated title that falls under the vote limit keeps its page and still counts for suggestions.
-- [Brief 47](briefs/todo/47-the-log-says-what-went-wrong.md), The log says what went wrong: an unexpected fault is
+- [Brief 47](briefs/done/47-the-log-says-what-went-wrong.md), The log says what went wrong: an unexpected fault is
   logged with its message and its stack.
 - [Brief 48](briefs/blocked/48-on-a-short-screen-the-card-scrolls-under-a-finger.md), On a short screen the card scrolls
   under a finger: on short phones, dragging the card up scrolls to the rest of the plot and no longer skips it for
@@ -519,3 +519,7 @@ changes a gesture the owner's swipe decision names, so it waits in `blocked/` fo
 ## [2026-12-22] done | Brief 46: an import keeps the titles you gave a verdict
 
 A title with a rating, not interested or want to watch from any account stays in the pool, with the new numbers, or with its old row when IMDb no longer has it. Server only deploy.
+
+## [2026-12-22] done | Brief 47: the log says what went wrong
+
+An unexpected fault is logged whole, with the method and the path but not the query. The reply to the browser is unchanged. Server only deploy.

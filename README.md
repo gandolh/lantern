@@ -8,7 +8,7 @@ the title you liked that put it there. A one-person take on taste.io, self-hoste
 </p>
 
 **Status:** Personal tool. The first version was built on 2026-11-04 and redesigned ("Lamplight") on
-2026-11-13. Not deployed yet; putting it on a VPS is in [docs/owner-setup.md](docs/owner-setup.md).
+2026-11-13. It is live; how it is deployed is in [docs/owner-setup.md](docs/owner-setup.md).
 The images show `main` on 2026-12-06.
 
 The magic lantern was the projector before cinema.

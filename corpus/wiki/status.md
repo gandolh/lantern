@@ -1,6 +1,6 @@
 ---
-summary: Where Lantern stands, per area, as of 2026-11-11. The first version is built (briefs 01-14), on OMDb plus IMDb's files after the owner dropped TMDB the same day; not deployed. Each area as built, the Lamplight redesign (2026-11-13), the house-style harness (2026-11-11), the checks, the todo (bump @fastify/static), and the owner's next steps in order (push, deploy the static client, Ward registration, two secrets, the vps-deploy stack, the title import, the account).
-updated: 2026-12-05
+summary: Where Lantern stands, per area, as of 2026-11-11. The first version is built (briefs 01-14), on OMDb plus IMDb's files after the owner dropped TMDB the same day; live. Each area as built, the Lamplight redesign (2026-11-13), the house-style harness (2026-11-11), the checks, the todo (bump @fastify/static), and the owner's next steps in order (push, deploy the static client, Ward registration, two secrets, the vps-deploy stack, the title import, the account).
+updated: 2026-12-22
 ---
 
 # Status
@@ -8,8 +8,7 @@ updated: 2026-12-05
 _2026-11-04_. **The first version is built**: briefs 01 to 14, all on 2026-11-04. The owner
 settled it in a grill ([decisions.md](decisions.md)), then dropped TMDB the same day for OMDb
 plus IMDb's non-commercial files ("Revisited"), and briefs 07 to 14 were rewritten and built on
-that ([overview.md](overview.md)). **Not deployed**, and the container image was never built
-on the shared machine. 104 tests; typecheck and lint clean. The owner pushes.
+that ([overview.md](overview.md)). **It is live.** 104 tests; typecheck and lint clean. The owner pushes.
 
 ## By area
 
@@ -59,7 +58,7 @@ on the shared machine. 104 tests; typecheck and lint clean. The owner pushes.
   as a poster grid with a deck view (2026-12-02; the comps drew one ranked column of horizontal cards), the rating bar of four level meters, and the Light / Dark / System
   switch on the account page ([docs/design.md](../../docs/design.md), [web-app.md](web-app.md)). Contrast
   is tested over the tokens and Playwright specs cover the focus ring, reduced motion, 390 px overflow, the
-  theme switch and the swipe card. Built, not deployed. The mode is kept under `lantern.theme`, carrying a bare
+  theme switch and the swipe card. Live. The mode is kept under `lantern.theme`, carrying a bare
   `theme` over once (2026-11-26).
 - **Research** (2026-10-28 to 2026-11-04, done). taste.io and the stack in
   [research.md](research.md); TMDB and OMDb, their endpoints and terms, in
@@ -67,7 +66,7 @@ on the shared machine. 104 tests; typecheck and lint clean. The owner pushes.
 
 ## Quality harness
 
-- **Server structure** (2026-11-11). `server.ts` listens, `app.ts` builds, `config.ts` alone reads the environment, `plugins/` and `features/<name>/` hold the rest, every route declares its zod schemas through the type provider, and tests build the app with `buildTestApp` ([architecture.md](architecture.md)). The container now starts `node server/dist/server.js`; the import and source-check CLIs sit in their features. Built, not deployed.
+- **Server structure** (2026-11-11). `server.ts` listens, `app.ts` builds, `config.ts` alone reads the environment, `plugins/` and `features/<name>/` hold the rest, every route declares its zod schemas through the type provider, and tests build the app with `buildTestApp` ([architecture.md](architecture.md)). The container now starts `node server/dist/server.js`; the import and source-check CLIs sit in their features. Live.
 - **House style** (2026-11-11). Prettier at 120, the house ESLint config, `npm run check` and
   `check:fast`, the root `CLAUDE.md` and `.claude/rules/` ([decisions.md](decisions.md)). 104 tests.
   `check-base-ui` runs strict since brief 17 (0 findings) with ESLint's `better-tailwindcss` rules on;
