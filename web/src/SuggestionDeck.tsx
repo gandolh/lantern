@@ -1,5 +1,5 @@
-import { RATINGS, type OmdbRecord, type Suggestion } from "@lantern/shared";
-import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
+import { RATINGS, type Suggestion } from "@lantern/shared";
+import type { ReactNode } from "react";
 import { Button } from "./components/ui/Button";
 import { CardFace, Key } from "./CardFace";
 import { BlockIcon, BookmarkIcon, Meter, UndoIcon } from "./Icons";
@@ -7,8 +7,9 @@ import { Link } from "./Link";
 import { iconButtonClass, LEVEL, RATING_BAR, ratingStepClass, STATE_LABELS } from "./StatePicker";
 import { ErrorLine, Loading } from "./States";
 import { SwipeCard } from "./SwipeCard";
-import { getRecord, saveState } from "./titlesApi";
+import { saveState } from "./titlesApi";
 import { useDeck, type DeckAction } from "./useDeck";
+import { useRecords } from "./useRecords";
 
 const LABELS = { right: "Want to watch", left: "Not interested", up: "Skip" };
 
@@ -33,23 +34,8 @@ export function SuggestionDeck({
   onBack: (item: Suggestion, action: DeckAction) => void;
 }) {
   const deck = useDeck({ first, idOf, nameOf, deal, save, revert, leave: onLeave, back: onBack });
-  const [records, setRecords] = useState<Record<string, OmdbRecord | null | "error">>({});
-  const asked = useRef(new Set<string>());
   const { current, next } = deck;
-
-  const askRecord = useEffectEvent((item: Suggestion | undefined) => {
-    if (!item || asked.current.has(idOf(item))) return;
-    const id = idOf(item);
-    asked.current.add(id);
-    getRecord(id).then(
-      ({ record }) => setRecords((all) => ({ ...all, [id]: record })),
-      () => setRecords((all) => ({ ...all, [id]: "error" })),
-    );
-  });
-  useEffect(() => {
-    askRecord(current);
-    askRecord(next);
-  }, [current, next]);
+  const record = useRecords(current, next);
 
   return (
     <>
@@ -82,7 +68,7 @@ export function SuggestionDeck({
               <SwipeCard key={idOf(current)} labels={LABELS} onSwipe={deck.swipe} leaving={deck.leaving}>
                 <CardFace
                   card={{ ...current, record: null }}
-                  record={records[idOf(current)]}
+                  record={record}
                   note={
                     <>
                       Because you liked{" "}

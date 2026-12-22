@@ -50,3 +50,26 @@ All settled. None is open.
 - Those tests pass before and after the move, unchanged.
 - `RatePage.tsx` has no queue, undo or key handling of its own.
 - `npm run check` exits 0. Deploy step: web only, the owner's.
+
+## Outcome (2026-12-22)
+
+Built as written, in the commit ending in "(brief 39)". `RatePage.tsx` has no queue, undo or key handling left, and
+nothing changes on screen. `RatePage.test.tsx` is new: its seven tests ran against the old page first and passed
+unchanged after the move, and each fails when the line it guards is broken.
+
+What differed between the two copies, and where it is now:
+
+| | The Rate page | `useDeck` before | Now |
+|---|---|---|---|
+| When it asks for more | two cards left | none left | `lowWater`: 2 for Rate, 0 for Suggestions |
+| The cards it holds | named in the request, and filtered from the answer | filtered only | `deal` gets their ids; Suggestions ignores them |
+| Another kind | empties the queue, asks again, drops late answers, keeps the Undo list | none: Suggestions mounts a new deck | `reset()` |
+| A skip | saved, and taken back on Undo | whatever the page passes | the page's own `save` and `revert` |
+| Telling the page what left | no | `leave` and `back` | unchanged, Rate passes neither |
+| A card that comes with its record | shown at once, not looked up | not possible | `useRecords` handles both |
+
+- The Context says the page asks "while three cards are left". It asked below three, so with two left, and still does.
+- One fault went away with the copy: an answer from before a kind change also cleared the new deck's "asking" flag,
+  so the page could ask twice. No one could see it.
+
+**Owner step:** `node cli.ts lantern deploy` from the vps-deploy checkout (web only).

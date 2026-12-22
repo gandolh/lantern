@@ -481,7 +481,7 @@ before it became a brief. Nothing was built.
   back the last rating: Undo restored an older rating.
 - [Brief 38](briefs/done/38-a-title-page-shows-the-rating-you-gave.md), A title page shows the rating you gave:
   opening a rated title showed no verdict.
-- [Brief 39](briefs/todo/39-the-rate-page-uses-the-shared-deck.md), The Rate page uses the shared deck: about 120
+- [Brief 39](briefs/done/39-the-rate-page-uses-the-shared-deck.md), The Rate page uses the shared deck: about 120
   lines of the swipe deck exist twice.
 - [Brief 40](briefs/done/40-the-search-tab-clears-the-search.md), The Search tab clears the search: the tab jumped
   back to the old words, and a failed "Show more" was silent.
@@ -550,3 +550,7 @@ The verdict picker waits for the verdict, and a title that left the list shows i
   old pool whole, since then the file itself has changed.
 - Changing the kind or the tab of a list while "Show more" is loading drops that request, so the button works at once
   and the late titles don't land in the new list.
+
+## [2026-12-22] done | Brief 39: the Rate page uses the shared deck
+
+One hook for both decks (`useDeck.ts`) and one for OMDb's details (`useRecords.ts`). Nothing changes on screen. Web only deploy.

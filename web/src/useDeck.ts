@@ -20,7 +20,9 @@ export interface DeckOptions<T> {
   first: readonly T[];
   idOf: (item: T) => string;
   nameOf: (item: T) => string;
-  deal: () => Promise<T[]>;
+  /** Asks for more once this many cards, or fewer, are left. */
+  lowWater?: number;
+  deal: (held: string[]) => Promise<T[]>;
   save: (item: T, action: DeckAction) => Promise<void>;
   revert: (item: T, action: DeckAction) => Promise<void>;
   leave?: (item: T, action: DeckAction) => void;
@@ -39,6 +41,8 @@ export interface Deck<T> {
   rate: (state: TitleState) => void;
   undo: () => void;
   retry: () => void;
+  /** Empties the deck for another kind of card. Undo keeps its list. */
+  reset: () => void;
 }
 
 interface Done<T> {
@@ -47,21 +51,25 @@ interface Done<T> {
 }
 
 export function useDeck<T>(options: DeckOptions<T>): Deck<T> {
-  const { idOf, nameOf } = options;
+  const { idOf, nameOf, lowWater = 0 } = options;
   const [queue, setQueue] = useState<T[]>(() => [...options.first]);
   const [done, setDone] = useState<Done<T>[]>([]);
   const [leaving, setLeaving] = useState<SwipeDirection | null>(null);
   const [exhausted, setExhausted] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const fetching = useRef(false);
+  const [round, setRound] = useState(0);
+  // The deal on its way. An answer to any other one is from before a reset and is dropped.
+  const dealing = useRef<object | null>(null);
 
   const dealMore = useEffectEvent(() => {
-    if (fetching.current || exhausted || loadError !== null) return;
-    fetching.current = true;
-    options.deal().then(
+    if (dealing.current || exhausted || loadError !== null) return;
+    const deal = {};
+    dealing.current = deal;
+    options.deal(queue.map(idOf)).then(
       (items) => {
-        fetching.current = false;
+        if (dealing.current !== deal) return;
+        dealing.current = null;
         if (items.length === 0) setExhausted(true);
         setQueue((current) => {
           const held = new Set(current.map(idOf));
@@ -69,14 +77,23 @@ export function useDeck<T>(options: DeckOptions<T>): Deck<T> {
         });
       },
       (error: unknown) => {
-        fetching.current = false;
+        if (dealing.current !== deal) return;
+        dealing.current = null;
         setLoadError(error instanceof Error ? error.message : String(error));
       },
     );
   });
   useEffect(() => {
-    if (queue.length === 0) dealMore();
-  }, [queue.length, exhausted, loadError]);
+    if (queue.length <= lowWater) dealMore();
+  }, [queue.length, lowWater, round, exhausted, loadError]);
+
+  const reset = () => {
+    dealing.current = null;
+    setRound((n) => n + 1);
+    setQueue([]);
+    setExhausted(false);
+    setLoadError(null);
+  };
 
   const current = queue[0];
 
@@ -149,5 +166,6 @@ export function useDeck<T>(options: DeckOptions<T>): Deck<T> {
     rate,
     undo,
     retry: () => setLoadError(null),
+    reset,
   };
 }

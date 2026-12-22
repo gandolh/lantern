@@ -17,10 +17,14 @@ Suggestions are three pages: `/` (all kinds), `/films` and `/series`, one `sugge
 Each shows the list as a grid of poster tiles (`SuggestionGrid.tsx`) or as a swipe deck (`SuggestionDeck.tsx`),
 switched by `ViewToggle.tsx` and kept on the device under `lantern.suggestions.view` (grid when unset or
 unreadable). `SuggestionsPage.tsx` holds the query and two sets for the visit: `gone` (saved from either view;
-the grid drops it, the deck's Undo puts it back) and `skipped` (the deck's up, never saved). The deck keeps its own
-queue in `useDeck.ts` (act, undo, the failure rollback and the window keys) and, when the queue runs out, asks for
-suggestions once more, minus both sets. The deck's card is `CardFace.tsx`, shared with `/rate` and given a `note`
-slot for "Because you liked"; `/rate` keeps its own act and undo code.
+the grid drops it, the deck's Undo puts it back) and `skipped` (the deck's up, never saved). When its cards
+run out, the deck asks for suggestions once more, minus both sets.
+
+`/rate` and the Suggestions deck share `useDeck.ts` (the queue, asking for more, act, undo, the failure rollback and
+the window keys), `useRecords.ts` (OMDb's details for the card on screen and the next, once each) and the card itself,
+`CardFace.tsx`, which Suggestions gives a `note` slot for "Because you liked". What only `/rate` does: it asks for more
+while two cards are left, names the cards it holds, saves a skip, and starts a new deck when the kind changes (answers
+from before the change are dropped, and Undo keeps its list).
 
 ## Which widget is made of what
 
@@ -51,7 +55,7 @@ slot for "Because you liked"; `/rate` keeps its own act and undo code.
 (`pageOwnsKey`) skips an event whose target is in a text field, a `tablist` or a `radiogroup`, so
 arrowing through the kind filter chooses and never swipes. A plain `role=group` is deliberately not
 skipped: the rating buttons sit in one, and arrows must keep swiping after one is tapped. The Suggestions deck
-listens the same way, through `useDeck.ts`, and only while the deck is shown; the view switch is a
+listens the same way, through the same `useDeck.ts`, and only while the deck is shown; the view switch is a
 `radiogroup`, so arrowing through it never swipes.
 
 ## Where Base UI stops
@@ -117,7 +121,7 @@ view, the deck's keys, a mouse drag and a touch swipe (`suggestions.spec.ts`, th
 so they need no title pool and make no outside call; `shots.spec.ts` writes screenshots when `SHOTS_DIR` is set.
 
 jsdom (per file, `// @vitest-environment jsdom`) for the guarded wrapper, the picker, the key guard, the view
-switch's storage fallback, the grid's tile saves and the deck's act, undo and keys;
+switch's storage fallback, the grid's tile saves, the deck's act, undo and keys, and `/rate` against a stand-in server (dealing, a kind change, skip and undo);
 static markup for the kind filter's roles and `aria-checked`. Tabs and the radio group's keyboard
 behaviour was checked in a browser run, not in a test. The stylesheet test (`web/src/styles/stylesheet.test.ts`)
 imports `index.css?inline` through the Tailwind plugin in the root vitest config and checks that the
