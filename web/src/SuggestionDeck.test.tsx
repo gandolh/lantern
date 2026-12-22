@@ -135,7 +135,7 @@ describe("the suggestions deck", () => {
 
   it("asks the server again when the cards run out, then says nothing is left", async () => {
     const two = FOUR.slice(0, 2);
-    answer(two, [...two, suggestion(5, "Paper Foundry")], two);
+    answer(two, [suggestion(5, "Paper Foundry")], []);
     const user = userEvent.setup();
     render(<SuggestionsPage />);
     await showing("Copper Kitchen");

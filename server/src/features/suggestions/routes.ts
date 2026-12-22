@@ -19,6 +19,7 @@ export const suggestionRoutes: FastifyPluginAsyncZod<{ suggester: Suggester; poo
       const { ranked, rated, liked } = deps.suggester.suggest(currentUserId(request), {
         kind: query.kind,
         limit: query.limit ?? DEFAULT_SUGGESTIONS,
+        exclude: query.exclude?.split(","),
       });
       const ids = ranked.map((item) => item.imdbId);
       const rows = deps.pool.getMany(ids);

@@ -82,8 +82,9 @@ belongs to no section, so no tab is marked there.
     Z do the same, and Undo sits at the right of the kinds line. The card is the Rate card with the line
     "Because you liked X" under the score; the deck asks OMDb for the plot of the card on screen and the next
     one only. Under the card come the caption "Seen it? Rate it." with block and bookmark as two quiet icon
-    buttons at its right, then the rating bar with its keycaps. When the list runs out the deck asks the
-    server once more, then says "Nothing left to suggest from what you rated. Rate a few more."
+    buttons at its right, then the rating bar with its keycaps. When its thirty titles run out the deck
+    asks the server for the next ones, as the grid does, and says "Nothing left to suggest from what you
+    rated. Rate a few more." only when the server has none.
 - **A list row** (watchlist, ratings, search). From 900 px a row is horizontal: the poster, the facts and
   the note, then a 360 px column on the right: the caption "Seen it? Rate it." with Want to watch and Not
   interested as two small icon buttons (bookmark and block, 36 px square, 40 px on a phone, named by

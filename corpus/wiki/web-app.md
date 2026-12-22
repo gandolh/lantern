@@ -17,13 +17,15 @@ Suggestions are three pages: `/` (all kinds), `/films` and `/series`, one `sugge
 Each shows the list as a grid of poster tiles (`SuggestionGrid.tsx`) or as a swipe deck (`SuggestionDeck.tsx`),
 switched by `ViewToggle.tsx` and kept on the device under `lantern.suggestions.view` (grid when unset or
 unreadable). `SuggestionsPage.tsx` holds the query and two sets for the visit: `gone` (saved from either view;
-the grid drops it, the deck's Undo puts it back) and `skipped` (the deck's up, never saved). When its cards
-run out, the deck asks for suggestions once more, minus both sets.
+the grid drops it, the deck's Undo puts it back) and `skipped` (the deck's up, never saved). When its cards or its
+tiles run out, either view asks for the next thirty and names the titles to leave out in `exclude`: the deck its held
+cards, then the skips, then `gone`; the grid only `gone`. There is room for 200, the newest first, so after more than
+200 skips the oldest come round again. "Nothing left to suggest" shows only when the server answers with an empty list.
 
 `/rate` and the Suggestions deck share `useDeck.ts` (the queue, asking for more, act, undo, the failure rollback and
 the window keys), `useRecords.ts` (OMDb's details for the card on screen and the next, once each) and the card itself,
 `CardFace.tsx`, which Suggestions gives a `note` slot for "Because you liked". What only `/rate` does: it asks for more
-while two cards are left, names the cards it holds, saves a skip, and starts a new deck when the kind changes (answers
+while two cards are left, saves a skip, and starts a new deck when the kind changes (answers
 from before the change are dropped, and Undo keeps its list).
 
 The requests of one card go out one at a time. Undo shows the card at once and sends its delete after the save has
@@ -126,7 +128,7 @@ view, the deck's keys, a mouse drag and a touch swipe (`suggestions.spec.ts`, th
 so they need no title pool and make no outside call; `shots.spec.ts` writes screenshots when `SHOTS_DIR` is set.
 
 jsdom (per file, `// @vitest-environment jsdom`) for the guarded wrapper, the picker, the key guard, the view
-switch's storage fallback, the grid's tile saves, the deck's act, undo and keys, and `/rate` against a stand-in server (dealing, a kind change, skip, and Undo with slow and failing requests);
+switch's storage fallback, the grid's tile saves, the deck's act, undo and keys, Suggestions past its first thirty titles, and `/rate` against a stand-in server (dealing, a kind change, skip, and Undo with slow and failing requests);
 static markup for the kind filter's roles and `aria-checked`. Tabs and the radio group's keyboard
 behaviour was checked in a browser run, not in a test. The stylesheet test (`web/src/styles/stylesheet.test.ts`)
 imports `index.css?inline` through the Tailwind plugin in the root vitest config and checks that the

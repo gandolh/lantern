@@ -58,3 +58,25 @@ All settled. None is open.
   skipped card.
 - In the grid test 15 new tiles show after 30 verdicts, and the message shows after 45.
 - `npm run check` exits 0. Deploy step: server and web, the owner's.
+
+## Outcome (2026-12-22)
+
+Built as written, in the commit ending in "(brief 41)".
+
+- `exclude` takes 1 to 200 IMDb ids, comma-separated (`MAX_EXCLUDED_SUGGESTIONS` in `shared/src/pool.ts`). Anything
+  else is a 400.
+- The deck names its held cards and those with a save on its way (`deal` in `useDeck.ts` hands them over), then the
+  skips of this visit, then the titles with a verdict from this visit, each newest first, up to 200. The page filters
+  nothing itself any more, so an empty deck means an empty answer.
+- The grid names the titles with a verdict too. The server leaves most of them out by itself, but not one the deck
+  saved a moment ago whose request is still on its way.
+- After more than 200 skips in one visit the oldest skipped titles come round again. That follows from sending the
+  newest 200.
+- While the grid asks again it shows the loading tiles. If that fails, it says so with "Try again".
+- `useDeck.ts` and `SuggestionGrid.tsx` needed no change.
+
+`SuggestionsPage.test.tsx` is new: a stand-in server with 45 titles for the deck and for the grid, and one with 230 for
+the limit of 200. Two older tests had a server that suggested rated titles again; theirs now leaves them out.
+
+**Owner step:** `node cli.ts lantern all` from the vps-deploy checkout. The server and the page go together: the old
+server answers the new page's `exclude` with a 400.

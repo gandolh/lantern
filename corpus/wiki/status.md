@@ -37,7 +37,8 @@ that ([overview.md](overview.md)). **It is live.** 104 tests; typecheck and lint
 - **Suggestions** (2026-11-04). The home page: the pool ranked by a taste profile of genres,
   directors and writers, each with "Because you liked X"; about 40 ms on the real pool
   ([suggestions.md](suggestions.md)). Since 2026-12-02 `/`, `/films` and `/series`, shown as a poster grid or,
-  by a switch kept on the device, a swipe deck like the Rate page's ([web-app.md](web-app.md)).
+  by a switch kept on the device, a swipe deck like the Rate page's ([web-app.md](web-app.md)). Since
+  2026-12-22 both go on after the first thirty titles.
 - **Rating cards** (2026-11-04). `GET /v1/cards` deals the pool's most-voted titles without a
   state or a skip; the cards page asks OMDb for the card on screen and the next one only. Swipe
   right want to watch, left not interested, up skip; ratings are taps; Undo and keys (1-4,
@@ -74,8 +75,8 @@ that ([overview.md](overview.md)). **It is live.** 104 tests; typecheck and lint
 
 ## Open briefs
 
-41, 43, 44 and 45, filed 2026-12-22 by two improvements sweeps, not built: Suggestions after thirty, how Search
-matches, Back to your place in a list, and the counts on Ratings. 48 (a card on a short screen) is [blocked](../briefs/blocked/48-on-a-short-screen-the-card-scrolls-under-a-finger.md)
+43, 44 and 45, filed 2026-12-22 by two improvements sweeps, not built: how Search matches, Back to your place in a
+list, and the counts on Ratings. 48 (a card on a short screen) is [blocked](../briefs/blocked/48-on-a-short-screen-the-card-scrolls-under-a-finger.md)
 for the owner’s yes.
 
 ## Todos
@@ -86,8 +87,8 @@ for the owner’s yes.
 
 Lantern is deployed. What is left:
 
-1. Push, then `node cli.ts lantern all` from the vps-deploy checkout: briefs 37 to 40, 42, 46 and 47 are built and not
-   yet deployed (46 and 47 are the server, the others the web page).
+1. Push, then `node cli.ts lantern all` from the vps-deploy checkout: briefs 37 to 42, 46 and 47 are built and not
+   yet deployed (46 and 47 are the server, 41 both, the others the web page).
 2. About monthly, import the titles again in the container (`node server/dist/features/pool/cli.js`,
    `docs/owner-setup.md`).
 3. Choose a licence for the public repo, if any (none is set).

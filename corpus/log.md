@@ -495,7 +495,7 @@ before it became a brief. Nothing was built.
 An agent read this repo and ran it on made-up data, and each finding was checked again in the code before it became a
 brief. Nothing was built.
 
-- [Brief 41](briefs/todo/41-suggestions-dont-run-dry-after-thirty.md), Suggestions don't run dry after thirty:
+- [Brief 41](briefs/done/41-suggestions-dont-run-dry-after-thirty.md), Suggestions don't run dry after thirty:
   Suggestions keep coming after thirty skips or thirty verdicts.
 - [Brief 42](briefs/done/42-undo-takes-back-the-card-it-names.md), Undo takes back the card it names: a failed Undo
   can be tried again, and Undo no longer loses to a slow save.
@@ -569,3 +569,7 @@ A failed Undo can be tried again on the same card, Undo waits for a slow save, a
 - The import names a line whose vote count can't be read, and stops with the old pool whole after more than 100 lines it
   can't read, ratings and vote counts together. Before, a file without readable counts emptied the pool.
 - [wiki/status.md](wiki/status.md) no longer lists the `@fastify/static` update as due: 10.1.10 is in since 2026-12-14.
+
+## [2026-12-22] done | Brief 41: suggestions don't run dry after thirty
+
+The deck and the grid both go on with the next thirty titles, and "Nothing left to suggest" shows only when the server has none. `GET /v1/suggestions` takes `exclude`. Server and web deploy, together.

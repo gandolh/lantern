@@ -1,4 +1,4 @@
-import { suggestionsResponseSchema, type Suggestion, type TitleKind } from "@lantern/shared";
+import { MAX_EXCLUDED_SUGGESTIONS, suggestionsResponseSchema, type Suggestion, type TitleKind } from "@lantern/shared";
 import { useEffect, useState } from "react";
 import { Button } from "./components/ui/Button";
 import { EMPTY_BOX, PAGE_TITLE } from "./looks";
@@ -18,7 +18,7 @@ export function SuggestionsPage({ kind }: { kind?: TitleKind }) {
   const [view, setView] = useState<SuggestionView>(savedView);
   const [gone, setGone] = useState<Set<string>>(new Set());
   const [skipped, setSkipped] = useState<Set<string>>(new Set());
-  const list = useQuery(`suggestions:${kind ?? "all"}`, (signal) => suggestionsFor(kind, signal));
+  const list = useQuery(`suggestions:${kind ?? "all"}`, (signal) => suggestionsFor(kind, newestFirst(gone), signal));
 
   useEffect(() => {
     document.title = `${TITLES[kind ?? "all"]} · Lantern`;
@@ -27,19 +27,27 @@ export function SuggestionsPage({ kind }: { kind?: TitleKind }) {
   const shown = list.data?.suggestions.filter((item) => !gone.has(item.title.imdbId)) ?? [];
   const deckReady =
     view === "deck" && list.data !== undefined && list.data.liked > 0 && list.data.suggestions.length > 0;
+  const nothingLeft = list.status === "ok" && list.data.liked > 0 && list.data.suggestions.length === 0;
+
+  const usedUp = view === "grid" && list.status === "ok" && list.data.suggestions.length > 0 && shown.length === 0;
+  const { refresh } = list;
+  useEffect(() => {
+    if (usedUp) refresh();
+  }, [usedUp, refresh]);
 
   const mark = (item: Suggestion, action: DeckAction, on: boolean) => {
     const set = action.kind === "skip" ? setSkipped : setGone;
     set((all) => {
       const next = new Set(all);
+      next.delete(item.title.imdbId);
       if (on) next.add(item.title.imdbId);
-      else next.delete(item.title.imdbId);
       return next;
     });
   };
-  const deal = () =>
-    suggestionsFor(kind).then(({ suggestions }) =>
-      suggestions.filter((item) => !gone.has(item.title.imdbId) && !skipped.has(item.title.imdbId)),
+  // The server knows nothing of a skip. It knows a verdict only once the save has arrived.
+  const deal = (held: string[]) =>
+    suggestionsFor(kind, [...held, ...newestFirst(skipped), ...newestFirst(gone)]).then(
+      ({ suggestions }) => suggestions,
     );
   const kinds = <SuggestionKinds kind={kind} />;
 
@@ -67,7 +75,8 @@ export function SuggestionsPage({ kind }: { kind?: TitleKind }) {
           <Button onClick={list.refresh}>Try again</Button>
         </div>
       )}
-      {list.status === "loading" && !list.data && (view === "grid" ? <GridLoading /> : <Loading />)}
+      {view === "deck" && list.status === "loading" && !list.data && <Loading />}
+      {view === "grid" && (usedUp || (list.status === "loading" && shown.length === 0)) && <GridLoading />}
       {list.data && list.data.liked === 0 && (
         <div className={EMPTY_BOX}>
           <p className="m-0 mb-2">Rate a few titles you liked, good or amazing, and suggestions show up here.</p>
@@ -78,7 +87,7 @@ export function SuggestionsPage({ kind }: { kind?: TitleKind }) {
           </p>
         </div>
       )}
-      {!deckReady && list.data && list.data.liked > 0 && shown.length === 0 && (
+      {nothingLeft && (
         <p className="m-0 text-small text-ink-muted">Nothing left to suggest from what you rated. Rate a few more.</p>
       )}
       {view === "grid" && shown.length > 0 && (
@@ -92,8 +101,12 @@ export function SuggestionsPage({ kind }: { kind?: TitleKind }) {
   );
 }
 
-function suggestionsFor(kind: TitleKind | undefined, signal?: AbortSignal) {
+const newestFirst = (ids: ReadonlySet<string>): string[] => [...ids].reverse();
+
+function suggestionsFor(kind: TitleKind | undefined, exclude: readonly string[], signal?: AbortSignal) {
   const params = new URLSearchParams({ limit: "30" });
   if (kind) params.set("kind", kind);
+  const ids = [...new Set(exclude)].slice(0, MAX_EXCLUDED_SUGGESTIONS);
+  if (ids.length > 0) params.set("exclude", ids.join(","));
   return request("GET", `/v1/suggestions?${params}`, (v) => suggestionsResponseSchema.parse(v), { signal });
 }

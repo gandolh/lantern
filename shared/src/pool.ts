@@ -44,10 +44,17 @@ export const searchResponseSchema = z.object({ results: z.array(titleItemSchema)
 export type SearchResponse = z.infer<typeof searchResponseSchema>;
 
 export const MAX_SUGGESTIONS = 50;
+export const MAX_EXCLUDED_SUGGESTIONS = 200;
 
 export const suggestionsQuerySchema = z.strictObject({
   kind: titleKindSchema.optional(),
   limit: z.coerce.number<string>().int().min(1).max(MAX_SUGGESTIONS).optional(),
+  exclude: z
+    .string()
+    .regex(new RegExp(`^tt\\d{7,10}(,tt\\d{7,10}){0,${MAX_EXCLUDED_SUGGESTIONS - 1}}$`), {
+      message: `exclude must be up to ${MAX_EXCLUDED_SUGGESTIONS} IMDb ids, comma-separated`,
+    })
+    .optional(),
 });
 
 export const suggestionSchema = z.object({

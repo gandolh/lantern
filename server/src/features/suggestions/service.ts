@@ -11,7 +11,7 @@ interface PoolFeatures extends Candidate {
 export interface Suggester {
   suggest(
     userId: string,
-    options: { kind?: TitleKind; limit: number },
+    options: { kind?: TitleKind; limit: number; exclude?: readonly string[] },
   ): { ranked: Ranked[]; rated: number; liked: number };
 }
 
@@ -49,7 +49,7 @@ export function createSuggester(db: Db, states: StatesStore): Suggester {
   };
 
   return {
-    suggest(userId, { kind, limit }) {
+    suggest(userId, { kind, limit, exclude }) {
       const pool = poolFeatures();
       const stated = states.allStated(userId);
       const rated: RatedTitle[] = [];
@@ -58,8 +58,10 @@ export function createSuggester(db: Db, states: StatesStore): Suggester {
         if (title && isRating(state))
           rated.push({ imdbId, title: title.title, rating: state, features: title.features });
       }
+      const excluded = new Set(exclude);
       const candidates = pool.titles.filter(
-        (title) => !stated.has(title.imdbId) && (kind === undefined || title.kind === kind),
+        (title) =>
+          !stated.has(title.imdbId) && !excluded.has(title.imdbId) && (kind === undefined || title.kind === kind),
       );
       return {
         ranked: rank(candidates, rated, limit),

@@ -1,4 +1,4 @@
-import type { SuggestionsResponse } from "@lantern/shared";
+import type { ErrorBody, SuggestionsResponse } from "@lantern/shared";
 import type { FastifyInstance } from "fastify";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { seedPool, signIn, TEST_ORIGIN, buildTestApp, type TestApp } from "../../testing.js";
@@ -63,6 +63,44 @@ describe("GET /v1/suggestions", () => {
       .prepare("INSERT INTO pool_imports (imported_at, min_votes, movies, series, took_ms) VALUES (1, 1000, 1, 1, 1)")
       .run();
     expect((await suggest()).suggestions.map((s) => s.title.imdbId)).not.toContain("tt0000002");
+  });
+});
+
+describe("titles the page names in exclude", () => {
+  const tt = (n: number) => `tt${String(2_000_000 + n)}`;
+  const ids = (answer: SuggestionsResponse) => answer.suggestions.map((s) => s.title.imdbId);
+  const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => tt(from + i));
+
+  beforeEach(async () => {
+    // Alike but for their votes, so number 1 ranks first and number 45 last.
+    seedPool(
+      t.db,
+      Array.from({ length: 45 }, (_, i) => ({
+        imdbId: tt(i + 1),
+        title: `Film ${i + 1}`,
+        directors: "nm0000077",
+        votes: 900_000 - i * 10_000,
+      })),
+    );
+    seedPool(t.db, [{ imdbId: "tt0000077", title: "Liked too", genres: "Horror", directors: "nm0000077" }]);
+    await setState("tt0000077", "amazing");
+  });
+
+  it("leaves them out before it picks thirty", async () => {
+    const first = ids(await suggest());
+    expect(first).toEqual(range(1, 30));
+    expect(ids(await suggest(`?exclude=${first.join(",")}`))).toEqual(range(31, 45));
+    expect(ids(await suggest(`?limit=2&exclude=${tt(1)},${tt(3)}`))).toEqual([tt(2), tt(4)]);
+  });
+
+  it("takes 200 of them, and answers one more or another kind of value with a 400", async () => {
+    const many = Array.from({ length: 200 }, (_, i) => `tt${String(9_000_000_000 + i)}`);
+    expect(ids(await suggest(`?limit=1&exclude=${many.join(",")}`))).toEqual([tt(1)]);
+    for (const exclude of [[...many, tt(1)].join(","), "603", "nm0000001", `${tt(1)},`, ""]) {
+      const res = await app.inject({ url: `/lantern-api/v1/suggestions?exclude=${exclude}`, headers: { cookie } });
+      expect(res.statusCode, exclude.slice(0, 20)).toBe(400);
+      expect(res.json<ErrorBody>().message).toBe("exclude: exclude must be up to 200 IMDb ids, comma-separated");
+    }
   });
 });
 

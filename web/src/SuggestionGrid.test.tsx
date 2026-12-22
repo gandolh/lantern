@@ -40,9 +40,13 @@ const SUGGESTIONS: Suggestion[] = [
 ];
 
 beforeEach(() => {
-  const body: SuggestionsResponse = { suggestions: SUGGESTIONS, rated: 4, liked: 2 };
   ask.mockReset();
-  ask.mockImplementation((_method, _path, parse) => Promise.resolve(parse(body)));
+  ask.mockImplementation((_method, _path, parse) => {
+    const saved = save.mock.calls.map(([id]) => id);
+    const suggestions = SUGGESTIONS.filter(({ title }) => !saved.includes(title.imdbId));
+    const body: SuggestionsResponse = { suggestions, rated: 4, liked: 2 };
+    return Promise.resolve(parse(body));
+  });
   save.mockReset();
   save.mockResolvedValue(undefined);
 });

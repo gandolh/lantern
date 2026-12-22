@@ -29,7 +29,7 @@ export function SuggestionDeck({
 }: {
   first: readonly Suggestion[];
   kinds: ReactNode;
-  deal: () => Promise<Suggestion[]>;
+  deal: (held: string[]) => Promise<Suggestion[]>;
   onLeave: (item: Suggestion, action: DeckAction) => void;
   onBack: (item: Suggestion, action: DeckAction) => void;
 }) {

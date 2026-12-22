@@ -1,6 +1,6 @@
 ---
 summary: How Lantern ranks suggestions, as built 2026-11-04. Plain arithmetic over the title pool, no model: a taste profile per genre, director and writer from the four ratings (awful -2 to amazing +2), each title's weight spread over its features of a kind (1/√k, so a series' dozens of episode directors don't swamp a film's one) and damped by how often a feature recurs (1/√n); features weighted director 2, writer 1.5, genre 0.5; a nudge for IMDb's rating and votes; at least one liked title must account for 0.5 of the score; the reason is the liked title with the largest share. What it can't do, and how it ran on the real pool.
-updated: 2026-11-04
+updated: 2026-12-22
 ---
 
 # Suggestions
@@ -8,8 +8,9 @@ updated: 2026-11-04
 What was decided: [decisions.md](decisions.md), "Suggestions rank the pool". Code:
 [score.ts](../../server/src/features/suggestions/score.ts) (pure functions) and
 [service.ts](../../server/src/features/suggestions/service.ts) (what feeds them).
-`GET /v1/suggestions?kind=&limit=` answers the ranked titles, each with the liked title behind
-it; the home page shows them. No OMDb call: a poster shows only when one is already kept.
+`GET /v1/suggestions?kind=&limit=&exclude=` answers the ranked titles, each with the liked title behind
+it; the home page shows them. `exclude` names up to 200 IMDb ids, comma-separated, to leave out before the ranking:
+the page sends the deck's skips there, which are saved nowhere. No OMDb call: a poster shows only when one is already kept.
 
 ## The method
 
@@ -23,7 +24,7 @@ it; the home page shows them. No OMDb call: a poster shows only when one is alre
      every film in the first real run.
    - **Damping**: each feature's sum is divided by √n, n being how many rated titles have it,
      so a genre on half of what was rated doesn't decide everything.
-3. **The score** of a candidate (every pool title without a state, of the kind asked): for each
+3. **The score** of a candidate (every pool title without a state, of the kind asked, not in `exclude`): for each
    of its features, the profile's weight × the kind's weight (director 2, writer 1.5, genre 0.5)
    × the candidate's own spread, summed; plus a nudge of 0.4 per IMDb rating point above 7 and
    0.2 per tenfold of votes above 10,000. Only candidates that share a feature with a liked
