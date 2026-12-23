@@ -1,6 +1,6 @@
 ---
 summary: What the Lantern page is made of as of 2026-11-13 - the Base UI wrappers under web/src/components/ui/ (RadioGroup, ToggleGroup, Tabs, Button), which widget uses which, the rating page's key guard, where Base UI stops, and the look (the Lamplight redesign of 2026-11-13) - Tailwind 4 in one stylesheet, the family's token names with Lantern's values, the six-size type scale in two faces, light-dark() colour tokens and the Light / Dark / System switch on data-theme - and the Playwright and contrast checks.
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # The web app: controls and look
@@ -17,10 +17,15 @@ Suggestions are three pages: `/` (all kinds), `/films` and `/series`, one `sugge
 Each shows the list as a grid of poster tiles (`SuggestionGrid.tsx`) or as a swipe deck (`SuggestionDeck.tsx`),
 switched by `ViewToggle.tsx` and kept on the device under `lantern.suggestions.view` (grid when unset or
 unreadable). `SuggestionsPage.tsx` holds the query and two sets for the visit: `gone` (saved from either view;
-the grid drops it, the deck's Undo puts it back) and `skipped` (the deck's up, never saved). When its cards or its
+the grid drops it, either view's Undo puts it back) and `skipped` (the deck's up, never saved). When its cards or its
 tiles run out, either view asks for the next thirty and names the titles to leave out in `exclude`: the deck its held
 cards, then the skips, then `gone`; the grid only `gone`. There is room for 200, the newest first, so after more than
-200 skips the oldest come round again. "Nothing left to suggest" shows only when the server answers with an empty list.
+200 skips the oldest come round again. "Nothing left to suggest" shows only when the server answers with an empty list and no tile is left on the page.
+
+The grid has the undo line of the lists (`UndoLine.tsx`) for its last verdict, and none after a switch of view. Undo
+saves "no verdict", since the server suggests only titles without one. The tile comes back to its place, or comes first
+when the page asked for new titles meanwhile. A second press while it is on its way does nothing, and a newer verdict
+takes the line over: the older Undo still brings its tile back, or leaves it away when it failed.
 
 `/rate` and the Suggestions deck share `useDeck.ts` (the queue, asking for more, act, undo, the failure rollback and
 the window keys), `useRecords.ts` (OMDb's details for the card on screen and the next, once each) and the card itself,
@@ -101,7 +106,7 @@ listens the same way, through the same `useDeck.ts`, and only while the deck is 
 
 - `SwipeCard.tsx`: a pointer-drag card with no Base UI part.
 - The rating actions on `/rate` and in the Suggestions deck: buttons that act, not toggles.
-- The undo notice on the lists: a sticky `role=status` line that stays until the next change. A Base UI
+- The undo notice on the lists and the Suggestions grid (`UndoLine.tsx`): a sticky `role=status` line that stays until the next change. A Base UI
   toast would time out. The list keeps the verdict saved last for each row, and Undo restores that one.
 - Text inputs (search, sign in): native.
 - Buttons that only act are `Button`, a thin wrapper on Base UI's Button with a `default`, a `primary` and a `link` look.

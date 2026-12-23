@@ -74,3 +74,15 @@ All settled. None is open.
   same line, and no scrolling to the side.
 - `npm run check` exits 0. Deploy step: `node cli.ts lantern deploy` from the vps-deploy checkout (web only), the
   owner's.
+
+## Outcome (2026-12-23)
+
+Built in the commit ending in (brief 49). `UndoLine` is the line of both pages, and the grid keeps its last change in
+`SuggestionsPage`. When an Undo works and the focus is on the line, the returned tile's title takes the focus. The
+tests answer each save by hand, in every order of an older Undo and a newer verdict.
+
+Walked in Chrome against a throwaway server with invented titles, at 1280x800 and 390x844, light and dark: the second
+tile rated "Good", the line, Undo, the tile second again and no "good" in the counts. The line looks the same as the
+Ratings page's and nothing scrolls sideways. `web/e2e/suggestions.spec.ts` passes unchanged.
+
+**Owner steps:** `node cli.ts lantern deploy` from the vps-deploy checkout.

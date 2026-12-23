@@ -10,13 +10,12 @@ import {
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Button } from "./components/ui/Button";
 import { cn } from "./lib/cn";
-import { CheckIcon } from "./Icons";
-import { EMPTY_BOX, NOTICE } from "./looks";
+import { EMPTY_BOX } from "./looks";
 import { ErrorLine, Loading } from "./States";
 import { request } from "./api";
-import { STATE_LABELS } from "./StatePicker";
 import { saveState } from "./titlesApi";
 import { TitleRow } from "./TitleRow";
+import { UndoLine } from "./UndoLine";
 import { useEntry, useKind, useScrollBack, useVisit } from "./useEntry";
 import { useQuery } from "./useQuery";
 import { KindFilter } from "./KindFilter";
@@ -226,26 +225,7 @@ export function TitleList({
         />
       </div>
 
-      {last && (
-        <p
-          className={cn(
-            NOTICE,
-            "sticky top-[calc(var(--height-top)+8px)] z-notice m-0 mb-4 flex max-w-[460px] items-center gap-3 text-small",
-          )}
-          role="status"
-        >
-          <span className="text-ok">
-            <CheckIcon />
-          </span>
-          <span>
-            {last.row.title.title} {last.to === null ? "was cleared" : `is now ${STATE_LABELS[last.to].toLowerCase()}`}.{" "}
-            <Button variant="link" onClick={undo}>
-              Undo
-            </Button>
-            {undoFailed && <span className="text-danger"> Couldn’t undo. Try again.</span>}
-          </span>
-        </p>
-      )}
+      {last && <UndoLine title={last.row.title.title} verdict={last.to} failed={undoFailed} onUndo={undo} />}
 
       {first.status === "error" && (
         <div className="grid justify-items-start gap-2 rounded-card bg-surface p-4 shadow-card">

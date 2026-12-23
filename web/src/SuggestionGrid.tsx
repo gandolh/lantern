@@ -1,5 +1,5 @@
 import { RATINGS, type Suggestion, type TitleState } from "@lantern/shared";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ToggleGroup, ToggleItem } from "./components/ui/ToggleGroup";
 import { Facts } from "./Facts";
 import { kindLabel } from "./format";
@@ -25,11 +25,14 @@ const CORNER_FACE =
 export function SuggestionGrid({
   items,
   busy,
+  focused,
   onGone,
 }: {
   items: readonly Suggestion[];
   busy: boolean;
-  onGone: (imdbId: string) => void;
+  /** The tile that came back by Undo, which takes the focus. */
+  focused: string | null;
+  onGone: (item: Suggestion, verdict: TitleState) => void;
 }) {
   return (
     <ul
@@ -38,14 +41,26 @@ export function SuggestionGrid({
       aria-busy={busy || undefined}
     >
       {items.map((item) => (
-        <Tile key={item.title.imdbId} item={item} onGone={onGone} />
+        <Tile key={item.title.imdbId} item={item} focused={item.title.imdbId === focused} onGone={onGone} />
       ))}
     </ul>
   );
 }
 
-function Tile({ item, onGone }: { item: Suggestion; onGone: (imdbId: string) => void }) {
+function Tile({
+  item,
+  focused,
+  onGone,
+}: {
+  item: Suggestion;
+  focused: boolean;
+  onGone: (item: Suggestion, verdict: TitleState) => void;
+}) {
   const { title } = item;
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (focused) heading.current?.querySelector("a")?.focus();
+  }, [focused]);
   const [chosen, setChosen] = useState<TitleState | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -54,7 +69,7 @@ function Tile({ item, onGone }: { item: Suggestion; onGone: (imdbId: string) => 
     setChosen(next);
     setFailed(false);
     saveState(title.imdbId, next).then(
-      () => onGone(title.imdbId),
+      () => onGone(item, next),
       () => {
         setChosen(null);
         setFailed(true);
@@ -74,7 +89,7 @@ function Tile({ item, onGone }: { item: Suggestion; onGone: (imdbId: string) => 
         <Poster imdbId={title.imdbId} title={title.title} has={item.poster} size="thumb" />
       </Link>
       <div className="flex min-w-0 flex-col gap-0.5 px-1">
-        <h2 className="m-0 line-clamp-2 font-display text-body leading-card font-semibold text-ink">
+        <h2 ref={heading} className="m-0 line-clamp-2 font-display text-body leading-card font-semibold text-ink">
           <Link
             to={{ page: "title", id: title.imdbId }}
             className="text-ink no-underline hover:underline hover:underline-offset-3"

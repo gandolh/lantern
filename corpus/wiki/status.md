@@ -1,6 +1,6 @@
 ---
 summary: Where Lantern stands, per area, as of 2026-12-22. The first version is built (briefs 01-14), on OMDb plus IMDb's files after the owner dropped TMDB the same day; live. Each area as built, the Lamplight redesign (2026-11-13), the house-style harness (2026-11-11), the checks, the open briefs, the todos, and the owner's next steps (push, deploy, the monthly title import).
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Status
@@ -39,7 +39,7 @@ that ([overview.md](overview.md)). **It is live.** 104 tests; typecheck and lint
   directors and writers, each with "Because you liked X"; about 40 ms on the real pool
   ([suggestions.md](suggestions.md)). Since 2026-12-02 `/`, `/films` and `/series`, shown as a poster grid or,
   by a switch kept on the device, a swipe deck like the Rate page's ([web-app.md](web-app.md)). Since
-  2026-12-22 both go on after the first thirty titles.
+  2026-12-22 both go on after the first thirty titles. Since 2026-12-23 the grid has Undo for its last verdict.
 - **Rating cards** (2026-11-04). `GET /v1/cards` deals the pool's most-voted titles without a
   state or a skip; the cards page asks OMDb for the card on screen and the next one only. Swipe
   right want to watch, left not interested, up skip; ratings are taps; Undo and keys (1-4,
@@ -77,9 +77,9 @@ that ([overview.md](overview.md)). **It is live.** 104 tests; typecheck and lint
 
 ## Open briefs
 
-Four in `todo/`, all from the owner's answers of 2026-12-23: 48 (a card on a short screen scrolls), 49 (Undo in the
-Suggestions grid), 50 (download your ratings) and 51 (search finds a title by its original name; the owner runs the title
-import once after its deploy). 48, 50 and 51 share wiki pages: one after the other.
+Three in `todo/`, from the owner's answers of 2026-12-23: 48 (a card on a short screen scrolls), 50 (download your
+ratings) and 51 (search finds a title by its original name; the owner runs the title import once after its deploy). They
+share wiki pages: one after the other.
 
 ## Todos
 
@@ -89,7 +89,7 @@ import once after its deploy). 48, 50 and 51 share wiki pages: one after the oth
 
 Lantern is deployed. What is left:
 
-1. Push, then `node cli.ts lantern all` from the vps-deploy checkout: briefs 37 to 47 are built and not
+1. Push, then `node cli.ts lantern all` from the vps-deploy checkout: briefs 37 to 47 and 49 are built and not
    yet deployed (43, 46 and 47 are the server, 41 and the repair of the skip both, the others the web page).
 2. About monthly, import the titles again in the container (`node server/dist/features/pool/cli.js`,
    `docs/owner-setup.md`).

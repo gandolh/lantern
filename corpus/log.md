@@ -599,6 +599,10 @@ list once. Web only deploy.
 
 The owner said yes to 48, so it left `blocked/`: on a short screen the card scrolls under a finger and Skip is the button
 ([48](briefs/todo/48-on-a-short-screen-the-card-scrolls-under-a-finger.md)). New are Undo in the Suggestions grid
-([49](briefs/todo/49-undo-in-the-suggestions-grid.md)), a file with every rating on the Account page
+([49](briefs/done/49-undo-in-the-suggestions-grid.md)), a file with every rating on the Account page
 ([50](briefs/todo/50-download-your-ratings.md)) and a search that also knows the original names
 ([51](briefs/todo/51-search-finds-a-title-by-its-original-name.md)).
+
+## [2026-12-23] done | Brief 49: Undo in the Suggestions grid
+
+A verdict given in the grid shows the line the Ratings page has, and Undo brings the tile back. Web only deploy.
