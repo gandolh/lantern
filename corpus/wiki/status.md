@@ -77,8 +77,9 @@ that ([overview.md](overview.md)). **It is live.** 104 tests; typecheck and lint
 
 ## Open briefs
 
-None in `todo/`. 48 (a card on a short screen) is [blocked](../briefs/blocked/48-on-a-short-screen-the-card-scrolls-under-a-finger.md)
-for the owner’s yes.
+Four in `todo/`, all from the owner's answers of 2026-12-23: 48 (a card on a short screen scrolls), 49 (Undo in the
+Suggestions grid), 50 (download your ratings) and 51 (search finds a title by its original name; the owner runs the title
+import once after its deploy). 48, 50 and 51 share wiki pages: one after the other.
 
 ## Todos
 

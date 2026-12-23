@@ -509,7 +509,7 @@ brief. Nothing was built.
   verdict: a rated title that falls under the vote limit keeps its page and still counts for suggestions.
 - [Brief 47](briefs/done/47-the-log-says-what-went-wrong.md), The log says what went wrong: an unexpected fault is
   logged with its message and its stack.
-- [Brief 48](briefs/blocked/48-on-a-short-screen-the-card-scrolls-under-a-finger.md), On a short screen the card scrolls
+- [Brief 48](briefs/todo/48-on-a-short-screen-the-card-scrolls-under-a-finger.md), On a short screen the card scrolls
   under a finger: on short phones, dragging the card up scrolls to the rest of the plot and no longer skips it for
   good.
 
@@ -594,3 +594,11 @@ history entry. A tap on a tab of the navigation starts fresh. Web only deploy.
 
 The numbers on the tabs come with the list's own answer and move with each saved change and with Undo. The page asks for the
 list once. Web only deploy.
+
+## [2026-12-23] todo | Briefs 48 to 51, from the owner's answers
+
+The owner said yes to 48, so it left `blocked/`: on a short screen the card scrolls under a finger and Skip is the button
+([48](briefs/todo/48-on-a-short-screen-the-card-scrolls-under-a-finger.md)). New are Undo in the Suggestions grid
+([49](briefs/todo/49-undo-in-the-suggestions-grid.md)), a file with every rating on the Account page
+([50](briefs/todo/50-download-your-ratings.md)) and a search that also knows the original names
+([51](briefs/todo/51-search-finds-a-title-by-its-original-name.md)).

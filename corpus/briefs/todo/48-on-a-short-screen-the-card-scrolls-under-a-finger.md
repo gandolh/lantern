@@ -1,8 +1,6 @@
 # Brief 48: On a short screen the card scrolls under a finger
 
-**Blocked by:** the owner's yes: on a short screen an upward drag scrolls, and Skip is only the button there.
-
-**Depends on:** none. Brief 39 also touches `web/src/RatePage.tsx`: build one after the other.
+**Depends on:** none. Brief 51 also touches `corpus/wiki/decisions.md`: build one after the other.
 
 **Builder:** Sonnet: one class, one line of text and a browser test.
 
@@ -27,7 +25,7 @@ On a 390 by 844 screen the card fits and nothing is wrong.
 
 All settled. None is open.
 
-- **On a screen up to 45em high, an upward drag scrolls the page,** through `touch-action: pan-y` in a height query.
+- **On a screen up to 45em high, an upward drag scrolls the page,** through `touch-action: pan-y` in a height query. This is the owner's answer, 2026-12-23.
   In `em` the limit grows with the reader's text size, so it also covers a tall phone with large text.
 - **There, Skip is the button and the up key.** Right and left swipes stay everywhere. This changes one line of the
   decision "Swipes on the cards are for the titles not seen" of 2026-11-04, so the decision gets a dated note.
