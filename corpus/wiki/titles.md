@@ -1,6 +1,6 @@
 ---
 summary: The title pool, Lantern's own list of films and series built from IMDb's non-commercial files, as built 2026-11-04. What it keeps per title; the types (tvMovie counted as a film) and the 1,000-vote threshold; the first real import (65,732 titles, 32 s, 14.5 MiB, counts at 500/1,000/2,000/5,000 votes); how the import streams the files without keeping them, and the memory fix (sliced strings); how a re-run replaces the pool in one transaction without touching the states; and the credit line IMDb's terms require.
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # The title pool
@@ -13,7 +13,8 @@ Code: [server/src/features/pool/](../../server/src/features/pool/import.ts).
 
 One row per title in `titles` ([data-model.md](data-model.md)): the IMDb id, its kind (film or
 series) and IMDb's own type, the primary title and a normalised copy for search (accents, case
-and punctuation dropped), the start and end years, the runtime, up to three genres, IMDb's
+and punctuation dropped), the original name in the same form where it differs (`search_original`, for search only),
+the start and end years, the runtime, up to three genres, IMDb's
 rating and vote count, and the ids (never the names) of its directors and writers. Names,
 posters, plots and actors come from OMDb when a title is shown in full. `GET /v1/pool` says how
 many titles there are and when they were imported; the account page shows it.
@@ -71,13 +72,17 @@ the rule); the next one prints its own peak.
 
 ## Search
 
-`GET /v1/search?q=&kind=` (`search` in [store.ts](../../server/src/features/pool/store.ts)) reads the normalised copy, at
-most thirty titles. Every typed word must be in the title, and a word also matches the title with its spaces taken out:
+`GET /v1/search?q=&kind=` (`search` in [store.ts](../../server/src/features/pool/store.ts)) reads the two normalised names, at
+most thirty titles. One of the two names, shown or original, must hold every typed word (never a word from each), and a word also matches a name with its spaces taken out:
 "Schindler's List" is stored as `schindler s list`, and `schindlers` is in `schindlerslist`. A last word from 1800 to
 2099, with another word before it, also matches the first year, so `dune 2021` finds one of the two. The order is the
 exact title, titles that start with the words, titles that hold them all, then the ones found only without spaces or by
 year, each most-voted first, so "hero" inside "the rose" comes after every real one. There is no index: on 65,732 made-up
 titles a search took 32 ms (median, on a busy machine) against 16 ms with the plain match before 2026-12-22.
+
+The original name came on 2026-12-23. On one made-up pool of 65,000 titles, a third with another original name, 300
+searches took a median of 24 ms before and 43 ms after (three runs each in turn, on a busy machine). In each step of the
+order either name counts. Until the next import the column is empty and search works as before.
 
 ## Credit
 

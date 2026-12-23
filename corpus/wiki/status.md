@@ -48,7 +48,7 @@ that ([overview.md](overview.md)). **It is live.** 104 tests; typecheck and lint
   arrows, Z) ([decisions.md](decisions.md)). Since 2026-12-23, on a short screen, a drag up scrolls instead of skipping.
 - **Search and the title page** (2026-11-04). `GET /v1/search` over the pool (exact title first,
   then prefix, then the rest, most-voted first; accents and case ignored; since 2026-12-22 also without the
-  title's spaces and by year, [titles.md](titles.md)), `GET /v1/titles/:id`;
+  title's spaces and by year, and since 2026-12-23 by the original name after the next import, [titles.md](titles.md)), `GET /v1/titles/:id`;
   the search page, the state picker (four ratings, want to watch, not interested; tap again to
   clear) and a title page from the pool's facts. No outside call.
 - **Title pool** (2026-11-04). `npm run titles:import -w @lantern/server` (in the container:
@@ -79,8 +79,7 @@ that ([overview.md](overview.md)). **It is live.** 104 tests; typecheck and lint
 
 ## Open briefs
 
-One in `todo/`, from the owner's answers of 2026-12-23: 51 (search finds a title by its original name; the owner runs
-the title import once after its deploy).
+None.
 
 ## Todos
 
@@ -90,8 +89,9 @@ the title import once after its deploy).
 
 Lantern is deployed. What is left:
 
-1. Push, then `node cli.ts lantern all` from the vps-deploy checkout: briefs 37 to 50 are built and not
+1. Push, then `node cli.ts lantern all` from the vps-deploy checkout: briefs 37 to 51 are built and not
    yet deployed (43, 46 and 47 are the server, 41 and the repair of the skip both, the others the web page).
-2. About monthly, import the titles again in the container (`node server/dist/features/pool/cli.js`,
+2. Import the titles once after that deploy, so search learns the original names (brief 51).
+3. About monthly, import the titles again in the container (`node server/dist/features/pool/cli.js`,
    `docs/owner-setup.md`).
-3. Choose a licence for the public repo, if any (none is set).
+4. Choose a licence for the public repo, if any (none is set).

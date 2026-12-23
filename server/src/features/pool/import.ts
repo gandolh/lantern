@@ -31,6 +31,8 @@ interface Kept {
   kind: TitleKind;
   imdbType: string;
   title: string;
+  /** The original name as search reads it, or "" where that is the shown one too. */
+  searchOriginal: string;
   startYear: number | null;
   endYear: number | null;
   runtime: number | null;
@@ -143,7 +145,10 @@ export async function importPool({
 
   const kept = new Map<string, Kept>();
   const atThreshold = REPORT_THRESHOLDS.map((threshold) => ({ minVotes: threshold, movies: 0, series: 0 }));
-  for await (const [id, type, title, , isAdult, start, end, runtime, genres] of rows(datasets, "title.basics")) {
+  for await (const [id, type, title, originalTitle, isAdult, start, end, runtime, genres] of rows(
+    datasets,
+    "title.basics",
+  )) {
     if (id === undefined || type === undefined) continue;
     const rated = ratings.get(id);
     const kind = KINDS[type];
@@ -152,11 +157,13 @@ export async function importPool({
     if (rated.votes < minVotes && !stated.has(id)) continue;
     const minutes = value(runtime);
     const imdbId = own(id);
+    const original = normaliseTitle(value(originalTitle) ?? "");
     kept.set(imdbId, {
       imdbId,
       kind,
       imdbType: own(type),
       title: own(title),
+      searchOriginal: original === normaliseTitle(title) ? "" : own(original),
       startYear: year(start),
       endYear: year(end),
       runtime: minutes !== null && /^\d{1,5}$/.test(minutes) ? Number(minutes) : null,
@@ -182,8 +189,8 @@ export async function importPool({
   // A title with a state that the files no longer carry as a film or a series is not in `kept`, and
   // the delete spares it: its row stays as the last import left it.
   const insert = db.prepare(`
-    INSERT OR REPLACE INTO titles (imdb_id, kind, imdb_type, title, search_title, start_year, end_year, runtime, genres, rating, votes, directors, writers)
-    VALUES (@imdbId, @kind, @imdbType, @title, @searchTitle, @startYear, @endYear, @runtime, @genres, @rating, @votes, @directors, @writers)`);
+    INSERT OR REPLACE INTO titles (imdb_id, kind, imdb_type, title, search_title, search_original, start_year, end_year, runtime, genres, rating, votes, directors, writers)
+    VALUES (@imdbId, @kind, @imdbType, @title, @searchTitle, @searchOriginal, @startYear, @endYear, @runtime, @genres, @rating, @votes, @directors, @writers)`);
   const { movies, series } = db.transaction(() => {
     db.exec("DELETE FROM titles WHERE imdb_id NOT IN (SELECT imdb_id FROM title_states)");
     for (const title of kept.values()) insert.run({ ...title, searchTitle: normaliseTitle(title.title) });

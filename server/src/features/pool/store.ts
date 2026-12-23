@@ -44,8 +44,10 @@ export interface Pool {
 
 const BATCH = 300;
 
-/** "schindler s list" as "schindlerslist", which holds every word of the title and "schindlers" too. */
-const WITHOUT_SPACES = "replace(search_title, ' ', '')";
+const either = (conditions: readonly string[]): string => `(${conditions.map((one) => `(${one})`).join(" OR ")})`;
+
+/** The shown name and the original one, as `normaliseTitle` writes them. The second is "" where they are the same. */
+const NAMES = ["search_title", "search_original"] as const;
 const YEAR = /^(1[89]|20)\d\d$/;
 
 export function createPool(db: Db): Pool {
@@ -77,20 +79,33 @@ export function createPool(db: Db): Pool {
       const patterns = words.map((word) => `%${word}%`);
       const lastWord = words.at(-1) ?? "";
       const year = words.length > 1 && YEAR.test(lastWord) ? Number(lastWord) : null;
-      const holdsWord = `${WITHOUT_SPACES} LIKE ?`;
-      const where = [...words.slice(1).map(() => holdsWord), `(${holdsWord} OR start_year = ?)`];
-      const params: (string | number | null)[] = [...patterns, year];
+      // A name is asked for every word on its own: a word from each name would find titles nobody means.
+      // "schindler s list" without its spaces holds every word of the title and "schindlers" too.
+      const holds = NAMES.map((name) => {
+        const holdsWord = `replace(${name}, ' ', '') LIKE ?`;
+        return [...words.slice(1).map(() => holdsWord), `(${holdsWord} OR start_year = ?)`].join(" AND ");
+      });
+      const where = [either(holds)];
+      const params: (string | number | null)[] = NAMES.flatMap(() => [...patterns, year]);
       if (kind !== undefined) {
         where.push("kind = ?");
         params.push(kind);
       }
-      const wholeWords = words.map(() => "search_title LIKE ?").join(" AND ");
+      const same = either(NAMES.map((name) => `${name} = ?`));
+      const starts = either(NAMES.map((name) => `${name} LIKE ?`));
+      const wholeWords = either(NAMES.map((name) => words.map(() => `${name} LIKE ?`).join(" AND ")));
       return db
         .prepare<(string | number | null)[], PoolRow>(
           `SELECT ${POOL_COLUMNS} FROM titles WHERE ${where.join(" AND ")}
-           ORDER BY search_title = ? DESC, search_title LIKE ? DESC, (${wholeWords}) DESC, votes DESC LIMIT ?`,
+           ORDER BY ${same} DESC, ${starts} DESC, ${wholeWords} DESC, votes DESC LIMIT ?`,
         )
-        .all(...params, normalised, `${normalised}%`, ...patterns, limit);
+        .all(
+          ...params,
+          ...NAMES.map(() => normalised),
+          ...NAMES.map(() => `${normalised}%`),
+          ...NAMES.flatMap(() => patterns),
+          limit,
+        );
     },
     getMany(imdbIds) {
       const found = new Map<string, PoolRow>();

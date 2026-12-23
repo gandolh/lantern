@@ -93,6 +93,9 @@ export const MIGRATIONS: string[] = [
     took_ms INTEGER NOT NULL
   );
   `,
+  `
+  ALTER TABLE titles ADD COLUMN search_original TEXT NOT NULL DEFAULT '';
+  `,
 ];
 
 function migrate(db: Db, migrations: readonly string[]): void {

@@ -42,6 +42,8 @@ export async function signIn(
 export interface SeedTitle {
   imdbId: string;
   title: string;
+  /** The name in the title's own language. */
+  original?: string;
   kind?: "movie" | "series";
   year?: number | null;
   genres?: string;
@@ -53,8 +55,8 @@ export interface SeedTitle {
 
 export function seedPool(db: Db, titles: readonly SeedTitle[]): void {
   const insert = db.prepare(`
-    INSERT INTO titles (imdb_id, kind, imdb_type, title, search_title, start_year, end_year, runtime, genres, rating, votes, directors, writers)
-    VALUES (@imdbId, @kind, @imdbType, @title, @searchTitle, @year, NULL, NULL, @genres, @rating, @votes, @directors, @writers)`);
+    INSERT INTO titles (imdb_id, kind, imdb_type, title, search_title, search_original, start_year, end_year, runtime, genres, rating, votes, directors, writers)
+    VALUES (@imdbId, @kind, @imdbType, @title, @searchTitle, @searchOriginal, @year, NULL, NULL, @genres, @rating, @votes, @directors, @writers)`);
   db.transaction(() => {
     for (const t of titles) {
       const kind = t.kind ?? "movie";
@@ -64,6 +66,7 @@ export function seedPool(db: Db, titles: readonly SeedTitle[]): void {
         imdbType: kind === "movie" ? "movie" : "tvSeries",
         title: t.title,
         searchTitle: normaliseTitle(t.title),
+        searchOriginal: normaliseTitle(t.original ?? ""),
         year: t.year ?? 2000,
         genres: t.genres ?? "Drama",
         rating: t.rating ?? 7,

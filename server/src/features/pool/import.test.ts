@@ -1,7 +1,9 @@
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { openDatabase, type Db } from "../../db.js";
+import { MIGRATIONS, openDatabase, type Db } from "../../db.js";
 import { createStatesStore } from "../states/index.js";
 import { fakeFetch } from "../../testing/sources.js";
 import { httpDatasets, localDatasets, type DatasetName, type DatasetSource } from "./files.js";
@@ -68,6 +70,41 @@ describe("the import", () => {
       directors: "",
     });
     expect(pool.get("tt0000005")).toMatchObject({ kind: "series", writers: "nm0000002" });
+  });
+
+  it("keeps the original name for search, only where it differs from the shown one", async () => {
+    await importPool({ db, datasets: fixtures, minVotes: 1000 });
+    const original = (id: string) => db.prepare("SELECT search_original AS name FROM titles WHERE imdb_id = ?").get(id);
+    expect(original("tt0000003")).toEqual({ name: "le fabuleux destin" });
+    expect(original("tt1375666")).toEqual({ name: "" });
+    expect(
+      createPool(db)
+        .search("fabuleux", { limit: 30 })
+        .map((row) => row.title),
+    ).toEqual(['Amélie & "Friends", Part 2']);
+  });
+
+  it("opens a database from before the original names and searches it as before until the next import", async () => {
+    const folder = mkdtempSync(join(tmpdir(), "lantern-pool-"));
+    const path = join(folder, "lantern.sqlite");
+    const before = openDatabase(path, MIGRATIONS.slice(0, 4));
+    before.exec(`INSERT INTO titles (imdb_id, kind, imdb_type, title, search_title, rating, votes)
+      VALUES ('tt0000003', 'movie', 'tvMovie', 'Amélie', 'amelie', 6.1, 1500)`);
+    before.close();
+    const after = openDatabase(path);
+    const found = (q: string) =>
+      createPool(after)
+        .search(q, { limit: 30 })
+        .map((row) => row.imdbId);
+    try {
+      expect(found("amelie")).toEqual(["tt0000003"]);
+      expect(found("fabuleux")).toEqual([]);
+      await importPool({ db: after, datasets: fixtures, minVotes: 1000 });
+      expect(found("fabuleux")).toEqual(["tt0000003"]);
+    } finally {
+      after.close();
+      rmSync(folder, { recursive: true, force: true });
+    }
   });
 
   it("counts at each threshold, for judging the default", async () => {

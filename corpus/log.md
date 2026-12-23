@@ -601,7 +601,7 @@ The owner said yes to 48, so it left `blocked/`: on a short screen the card scro
 ([48](briefs/done/48-on-a-short-screen-the-card-scrolls-under-a-finger.md)). New are Undo in the Suggestions grid
 ([49](briefs/done/49-undo-in-the-suggestions-grid.md)), a file with every rating on the Account page
 ([50](briefs/done/50-download-your-ratings.md)) and a search that also knows the original names
-([51](briefs/todo/51-search-finds-a-title-by-its-original-name.md)).
+([51](briefs/done/51-search-finds-a-title-by-its-original-name.md)).
 
 ## [2026-12-23] done | Brief 49: Undo in the Suggestions grid
 
@@ -616,3 +616,7 @@ dated note. Web only deploy.
 
 A button on the Account page saves one JSON file with every title the account gave a verdict, and its date. Server and web
 deploy.
+
+## [2026-12-23] done | Brief 51: search finds a title by its original name too
+
+Search also looks in the name a title has in its own language, which nothing shows. Server deploy, then one title import.

@@ -1,6 +1,6 @@
 ---
 summary: The two outside sources Lantern uses since the owner dropped TMDB on 2026-11-04. IMDb's non-commercial data files (title.basics, title.ratings, title.crew; columns, sizes, the \N null marker, daily refresh) for the title pool, and OMDb by IMDb id for each title's details, poster and three scores (1,000 calls a day; its fields and error answers). The terms, read 2026-11-04: IMDb's data for personal, non-commercial use only, with a fixed credit line; OMDb CC BY-NC 4.0. TMDB's place in the history.
-updated: 2026-11-04
+updated: 2026-12-23
 ---
 
 # Sources: IMDb's files and OMDb
@@ -18,14 +18,14 @@ redirects to `data.imdb.com`; read 2026-11-04). No key. Lantern reads three:
 
 | File | Columns Lantern reads | Size, 2026-11-04 |
 |---|---|---|
-| `title.basics` | `tconst`, `titleType`, `primaryTitle`, `isAdult`, `startYear`, `endYear`, `runtimeMinutes`, `genres` (comma-separated, up to three) | 219 MiB |
+| `title.basics` | `tconst`, `titleType`, `primaryTitle`, `originalTitle`, `isAdult`, `startYear`, `endYear`, `runtimeMinutes`, `genres` (comma-separated, up to three) | 219 MiB |
 | `title.ratings` | `tconst`, `averageRating`, `numVotes` | 8.3 MiB |
 | `title.crew` | `tconst`, `directors`, `writers` (comma-separated `nm…` ids) | 80 MiB |
 
 Not read: `title.principals` (753 MiB) and `name.basics` (298 MiB), so the pool knows a
 director's or writer's id but not their name; `title.akas` (the titles per region) and
 `title.episode`. `primaryTitle` is the title IMDb's own site shows (for a foreign film, usually
-its English release title); `originalTitle` is never read. Sizes are the files' `Content-Length`
+its English release title); `originalTitle` is read for search only and never shown (since 2026-12-23). Sizes are the files' `Content-Length`
 on 2026-11-04 (all last modified that day).
 
 ### Terms

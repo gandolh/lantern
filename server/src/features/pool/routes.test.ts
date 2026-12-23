@@ -170,3 +170,78 @@ describe("GET /v1/search, over titles as people type them", () => {
     expect(await search("mash 1970", "movie")).toEqual(["M*A*S*H (1970)"]);
   });
 });
+
+describe("GET /v1/search, by the original name", () => {
+  let app: TestApp["app"];
+  let cookie: string;
+
+  async function start(titles: Parameters<typeof seedPool>[1]) {
+    test = await buildTestApp();
+    seedPool(test.db, titles);
+    app = test.app;
+    cookie = await signIn(test);
+  }
+
+  async function search(q: string, kind = ""): Promise<string[]> {
+    const url = `/lantern-api/v1/search?${new URLSearchParams({ q, ...(kind && { kind }) }).toString()}`;
+    const res = await app.inject({ url, headers: { cookie } });
+    return res.json<SearchResponse>().results.map(({ title }) => `${title.title} (${title.year})`);
+  }
+
+  const BEAUTIFUL = {
+    imdbId: "tt0000001",
+    title: "Life Is Beautiful",
+    original: "La vita è bella",
+    year: 1997,
+  };
+  const INN = { imdbId: "tt0000002", title: "The Inn", original: "L'Auberge", year: 2002, kind: "series" as const };
+
+  it("finds a title by it, with or without accents, and answers with the shown name only", async () => {
+    await start([BEAUTIFUL, INN]);
+    for (const q of ["la vita è bella", "la vita e bella", "vita bella", "La vita è bella 1997"])
+      expect(await search(q)).toEqual(["Life Is Beautiful (1997)"]);
+    expect(await search("lauberge")).toEqual(["The Inn (2002)"]);
+    expect(await search("la vita 1998")).toEqual([]);
+    const res = await app.inject({ url: "/lantern-api/v1/search?q=vita", headers: { cookie } });
+    expect(res.body).not.toContain("vita");
+  });
+
+  it("does not collect the words from both names", async () => {
+    await start([BEAUTIFUL]);
+    expect(await search("life vita")).toEqual([]);
+    expect(await search("beautiful bella")).toEqual([]);
+    expect(await search("bella beautiful 1997")).toEqual([]);
+  });
+
+  it("still keeps to the kind", async () => {
+    await start([BEAUTIFUL, INN]);
+    expect(await search("vita", "series")).toEqual([]);
+    expect(await search("auberge", "series")).toEqual(["The Inn (2002)"]);
+    expect(await search("auberge", "movie")).toEqual([]);
+  });
+
+  it("orders by the same steps in either name, each by votes", async () => {
+    await start([
+      { imdbId: "tt0000001", title: "Money Heist", original: "La casa de papel", votes: 500_000 },
+      { imdbId: "tt0000002", title: "La casa de papel", votes: 1_000 },
+      { imdbId: "tt0000003", title: "Paper Lives", original: "La casa de papel rosa", votes: 2_000 },
+      { imdbId: "tt0000004", title: "Behind La casa de papel", votes: 900_000 },
+      { imdbId: "tt0000005", title: "Old Film", original: "De papel casa la", votes: 800 },
+    ]);
+    expect(await search("la casa de papel")).toEqual([
+      "Money Heist (2000)",
+      "La casa de papel (2000)",
+      "Paper Lives (2000)",
+      "Behind La casa de papel (2000)",
+      "Old Film (2000)",
+    ]);
+  });
+
+  it("puts a name that holds the words before one found across a gap, in either name", async () => {
+    await start([
+      { imdbId: "tt0000001", title: "Cairo Nights", original: "Iron Man", votes: 9_000 },
+      { imdbId: "tt0000002", title: "Quiet Field", original: "The Ironman", votes: 1_000 },
+    ]);
+    expect(await search("ironman")).toEqual(["Quiet Field (2000)", "Cairo Nights (2000)"]);
+  });
+});

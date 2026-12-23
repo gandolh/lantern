@@ -47,6 +47,9 @@ original-language or Romanian name is never shown. Rejected: Romanian first, whi
 covers unevenly. _Still holds after TMDB was dropped: titles are IMDb's primary title (the one
 IMDb's own site shows), never the original-language one; OMDb answers in English._
 
+_2026-12-23_, the owner: search looks in the original name as well, so "La vita è bella" finds "Life Is Beautiful".
+Nothing shows the original name, and no answer of the server has it.
+
 ## No where-to-stream in this version
 _2026-11-04_. Rejected for now: TMDB's watch providers (JustWatch data for Romania). Left for
 later. _With TMDB dropped, a later where-to-stream would need another source._

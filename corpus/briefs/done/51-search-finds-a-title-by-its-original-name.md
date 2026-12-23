@@ -77,3 +77,14 @@ All settled. None is open.
 - Both medians are in the outcome. The new one is under 100 ms on 65,000 titles, which nobody notices while typing.
 - `npm run check` exits 0. Deploy step: `node cli.ts lantern server` from the vps-deploy checkout, then the title import
   once, as in step 6 of `docs/owner-setup.md`. Both are the owner's.
+
+## Outcome (2026-12-23)
+
+Built in the commit ending in (brief 51): the column `search_original`, filled by the import, and a search that asks
+each of the two names on its own.
+
+On the same made-up pool of 65,000 titles, a third with another original name, the median of 300 searches was 24 ms
+before and 43 ms after (three runs each in turn, on a busy machine; 39 to 48 ms after). The query was left as it is.
+
+**Owner steps:** `node cli.ts lantern server` from the vps-deploy checkout, then the title import once, as in step 6 of
+`docs/owner-setup.md`.

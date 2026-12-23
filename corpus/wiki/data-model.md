@@ -49,7 +49,7 @@ Written only by the import ([titles.md](titles.md)), replaced by each run; title
 
 | Table | Key | Columns |
 |---|---|---|
-| `titles` | `imdb_id` | `kind` (`movie` or `series`), `imdb_type`, `title`, `search_title`, `start_year`, `end_year`, `runtime`, `genres` (comma-separated), `rating`, `votes`, `directors` and `writers` (comma-separated `nm…` ids) |
+| `titles` | `imdb_id` | `kind` (`movie` or `series`), `imdb_type`, `title`, `search_title`, `search_original` (empty when it is the same), `start_year`, `end_year`, `runtime`, `genres` (comma-separated), `rating`, `votes`, `directors` and `writers` (comma-separated `nm…` ids) |
 | `pool_imports` | `id` | `imported_at`, `min_votes`, `movies`, `series`, `took_ms` |
 
 Indexed by votes (most-voted first) and by kind and votes.
