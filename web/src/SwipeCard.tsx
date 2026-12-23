@@ -31,11 +31,12 @@ export function SwipeCard({
   onSwipe: (direction: SwipeDirection) => void;
   leaving: SwipeDirection | null;
 }) {
-  const [drag, setDrag] = useState<{ x: number; y: number } | null>(null);
+  const [drag, setDrag] = useState<{ x: number; y: number; direction: SwipeDirection | null } | null>(null);
   const start = useRef<{ x: number; y: number; id: number } | null>(null);
 
-  const direction = (x: number, y: number): SwipeDirection | null => {
-    if (-y > COMMIT_PX && -y > Math.abs(x)) return "up";
+  const direction = (card: Element, x: number, y: number): SwipeDirection | null => {
+    // Where up is the page's scroll, a finger that set off sideways must not skip either.
+    if (-y > COMMIT_PX && -y > Math.abs(x)) return getComputedStyle(card).touchAction === "pan-y" ? null : "up";
     if (Math.abs(x) > COMMIT_PX) return x > 0 ? "right" : "left";
     return null;
   };
@@ -45,21 +46,23 @@ export function SwipeCard({
     if ((event.target as HTMLElement).closest("button, a")) return;
     start.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
     event.currentTarget.setPointerCapture(event.pointerId);
-    setDrag({ x: 0, y: 0 });
+    setDrag({ x: 0, y: 0, direction: null });
   };
   const move = (event: PointerEvent<HTMLDivElement>) => {
     if (!start.current || start.current.id !== event.pointerId) return;
-    setDrag({ x: event.clientX - start.current.x, y: Math.min(0, event.clientY - start.current.y) });
+    const x = event.clientX - start.current.x;
+    const y = Math.min(0, event.clientY - start.current.y);
+    setDrag({ x, y, direction: direction(event.currentTarget, x, y) });
   };
   const up = (event: PointerEvent<HTMLDivElement>) => {
     if (!start.current || start.current.id !== event.pointerId) return;
-    const thrown = drag ? direction(drag.x, drag.y) : null;
+    const thrown = drag ? direction(event.currentTarget, drag.x, drag.y) : null;
     start.current = null;
     setDrag(null);
     if (thrown) onSwipe(thrown);
   };
 
-  const showing = leaving ?? (drag ? direction(drag.x, drag.y) : null);
+  const showing = leaving ?? drag?.direction ?? null;
   const transform = leaving
     ? leaving === "up"
       ? "translate(0, -120%)"
@@ -72,7 +75,8 @@ export function SwipeCard({
     <div
       className={cn(
         CARD_LOOK,
-        "touch-none select-none",
+        // On a short screen the buttons cover the end of the card, so a drag up scrolls the page to it.
+        "touch-none select-none [@media(max-height:45em)]:touch-pan-y",
         drag
           ? "cursor-grabbing transition-none"
           : "cursor-grab motion-safe:transition-[transform,opacity] motion-safe:duration-180 motion-safe:ease-swipe motion-reduce:transition-none",

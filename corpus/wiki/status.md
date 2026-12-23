@@ -43,7 +43,7 @@ that ([overview.md](overview.md)). **It is live.** 104 tests; typecheck and lint
 - **Rating cards** (2026-11-04). `GET /v1/cards` deals the pool's most-voted titles without a
   state or a skip; the cards page asks OMDb for the card on screen and the next one only. Swipe
   right want to watch, left not interested, up skip; ratings are taps; Undo and keys (1-4,
-  arrows, Z) ([decisions.md](decisions.md)).
+  arrows, Z) ([decisions.md](decisions.md)). Since 2026-12-23, on a short screen, a drag up scrolls instead of skipping.
 - **Search and the title page** (2026-11-04). `GET /v1/search` over the pool (exact title first,
   then prefix, then the rest, most-voted first; accents and case ignored; since 2026-12-22 also without the
   title's spaces and by year, [titles.md](titles.md)), `GET /v1/titles/:id`;
@@ -77,7 +77,7 @@ that ([overview.md](overview.md)). **It is live.** 104 tests; typecheck and lint
 
 ## Open briefs
 
-Three in `todo/`, from the owner's answers of 2026-12-23: 48 (a card on a short screen scrolls), 50 (download your
+Two in `todo/`, from the owner's answers of 2026-12-23: 50 (download your
 ratings) and 51 (search finds a title by its original name; the owner runs the title import once after its deploy). They
 share wiki pages: one after the other.
 
@@ -89,7 +89,7 @@ share wiki pages: one after the other.
 
 Lantern is deployed. What is left:
 
-1. Push, then `node cli.ts lantern all` from the vps-deploy checkout: briefs 37 to 47 and 49 are built and not
+1. Push, then `node cli.ts lantern all` from the vps-deploy checkout: briefs 37 to 49 are built and not
    yet deployed (43, 46 and 47 are the server, 41 and the repair of the skip both, the others the web page).
 2. About monthly, import the titles again in the container (`node server/dist/features/pool/cli.js`,
    `docs/owner-setup.md`).

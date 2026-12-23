@@ -52,3 +52,16 @@ All settled. None is open.
 - At 360 by 640 the upward drag scrolls the page and saves nothing, and the drag to the right saves "want to watch".
 - At 390 by 844 an upward drag skips, as today.
 - `npm run check` exits 0. Deploy step: web only, the owner's.
+
+## Outcome (2026-12-23)
+
+Built in the commit ending in (brief 48). The class and the hidden words were not quite enough: a finger that set off
+sideways and then went up still skipped, since the browser only scrolls a drag that begins upward. The card now asks
+its own `touch-action` and has no "up" where it is `pan-y`, for the mouse too.
+
+Browser tests with real touch events at 360 by 640, on a long plot: a drag up from the picture and from the plain text
+scrolls and saves nothing, then a drag to the right saves "want to watch"; a drag that begins up and turns right saves
+nothing, at the top and at the end of the page. At 390 by 844 a drag up skips. A drag that starts on the title does
+nothing sideways, as before, because it is a link.
+
+**Owner steps:** `node cli.ts lantern deploy` from the vps-deploy checkout.

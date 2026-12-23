@@ -1,6 +1,6 @@
 ---
 summary: Locked calls for Lantern, settled by the owner on 2026-11-04, each with what was rejected and why. One user and no social features; on the VPS with Ward and local accounts, no sign-up, /lantern/ and /lantern-api/ on ports 5180 and 8810, no background work; films and series, a series rated once per show; four steps plus not interested and want to watch as states; English only; no where-to-stream; rating cards that stay after the start. Revisited the same day - TMDB dropped (its entries kept, marked superseded): OMDb for details, posters and scores plus IMDb's non-commercial files as the title pool, imported by hand; titles keyed by IMDb id; suggestions rank the pool by a plain taste profile of genres, directors and writers, with a reason and no match %; on the cards, swipes are for the titles not seen (right want to watch, left not interested, up skip) and ratings are taps. Read before proposing to change any of these. The calls made from 2026-11-11 on (house style, Base UI, Tailwind, the server structure, the Lamplight redesign, the gray neutrals) are on decisions-later.md.
-updated: 2026-12-02
+updated: 2026-12-23
 ---
 
 # Decisions
@@ -137,3 +137,8 @@ cards deal the best-known titles, so a quick "not seen, want it / not for me / n
 deserves a gesture, while a rating is a choice among four that a swipe can't carry. Rejected:
 taste.io's right for love (it collapses four steps into one), and swiping to rate good or meh
 (two of four ratings on a gesture, the other two hidden).
+
+_2026-12-23_, the owner: on a screen up to 45em high an upward drag scrolls the page (`touch-action: pan-y`), because
+the buttons cover the end of the card and dragging it up skipped the title for good. There, skip is the button and the
+up key; right and left swipes stay. The limit is in `em`, so it grows with the browser's text size. Taller screens keep
+up to skip.

@@ -509,7 +509,7 @@ brief. Nothing was built.
   verdict: a rated title that falls under the vote limit keeps its page and still counts for suggestions.
 - [Brief 47](briefs/done/47-the-log-says-what-went-wrong.md), The log says what went wrong: an unexpected fault is
   logged with its message and its stack.
-- [Brief 48](briefs/todo/48-on-a-short-screen-the-card-scrolls-under-a-finger.md), On a short screen the card scrolls
+- [Brief 48](briefs/done/48-on-a-short-screen-the-card-scrolls-under-a-finger.md), On a short screen the card scrolls
   under a finger: on short phones, dragging the card up scrolls to the rest of the plot and no longer skips it for
   good.
 
@@ -598,7 +598,7 @@ list once. Web only deploy.
 ## [2026-12-23] todo | Briefs 48 to 51, from the owner's answers
 
 The owner said yes to 48, so it left `blocked/`: on a short screen the card scrolls under a finger and Skip is the button
-([48](briefs/todo/48-on-a-short-screen-the-card-scrolls-under-a-finger.md)). New are Undo in the Suggestions grid
+([48](briefs/done/48-on-a-short-screen-the-card-scrolls-under-a-finger.md)). New are Undo in the Suggestions grid
 ([49](briefs/done/49-undo-in-the-suggestions-grid.md)), a file with every rating on the Account page
 ([50](briefs/todo/50-download-your-ratings.md)) and a search that also knows the original names
 ([51](briefs/todo/51-search-finds-a-title-by-its-original-name.md)).
@@ -606,3 +606,8 @@ The owner said yes to 48, so it left `blocked/`: on a short screen the card scro
 ## [2026-12-23] done | Brief 49: Undo in the Suggestions grid
 
 A verdict given in the grid shows the line the Ratings page has, and Undo brings the tile back. Web only deploy.
+
+## [2026-12-23] done | Brief 48: on a short screen the card scrolls under a finger
+
+On a screen up to 45em high a drag up scrolls the page and no longer skips the title; the decision on the swipes has a
+dated note. Web only deploy.

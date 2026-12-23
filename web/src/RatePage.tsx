@@ -80,7 +80,8 @@ export function RatePage() {
           {deck.saveError && <ErrorLine>{deck.saveError}</ErrorLine>}
 
           <p className="m-auto mt-0 mb-0 max-w-[52ch] text-center text-small text-ink-muted">
-            Seen it? Rate it. Not seen it? Swipe right to save it, left if it’s not for you, up to skip.
+            Seen it? Rate it. Not seen it? Swipe right to save it, left if it’s not for you
+            <span className="[@media(max-height:45em)]:hidden">, up to skip</span>.
           </p>
 
           <div
