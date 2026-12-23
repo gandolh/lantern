@@ -22,6 +22,7 @@ export interface StatesStore {
   clear(userId: string, imdbId: string): boolean;
   list(userId: string, options: ListOptions): { rows: StateRow[]; next: string | null };
   counts(userId: string): StateCountsResponse["counts"];
+  all(userId: string): StateRow[];
   statesOf(userId: string, imdbIds: readonly string[]): Map<string, TitleState>;
   allStated(userId: string): Map<string, TitleState>;
   skip(userId: string, imdbId: string): boolean;
@@ -56,7 +57,9 @@ export function createStatesStore(db: Db, now: () => number = Date.now): StatesS
   const selectSkipped = db.prepare<[string], { imdbId: string }>(
     "SELECT imdb_id AS imdbId FROM card_skips WHERE user_id = ?",
   );
-  const selectAll = db.prepare<[string], StateRow>(`SELECT ${COLUMNS} FROM title_states WHERE user_id = ?`);
+  const selectAll = db.prepare<[string], StateRow>(
+    `SELECT ${COLUMNS} FROM title_states WHERE user_id = ? ORDER BY updated_at DESC, imdb_id DESC`,
+  );
   const selectRated = db.prepare<string[], { found: 1 }>(
     `SELECT 1 AS found FROM title_states WHERE imdb_id = ? AND state IN (${RATINGS.map(() => "?").join(", ")}) LIMIT 1`,
   );
@@ -124,6 +127,7 @@ export function createStatesStore(db: Db, now: () => number = Date.now): StatesS
       return found;
     },
 
+    all: (userId) => selectAll.all(userId),
     allStated: (userId) => new Map(selectAll.all(userId).map((row) => [row.imdbId, row.state])),
     skip: (userId, imdbId) => insertSkip.run(userId, imdbId, now()).changes > 0,
     unskip: (userId, imdbId) => deleteSkip.run(userId, imdbId).changes > 0,

@@ -1,5 +1,6 @@
 import {
   errorBodySchema,
+  exportResponseSchema,
   listQuerySchema,
   listResponseSchema,
   LISTS,
@@ -37,6 +38,18 @@ export const listRoutes: FastifyPluginAsyncZod<{ states: StatesStore; pool: Pool
   app,
   deps,
 ) => {
+  app.get("/v1/lists/export", { schema: { response: { 200: exportResponseSchema } } }, async (request) => {
+    const rows = deps.states.all(currentUserId(request));
+    const pooled = deps.pool.getMany(rows.map((row) => row.imdbId));
+    return {
+      titles: rows.map((row) => {
+        const inPool = pooled.get(row.imdbId);
+        const { title, year } = inPool ? toPoolTitle(inPool) : fromRecord(row.imdbId, deps.records.cached(row.imdbId));
+        return { imdbId: row.imdbId, title, year, verdict: row.state, date: new Date(row.updatedAt).toISOString() };
+      }),
+    };
+  });
+
   app.get(
     "/v1/lists/:list",
     {

@@ -253,3 +253,21 @@ describe("the states routes' schemas", () => {
     await broken.app.close();
   });
 });
+
+describe("everything one account said", () => {
+  it("comes newest first with its dates, without skips or another account's", async () => {
+    await setState("tt0000001", "good");
+    const mine = firstUserId();
+    clock += 1000;
+    await setState("tt0000002", "want_to_watch");
+    clock += 1000;
+    await call({ method: "POST", url: "/lantern-api/v1/titles/tt0000003/skip" });
+    await setState("tt0000004", "awful", await signIn(t, "second"));
+    clock += 1000;
+    await setState("tt0000001", "meh");
+    expect(t.states.all(mine)).toEqual([
+      { imdbId: "tt0000001", state: "meh", updatedAt: Date.UTC(2026, 10, 4, 12, 0, 3) },
+      { imdbId: "tt0000002", state: "want_to_watch", updatedAt: Date.UTC(2026, 10, 4, 12, 0, 1) },
+    ]);
+  });
+});

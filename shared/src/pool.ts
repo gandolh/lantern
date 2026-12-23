@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { titleKindSchema } from "./api.js";
+import { titleStateSchema } from "./states.js";
 
 export const IMDB_CREDIT = "Information courtesy of IMDb (https://www.imdb.com). Used with permission.";
 
@@ -103,3 +104,17 @@ export const listResponseSchema = z.object({
   }),
 });
 export type ListResponse = z.infer<typeof listResponseSchema>;
+
+/** Everything one account said, as the file the person downloads has it. */
+export const exportResponseSchema = z.object({
+  titles: z.array(
+    z.object({
+      imdbId: z.string(),
+      title: z.string(),
+      year: z.number().int().nullable(),
+      verdict: titleStateSchema,
+      date: z.string(),
+    }),
+  ),
+});
+export type ExportResponse = z.infer<typeof exportResponseSchema>;

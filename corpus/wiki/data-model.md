@@ -1,6 +1,6 @@
 ---
 summary: What Lantern keeps in its one SQLite file, as built from 2026-11-04. The owner's own data (title_states: one state per user and IMDb id; card_skips) holds no outside facts; OMDb's records (omdb_records, found kept for good); the posters folder beside the file (two small JPEGs per rated title); the title pool (titles, pool_imports); ward-auth's own tables; the migrations under PRAGMA user_version (the third rebuilt the states on IMDb ids when TMDB was dropped); the states routes and the rules they follow (one state at a time, a state drops a skip, every query scoped to the user, paging by a cursor).
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Data model
@@ -91,6 +91,7 @@ Behind sign-in; the writes behind the Origin check ([sign-in.md](sign-in.md)). C
 | `GET /v1/states?state=&limit=&cursor=` | `{ rows, next }`; `state` is one of the six or `rated` (any of the four); `limit` up to 200, default 50 |
 | `GET /v1/states/counts` | `{ counts }`: per state |
 | `GET /v1/lists/:list?kind=&rating=&cursor=` | `watchlist`, `ratings` (one step or all four) or `not-interested`: `{ rows, next, counts }`, each row with the pool's facts (or, for a title the latest import dropped, OMDb's kept record, or only its id) and whether a poster is kept |
+| `GET /v1/lists/export` | `{ titles }`: every title with a verdict, newest first, as `{ imdbId, title, year, verdict, date }`; no skips. The Account page makes its downloaded file from it |
 
 `:id` is an IMDb id (`tt` and 7 to 10 digits); anything else, an unknown state or an extra body
 field is a 400 whose message starts with the field's name.

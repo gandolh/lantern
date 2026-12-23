@@ -31,6 +31,8 @@ that ([overview.md](overview.md)). **It is live.** 104 tests; typecheck and lint
 - **Container and owner setup** (2026-11-04). `infrastructure/` holds the API's Dockerfile and
   a compose file (`lantern-api` on loopback 8810); `docs/owner-setup.md` is the vps-deploy
   stack's brief. The compose file parses; the image was not built on the shared machine.
+- **Download** (2026-12-23). The Account page saves every verdict with its date as one JSON file
+  (`GET /v1/lists/export`).
 - **Watchlist and ratings pages** (2026-11-04). `GET /v1/lists/:list`; the watchlist, and the
   ratings by step with not interested as a tab, counts on each; change in place, a title that
   leaves the list can be undone. Since 2026-12-22 Back opens a list where it was left, and
@@ -77,9 +79,8 @@ that ([overview.md](overview.md)). **It is live.** 104 tests; typecheck and lint
 
 ## Open briefs
 
-Two in `todo/`, from the owner's answers of 2026-12-23: 50 (download your
-ratings) and 51 (search finds a title by its original name; the owner runs the title import once after its deploy). They
-share wiki pages: one after the other.
+One in `todo/`, from the owner's answers of 2026-12-23: 51 (search finds a title by its original name; the owner runs
+the title import once after its deploy).
 
 ## Todos
 
@@ -89,7 +90,7 @@ share wiki pages: one after the other.
 
 Lantern is deployed. What is left:
 
-1. Push, then `node cli.ts lantern all` from the vps-deploy checkout: briefs 37 to 49 are built and not
+1. Push, then `node cli.ts lantern all` from the vps-deploy checkout: briefs 37 to 50 are built and not
    yet deployed (43, 46 and 47 are the server, 41 and the repair of the skip both, the others the web page).
 2. About monthly, import the titles again in the container (`node server/dist/features/pool/cli.js`,
    `docs/owner-setup.md`).

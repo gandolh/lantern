@@ -600,7 +600,7 @@ list once. Web only deploy.
 The owner said yes to 48, so it left `blocked/`: on a short screen the card scrolls under a finger and Skip is the button
 ([48](briefs/done/48-on-a-short-screen-the-card-scrolls-under-a-finger.md)). New are Undo in the Suggestions grid
 ([49](briefs/done/49-undo-in-the-suggestions-grid.md)), a file with every rating on the Account page
-([50](briefs/todo/50-download-your-ratings.md)) and a search that also knows the original names
+([50](briefs/done/50-download-your-ratings.md)) and a search that also knows the original names
 ([51](briefs/todo/51-search-finds-a-title-by-its-original-name.md)).
 
 ## [2026-12-23] done | Brief 49: Undo in the Suggestions grid
@@ -611,3 +611,8 @@ A verdict given in the grid shows the line the Ratings page has, and Undo brings
 
 On a screen up to 45em high a drag up scrolls the page and no longer skips the title; the decision on the swipes has a
 dated note. Web only deploy.
+
+## [2026-12-23] done | Brief 50: download your ratings on the Account page
+
+A button on the Account page saves one JSON file with every title the account gave a verdict, and its date. Server and web
+deploy.

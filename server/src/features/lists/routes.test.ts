@@ -1,4 +1,4 @@
-import type { ListResponse } from "@lantern/shared";
+import type { ExportResponse, ListResponse } from "@lantern/shared";
 import type { FastifyInstance } from "fastify";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createOmdbClient } from "../sources/index.js";
@@ -106,5 +106,70 @@ describe("the lists route's schema", () => {
     const unknownList = await app.inject({ url: "/lantern-api/v1/lists/nope", headers: { cookie } });
     expect(unknownList.statusCode).toBe(404);
     expect(unknownList.json()).toEqual({ code: "not_found", message: "no list nope" });
+  });
+});
+
+describe("the export", () => {
+  const download = async (as = cookie) =>
+    (await app.inject({ url: "/lantern-api/v1/lists/export", headers: { cookie: as } })).json<ExportResponse>();
+
+  it("has all six verdicts with the title, year and date, newest first, and no skip", async () => {
+    await setState("tt0000001", "awful");
+    await setState("tt0000002", "meh");
+    await setState("tt0000003", "good");
+    await setState("tt0000004", "amazing");
+    await setState("tt0000005", "not_interested");
+    await setState("tt0000006", "want_to_watch");
+    await app.inject({
+      method: "POST",
+      url: "/lantern-api/v1/titles/tt0000007/skip",
+      headers: { cookie, origin: TEST_ORIGIN },
+    });
+    const { titles } = await download();
+    expect(titles.map((title) => title.verdict)).toEqual([
+      "want_to_watch",
+      "not_interested",
+      "amazing",
+      "good",
+      "meh",
+      "awful",
+    ]);
+    expect(titles[5]).toEqual({
+      imdbId: "tt0000001",
+      title: "Film One",
+      year: 2000,
+      verdict: "awful",
+      date: "2026-11-04T12:00:01.000Z",
+    });
+  });
+
+  it("names a title the pool dropped from OMDb's kept record, or by its id", async () => {
+    await setState("tt1375666", "amazing");
+    await setState("tt9999999", "meh");
+    await t.records.get("tt1375666");
+    expect((await download()).titles).toEqual([
+      { imdbId: "tt9999999", title: "tt9999999", year: null, verdict: "meh", date: "2026-11-04T12:00:02.000Z" },
+      { imdbId: "tt1375666", title: "Inception", year: 2010, verdict: "amazing", date: "2026-11-04T12:00:01.000Z" },
+    ]);
+  });
+
+  it("has every title past a page of fifty, as many as the counts say", async () => {
+    for (let n = 1; n <= 61; n++) await setState(`tt${String(n).padStart(7, "0")}`, "good");
+    expect((await download()).titles).toHaveLength(61);
+  });
+
+  it("has nothing of another account, and needs a session", async () => {
+    await setState("tt0000001", "good");
+    const second = await signIn(t, "second");
+    expect(await download(second)).toEqual({ titles: [] });
+    await app.inject({
+      method: "PUT",
+      url: "/lantern-api/v1/titles/tt0000002/state",
+      headers: { cookie: second, origin: TEST_ORIGIN },
+      payload: { state: "awful" },
+    });
+    expect((await download()).titles.map((title) => title.imdbId)).toEqual(["tt0000001"]);
+    expect((await download(second)).titles.map((title) => title.imdbId)).toEqual(["tt0000002"]);
+    expect((await app.inject({ url: "/lantern-api/v1/lists/export" })).statusCode).toBe(401);
   });
 });

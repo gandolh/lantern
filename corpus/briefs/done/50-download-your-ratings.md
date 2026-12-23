@@ -84,3 +84,15 @@ All settled. None is open.
 - Screenshots of the Account page at 1280x800 and 390x844, in light and in dark.
 - `npm run check` exits 0. Deploy step: `node cli.ts lantern all` from the vps-deploy checkout, the owner's: the page
   needs the new route.
+
+## Outcome (2026-12-23)
+
+Built in the commit ending in (brief 50): `GET /v1/lists/export`, `ratingsFile.ts` and the section "Your ratings".
+
+A real run in Chrome against a throwaway server, with one title of each verdict: the file is
+`lantern-ratings-2026-12-23.json`, `jq '.titles | length'` says 6, all six verdicts are there, and the counts of
+`GET /v1/states/counts` add up to 6. A title with quotes, an emoji and a line break comes out with the quotes and the
+line break escaped and the emoji as it is, and `jq -r` gives the title back whole. The Account page was looked at at
+1280x800 and 390x844, light and dark.
+
+**Owner steps:** `node cli.ts lantern all` from the vps-deploy checkout.

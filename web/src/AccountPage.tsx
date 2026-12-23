@@ -1,5 +1,5 @@
 import { poolInfoSchema, type PoolInfo } from "@lantern/shared";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useLogout, useSession, useWardLink, useWardResult, useWardSignOut } from "../vendor/ward/ward-auth-react.js";
 import { request } from "./api";
 import { Button } from "./components/ui/Button";
@@ -9,6 +9,7 @@ import { cn } from "./lib/cn";
 import { DETAIL, NOTICE, PAGE_TITLE, SECTION_CARD, SECTION_TITLE, TERM } from "./looks";
 import { ErrorLine } from "./States";
 import { accountMessage } from "./messages";
+import { downloadRatings } from "./ratingsFile";
 import { ThemeSwitch } from "./ThemeSwitch";
 import { useQuery } from "./useQuery";
 
@@ -54,6 +55,8 @@ export function AccountPage() {
       {failure && <ErrorLine>{accountMessage(failure)}</ErrorLine>}
 
       <PoolSection />
+
+      <RatingsSection />
 
       <section className={SECTION_CARD} aria-labelledby="look-heading">
         <h2 id="look-heading" className={SECTION_TITLE}>
@@ -114,6 +117,40 @@ function PoolSection() {
       <p className="m-0 text-small text-ink-muted">
         <ImdbCredit />
       </p>
+    </section>
+  );
+}
+
+function RatingsSection() {
+  const [sending, setSending] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
+
+  const download = () => {
+    setSending(true);
+    setFailure(null);
+    downloadRatings().then(
+      () => setSending(false),
+      (error: unknown) => {
+        setSending(false);
+        setFailure(error instanceof Error ? error.message : String(error));
+      },
+    );
+  };
+
+  return (
+    <section className={SECTION_CARD} aria-labelledby="ratings-heading">
+      <h2 id="ratings-heading" className={SECTION_TITLE}>
+        Your ratings
+      </h2>
+      <p className="m-0">
+        One file with every title you rated, want to watch or aren’t interested in, with your verdict and its date.
+      </p>
+      <div>
+        <Button disabled={sending} onClick={download}>
+          Download your ratings
+        </Button>
+      </div>
+      {failure !== null && <ErrorLine>Couldn’t download your ratings. {failure}</ErrorLine>}
     </section>
   );
 }
