@@ -620,3 +620,12 @@ deploy.
 ## [2026-12-23] done | Brief 51: search finds a title by its original name too
 
 Search also looks in the name a title has in its own language, which nothing shows. Server deploy, then one title import.
+
+## [2026-12-24] todo | Brief 52 filed: the open todos become briefs
+
+The owner had the Backlog's open todos read on 2026-12-24 and asked for every item to be built, with two rules: stored
+data stays as it is, and a person sees no difference without an approved drawing. Each item was checked again in the
+code before it became a brief. Nothing was built.
+
+- [Brief 52](briefs/todo/52-the-log-keeps-no-search-text.md), The log keeps no search text: a request is logged with
+  its path and without its query, so typed words stay out of the log.
