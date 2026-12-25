@@ -9,6 +9,11 @@ export function fail(reply: FastifyReply, status: number, body: ErrorBody): Fast
   return reply.status(status).send(body);
 }
 
+/** The log keeps an address without its query, which holds what a person typed into the search. */
+export function withoutQuery(url: string): string {
+  return url.split("?", 1)[0] ?? url;
+}
+
 function describeValidation(error: { validation: readonly { instancePath: string; message?: string }[] }): string {
   const issue = error.validation[0];
   if (!issue) return "invalid request";
@@ -24,16 +29,14 @@ export const errorsPlugin: FastifyPluginAsync = fp(
       }
       if (isResponseSerializationError(error)) {
         request.log.error(
-          { err: { name: error.name, code: error.code }, method: request.method, url: request.url },
+          { err: { name: error.name, code: error.code }, method: request.method, path: withoutQuery(request.url) },
           "a reply failed its response schema",
         );
         return fail(reply, 500, { code: "internal", message: "Lantern hit an error; see its log" });
       }
       const status = error.statusCode ?? 500;
       if (status >= 500) {
-        // The query stays out of the line: it holds what someone searched for.
-        const path = request.url.split("?", 1)[0];
-        request.log.error({ err: error, method: request.method, path }, "unhandled error");
+        request.log.error({ err: error, method: request.method, path: withoutQuery(request.url) }, "unhandled error");
         return fail(reply, 500, { code: "internal", message: "Lantern hit an error; see its log" });
       }
       const message =

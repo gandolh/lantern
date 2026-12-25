@@ -1,13 +1,13 @@
 import { existsSync } from "node:fs";
 import fastifyStatic from "@fastify/static";
 import { serializerCompiler, validatorCompiler } from "@fastify/type-provider-zod";
-import Fastify, { type FastifyInstance, type FastifyServerOptions } from "fastify";
+import Fastify, { type FastifyInstance, type FastifyRequest, type FastifyServerOptions } from "fastify";
 import type { Accounts, WardClientOptions } from "../vendor/ward/ward-auth.js";
 import { DEV_ORIGIN } from "./config.js";
 import { openDatabase, type Db } from "./db.js";
 import { authPlugin, pathOf } from "./plugins/auth/index.js";
 import { openAccounts } from "./plugins/auth/accounts.js";
-import { BODY_LIMIT, errorsPlugin, fail } from "./plugins/errors.js";
+import { BODY_LIMIT, errorsPlugin, fail, withoutQuery } from "./plugins/errors.js";
 import { cardRoutes } from "./features/cards/index.js";
 import { healthRoutes } from "./features/health/index.js";
 import { listRoutes } from "./features/lists/index.js";
@@ -38,6 +38,24 @@ export function stripApiPrefix(url: string, prefix: string = API_PREFIX): string
   if (rest.startsWith("/")) return rest;
   if (rest.startsWith("?")) return `/${rest}`;
   return url;
+}
+
+/** The fields Fastify logs of a request, with the path in place of the whole address. */
+function loggedRequest(request: FastifyRequest) {
+  return {
+    method: request.method,
+    url: withoutQuery(request.url),
+    version: request.headers["accept-version"]?.toString(),
+    host: request.host,
+    remoteAddress: request.ip,
+    remotePort: request.socket.remotePort,
+  };
+}
+
+function loggerSettings(logger: FastifyServerOptions["logger"]): FastifyServerOptions["logger"] {
+  if (logger === undefined || logger === false) return false;
+  const given = logger === true ? {} : logger;
+  return { ...given, serializers: { ...given.serializers, req: loggedRequest } };
 }
 
 export interface AppOptions {
@@ -96,7 +114,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   const publicOrigin = options.publicOrigin ?? DEV_ORIGIN;
   const app = Fastify({
     ...options.server,
-    logger: options.logger ?? false,
+    logger: loggerSettings(options.logger),
     bodyLimit: BODY_LIMIT,
     rewriteUrl: (request) => stripApiPrefix(request.url ?? "/", apiPrefix),
   });

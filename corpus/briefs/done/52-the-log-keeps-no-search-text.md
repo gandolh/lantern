@@ -73,3 +73,22 @@ All settled. None is open.
   pastes the line into the outcome note.
 - The tests already in `server/src/plugins/errors.test.ts` pass unchanged.
 - `npm run check` exits 0.
+
+## Outcome (2026-12-25)
+
+Built in the commit ending in (brief 52). `buildApp` gives Fastify a request serializer that logs the path without the
+query, for `true` and for settings alike. The line for a reply that fails its schema has `path` where it had `url`, as
+the line for an unexpected fault does. `withoutQuery` in `server/src/plugins/errors.ts` cuts the query in all three.
+
+A server with a temporary database and invented titles was asked eleven things with `curl`: searches, a filtered list,
+refused queries, an address with no route, a reply that fails its schema, a fault. Before, 10 of its log lines held a
+query or the invented text; after, none did. A search for "wombat letters" now prints (time, pid and host name left
+out):
+
+```
+{"level":30,"reqId":"req-4","req":{"method":"GET","url":"/v1/search","host":"127.0.0.1:8932","remoteAddress":"127.0.0.1","remotePort":49990},"msg":"incoming request"}
+```
+
+The four new tests give the app a log of their own; that `logger: true` follows the rule was seen on that server only.
+
+**Owner steps:** `node cli.ts lantern server` from the vps-deploy checkout. Lines logged before that stay as they are.

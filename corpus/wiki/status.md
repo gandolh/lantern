@@ -1,6 +1,6 @@
 ---
 summary: Where Lantern stands, per area, as of 2026-12-22. The first version is built (briefs 01-14), on OMDb plus IMDb's files after the owner dropped TMDB the same day; live. Each area as built, the Lamplight redesign (2026-11-13), the house-style harness (2026-11-11), the checks, the open briefs, the todos, and the owner's next steps (push, deploy, the monthly title import).
-updated: 2026-12-23
+updated: 2026-12-25
 ---
 
 # Status
@@ -50,7 +50,8 @@ that ([overview.md](overview.md)). **It is live.** 104 tests; typecheck and lint
   then prefix, then the rest, most-voted first; accents and case ignored; since 2026-12-22 also without the
   title's spaces and by year, and since 2026-12-23 by the original name after the next import, [titles.md](titles.md)), `GET /v1/titles/:id`;
   the search page, the state picker (four ratings, want to watch, not interested; tap again to
-  clear) and a title page from the pool's facts. No outside call.
+  clear) and a title page from the pool's facts. No outside call. Since 2026-12-25 the server's log has each
+  request's path without its query, so what was typed stays out of it.
 - **Title pool** (2026-11-04). `npm run titles:import -w @lantern/server` (in the container:
   `node server/dist/features/pool/cli.js`) streams IMDb's files into `titles`; 65,732 titles at 1,000
   votes on 2026-11-04 ([titles.md](titles.md)). Since 2026-12-22 an import keeps every title with a state. IMDb's credit line in the footer and on the

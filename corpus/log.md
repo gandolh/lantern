@@ -627,5 +627,10 @@ The owner had the Backlog's open todos read on 2026-12-24 and asked for every it
 data stays as it is, and a person sees no difference without an approved drawing. Each item was checked again in the
 code before it became a brief. Nothing was built.
 
-- [Brief 52](briefs/todo/52-the-log-keeps-no-search-text.md), The log keeps no search text: a request is logged with
+- [Brief 52](briefs/done/52-the-log-keeps-no-search-text.md), The log keeps no search text: a request is logged with
   its path and without its query, so typed words stay out of the log.
+
+## [2026-12-25] done | Brief 52: the log keeps no search text
+
+Every request is logged with its path and without its query, and so is a reply that fails its schema. Lines logged
+before stay as they are. Server deploy.
