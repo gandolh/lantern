@@ -15,7 +15,7 @@ that ([overview.md](overview.md)). **It is live.** 104 tests; typecheck and lint
 - **Skeleton** (2026-11-04). Workspaces, settings, the SQLite file with migrations, `GET
   /v1/health`, the page's frame with five placeholder sections at `/lantern/`, dev on 5180 and
   8810 ([architecture.md](architecture.md)).
-- **Sign-in** (2026-11-04). ward-auth 1.3.0 vendored (2026-11-19: Link Ward asks for the password; 2026-12-21: shared sign-in words, form hook and origin check); local accounts from the seed, Sign in
+- **Sign-in** (2026-11-04). ward-auth 1.4.0 vendored (2026-11-19: Link Ward asks for the password; 2026-12-21: shared sign-in words, form hook and origin check; 1.4.0 since 2026-12-25); local accounts from the seed, Sign in
   with Ward when the five `WARD_OIDC_*` are set, no sign-up; every `/v1` route but health needs
   a session, and writes refuse other sites ([sign-in.md](sign-in.md)). Ward not yet walked
   locally: Lantern's `.env` had no `WARD_OIDC_*` lines on 2026-11-04.

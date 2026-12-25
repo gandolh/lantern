@@ -1,5 +1,5 @@
 ---
-summary: Who gets into what, as built 2026-11-04. The vendored ward-auth 1.3.0 as the session guard (cookie lantern_session on /lantern-api, rename off, no sign-up, one role); what is public (health and the page's files); the Origin check on every write under /v1; the 401 rewritten into the API's error shape; the login page, the gate and the return to the page you were headed for; accounts and the seed; the Ward settings, and how to try Sign in with Ward against the local Ward.
+summary: Who gets into what, as built 2026-11-04. The vendored ward-auth 1.4.0 as the session guard (cookie lantern_session on /lantern-api, rename off, no sign-up, one role); what is public (health and the page's files); the Origin check on every write under /v1; the 401 rewritten into the API's error shape; the login page, the gate and the return to the page you were headed for; accounts and the seed; the Ward settings, and how to try Sign in with Ward against the local Ward.
 updated: 2026-11-19
 ---
 
@@ -13,7 +13,7 @@ plus "Sign in with Ward", and no register page. Built on the model of Wicket's s
 
 ## The library
 
-ward-auth 1.3.0, Ward's shared library, as a built copy in `server/vendor/ward/` and
+ward-auth 1.4.0, Ward's shared library, as a built copy in `server/vendor/ward/` and
 `web/vendor/ward/` (six files each: two bundles, their types, a README and the MIT licence).
 Never edited here; upgrading means copying a newer build over it and following the library's
 changelog. ESLint skips `vendor/`.
@@ -44,6 +44,9 @@ The server registers `wardAuth` before any route:
 
 A signed-out request under `/v1` gets `401 { code: "unauthorized", message }`, the API's error
 shape (the plugin's own `{ error }` shape is rewritten there; `/auth` keeps it for the hooks).
+
+The guard decides on `guardedPath`, as the Origin check does, and not on the plugin's `path` argument: with the page
+served at `/` the page's wildcard matches an unknown API path, and that path answers 401 too.
 
 ## Writes refuse other sites
 

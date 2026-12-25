@@ -634,3 +634,10 @@ code before it became a brief. Nothing was built.
 
 Every request is logged with its path and without its query, and so is a reply that fails its schema. Lines logged
 before stay as they are. Server deploy.
+
+## [2026-12-25] maintenance | ward-auth 1.4.0
+
+`server/vendor/ward/` and `web/vendor/ward/` hold ward-auth 1.4.0, byte for byte the libraries repository's copy. No
+code of Lantern changed. The guard keeps its own `guardedPath`, which answers 401 for an unknown API path also when the
+page is served at `/` ([sign-in.md](wiki/sign-in.md)). A session answer that isn't JSON, such as a proxy's own page,
+shows "Lantern can't be reached" with Try again. It deploys with the next change.
