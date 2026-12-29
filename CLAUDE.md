@@ -33,7 +33,7 @@ SQLite API with a React page on Vite, three npm workspaces (`shared`, `server`, 
 - **No secrets.** Never write a key, token or password into the corpus or the repo. Name a secret by
   its `.env` variable. Never write the production domain.
 - **No CI.** Don't add GitHub Actions, runners or other GitHub-specific automation.
-- **No pushes, no deploys.** Commit locally. The owner pushes and deploys.
+- **Builders commit locally; no deploys.** Pushing is the controller's job, after a secret scan. The owner deploys.
 - **No cross-app features.** Lantern is independent of the owner's other apps; copy patterns, share
   no data.
 
