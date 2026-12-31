@@ -641,3 +641,8 @@ before stay as they are. Server deploy.
 code of Lantern changed. The guard keeps its own `guardedPath`, which answers 401 for an unknown API path also when the
 page is served at `/` ([sign-in.md](wiki/sign-in.md)). A session answer that isn't JSON, such as a proxy's own page,
 shows "Lantern can't be reached" with Try again. It deploys with the next change.
+
+## [2026-12-31] maintenance | mise.toml beside .nvmrc
+
+`mise.toml` names Node 26.15.0 beside `.nvmrc`, because mise doesn't read that file by itself. `mise install` and
+`nvm install` now give the same Node, and a change of the version changes both files.
